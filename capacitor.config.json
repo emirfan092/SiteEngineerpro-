@@ -1,0 +1,8 @@
+{
+  "appId": "com.haitech.siteengineer",
+  "appName": "Site Engineer Pro",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
