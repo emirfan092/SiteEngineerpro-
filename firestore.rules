@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function memberPath(pid) { return /databases/$(database)/documents/projects/$(pid)/members/$(request.auth.uid); }
+    function isMember(pid) { return signedIn() && exists(memberPath(pid)); }
+    function roleOf(pid) { return get(memberPath(pid)).data.role; }
+    function isOwner(pid) { return isMember(pid) && roleOf(pid) == 'owner'; }
+    function canWrite(pid) { return isMember(pid) && roleOf(pid) in ['owner', 'editor']; }
+    function codeDoc(code) { return get(/databases/$(database)/documents/joinCodes/$(code)).data; }
+    function validCode(pid, d) {
+      return exists(/databases/$(database)/documents/joinCodes/$(d.code))
+        && codeDoc(d.code).pid == pid
+        && codeDoc(d.code).role == d.role
+        && codeDoc(d.code).exp > request.time.toMillis();
+    }
+
+    // each user's own list of projects
+    match /users/{uid}/{document=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // invite codes (8 random characters, valid 7 days)
+    match /joinCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && isOwner(request.resource.data.pid);
+      allow delete: if signedIn() && isOwner(resource.data.pid);
+    }
+
+    match /projects/{pid} {
+      allow read: if isMember(pid);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isOwner(pid);
+
+      match /members/{uid} {
+        allow read: if isMember(pid);
+        allow create: if signedIn() && uid == request.auth.uid && (
+          (request.resource.data.role == 'owner'
+            && get(/databases/$(database)/documents/projects/$(pid)).data.ownerUid == request.auth.uid)
+          || validCode(pid, request.resource.data));
+        allow update: if isOwner(pid);
+        allow delete: if isOwner(pid) || (signedIn() && uid == request.auth.uid);
+      }
+
+      match /data/{id} {
+        allow read: if isMember(pid);
+        allow write: if canWrite(pid);
+      }
+
+      match /photos/{id} {
+        allow read: if isMember(pid);
+        allow write: if canWrite(pid);
+      }
+    }
+  }
+}
