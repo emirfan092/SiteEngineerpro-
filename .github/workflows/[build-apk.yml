@@ -3,6 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
+    paths-ignore:
+      - 'release-keystore/**'
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -15,6 +19,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Stable signing key (so updates install over the old app)
+        run: |
+          if [ ! -f release-keystore/debug.keystore ]; then
+            mkdir -p release-keystore
+            keytool -genkeypair -keystore release-keystore/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=HAITech Services, O=HAITech Services, C=PK"
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add release-keystore/debug.keystore
+            git commit -m "Add app signing key"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
+          mkdir -p ~/.android
+          cp release-keystore/debug.keystore ~/.android/debug.keystore
       - name: Prepare web files
         run: |
           mkdir -p www
@@ -45,9 +62,24 @@ jobs:
             done
           fi
       - run: npx cap sync android
-      - name: Build debug APK
+      - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Name the APK with its version
+        id: v
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          echo "ver=$VER" >> $GITHUB_OUTPUT
+          cp android/app/build/outputs/apk/debug/app-debug.apk SiteEngineerPro-v$VER.apk
       - uses: actions/upload-artifact@v4
         with:
           name: SiteEngineerPro-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: SiteEngineerPro-v${{ steps.v.outputs.ver }}.apk
+      - name: Publish release (the app checks this for updates)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.ver }}
+          name: Site Engineer Pro v${{ steps.v.outputs.ver }}
+          body: "Site Engineer Pro v${{ steps.v.outputs.ver }} by HAITech Services. Open the app: More, App update."
+          files: SiteEngineerPro-v${{ steps.v.outputs.ver }}.apk
+          make_latest: true
+          
