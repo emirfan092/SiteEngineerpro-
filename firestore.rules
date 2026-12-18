@@ -21,6 +21,15 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
 
+    // app reviews: each signed-in user can write and read only their own (the developer reads all in the Firebase console)
+    match /feedback/{uid} {
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.stars is number
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5;
+      allow read: if signedIn() && request.auth.uid == uid;
+    }
+
     // invite codes (8 random characters, valid 7 days)
     match /joinCodes/{code} {
       allow get: if signedIn();

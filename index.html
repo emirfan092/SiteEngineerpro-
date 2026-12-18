@@ -193,6 +193,35 @@ body::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;bac
 .swp{margin-left:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);color:#fff;border-radius:999px;font:600 11px var(--font);padding:3px 10px;position:relative;z-index:2}
 .pj.on{border-color:var(--amber);box-shadow:0 0 0 2px rgba(255,176,32,.35),var(--shadow)}
 header.top h1 small{display:block}
+:root[data-theme="ocean"]{--bg:#e8f3fb;--card:#ffffff;--ink:#0e2a3d;--mute:#587084;--line:#cfe0ec;--brand:#0a7bc4;--brand-ink:#ffffff;--soft:#dcecf7;--navy:#06324f;--navy2:#0a6aa8;--amber:#ffc24a;--ok:#12803c;--okbg:#dcf5e5;--bad:#c0281f;--badbg:#fde4e1;--warn:#8a5a00;--warnbg:#fff0c9;--info:#17609a;--infobg:#dcecf9;color-scheme:light}
+:root[data-theme="forest"]{--bg:#eef4ec;--card:#ffffff;--ink:#17301c;--mute:#5b705e;--line:#d3e1cf;--brand:#2e7d32;--brand-ink:#ffffff;--soft:#e1eddc;--navy:#123d1c;--navy2:#2b6b34;--amber:#f4b942;--ok:#12803c;--okbg:#dcf5e5;--bad:#c0281f;--badbg:#fde4e1;--warn:#8a5a00;--warnbg:#fff0c9;--info:#17609a;--infobg:#dcecf9;color-scheme:light}
+:root[data-theme="sunset"]{--bg:#fbf0ea;--card:#ffffff;--ink:#3a1c14;--mute:#8a6a60;--line:#efd9cf;--brand:#d9480f;--brand-ink:#ffffff;--soft:#f7e3d9;--navy:#5a1d0c;--navy2:#a8381a;--amber:#ffb020;--ok:#12803c;--okbg:#dcf5e5;--bad:#c0281f;--badbg:#fde4e1;--warn:#8a5a00;--warnbg:#fff0c9;--info:#17609a;--infobg:#dcecf9;color-scheme:light}
+:root[data-theme="royal"]{--bg:#f1eefa;--card:#ffffff;--ink:#231a3d;--mute:#6b6486;--line:#ddd7ef;--brand:#6d3fc9;--brand-ink:#ffffff;--soft:#e8e2f6;--navy:#2a1a5e;--navy2:#4b2fa0;--amber:#f5b942;--ok:#12803c;--okbg:#dcf5e5;--bad:#c0281f;--badbg:#fde4e1;--warn:#8a5a00;--warnbg:#fff0c9;--info:#17609a;--infobg:#dcecf9;color-scheme:light}
+:root[data-theme="rose"]{--bg:#fbeef2;--card:#ffffff;--ink:#3b1522;--mute:#8b6372;--line:#f0d6df;--brand:#d6336c;--brand-ink:#ffffff;--soft:#f7e1e8;--navy:#6a1736;--navy2:#a82658;--amber:#ffb020;--ok:#12803c;--okbg:#dcf5e5;--bad:#c0281f;--badbg:#fde4e1;--warn:#8a5a00;--warnbg:#fff0c9;--info:#17609a;--infobg:#dcecf9;color-scheme:light}
+:root[data-theme="slate"]{--bg:#eceff1;--card:#ffffff;--ink:#1d252c;--mute:#5f6c76;--line:#d5dbe0;--brand:#37474f;--brand-ink:#ffffff;--soft:#e1e6ea;--navy:#263238;--navy2:#455a64;--amber:#ffb300;--ok:#12803c;--okbg:#dcf5e5;--bad:#c0281f;--badbg:#fde4e1;--warn:#8a5a00;--warnbg:#fff0c9;--info:#17609a;--infobg:#dcecf9;color-scheme:light}
+:root[data-theme="desert"]{--bg:#f6f0e2;--card:#fffdf7;--ink:#33290f;--mute:#7d704f;--line:#e6dcc2;--brand:#a86a00;--brand-ink:#ffffff;--soft:#efe5cc;--navy:#4a3510;--navy2:#806018;--amber:#f0b429;--ok:#12803c;--okbg:#dcf5e5;--bad:#c0281f;--badbg:#fde4e1;--warn:#8a5a00;--warnbg:#fff0c9;--info:#17609a;--infobg:#dcecf9;color-scheme:light}
+:root[data-theme="midnight"]{--bg:#0b0f1c;--card:#141a2e;--ink:#e6e9f5;--mute:#8e97b8;--line:#263052;--brand:#7c9cff;--brand-ink:#0a1030;--soft:#1b2340;--navy:#060914;--navy2:#18234d;--amber:#ffcf5c;--ok:#6fdc98;--okbg:#103a22;--bad:#ff968d;--badbg:#42191a;--warn:#f6c75e;--warnbg:#3d2e08;--info:#8dc6f5;--infobg:#10304b;color-scheme:dark}
+:root[data-theme="amoled"]{--bg:#000000;--card:#0d0d0d;--ink:#f2f2f2;--mute:#9a9a9a;--line:#262626;--brand:#ff9f43;--brand-ink:#1b1000;--soft:#161616;--navy:#000000;--navy2:#1a1a1a;--amber:#ffb020;--ok:#6fdc98;--okbg:#103a22;--bad:#ff968d;--badbg:#42191a;--warn:#f6c75e;--warnbg:#3d2e08;--info:#8dc6f5;--infobg:#10304b;color-scheme:dark}
+:root[data-theme="emerald"]{--bg:#07130e;--card:#0e231a;--ink:#e3f5ea;--mute:#86a898;--line:#1c3a2b;--brand:#34d399;--brand-ink:#04140c;--soft:#14301f;--navy:#04100a;--navy2:#0f3a28;--amber:#fbbf24;--ok:#6fdc98;--okbg:#103a22;--bad:#ff968d;--badbg:#42191a;--warn:#f6c75e;--warnbg:#3d2e08;--info:#8dc6f5;--infobg:#10304b;color-scheme:dark}
+:root[data-theme="midnight"] .stat b,:root[data-theme="amoled"] .stat b,:root[data-theme="emerald"] .stat b{color:#fff}
+:root[data-theme="midnight"] h2,:root[data-theme="amoled"] h2,:root[data-theme="emerald"] h2{color:var(--amber)}
+:root[data-theme="midnight"] th,:root[data-theme="amoled"] th,:root[data-theme="emerald"] th{color:var(--amber)}
+:root[data-theme="midnight"] .devfoot b,:root[data-theme="amoled"] .devfoot b,:root[data-theme="emerald"] .devfoot b{color:var(--amber)}
+:root[data-theme="midnight"] body::before,:root[data-theme="amoled"] body::before,:root[data-theme="emerald"] body::before{opacity:.07;filter:grayscale(1) invert(1)}
+.tw table.att{table-layout:fixed;width:100%}
+table.att th,table.att td{padding:5px 1px}
+table.att th.nm,table.att td.nm{width:24%;min-width:0;max-width:none;padding-left:6px;overflow:hidden}
+table.att th:last-child,table.att td:last-child{width:9%}
+table.att td.nm b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.att td.nm .xs{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.att th{font-size:11px;padding:5px 0}
+table.att .cell{width:calc(100% - 3px);min-width:0;height:34px;padding:0;font-size:13px}
+@keyframes spn{to{transform:rotate(360deg)}}.iconbtn.spin{animation:spn .9s linear infinite}
+header.top .iconbtn{min-width:34px;height:36px;padding:0 6px}header.top h1{min-width:0}
+.dn-wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}.dn-leg{flex:1;min-width:150px}
+.dn-leg .r{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}.dn-leg .d{width:12px;height:12px;border-radius:50%;flex:none}
+.sug{display:flex;flex-direction:column;gap:6px;margin:-4px 0 10px}.sug button{text-align:left;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:14px;cursor:pointer}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:6px 0 10px}.sgrid div{background:var(--soft);border-radius:10px;padding:8px 2px}.sgrid b{display:block;font-size:15px}.sgrid span{font-size:10px;color:var(--mute)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 
@@ -200,7 +229,7 @@ header.top h1 small{display:block}
   <button class="iconbtn" id="back" data-a="back" hidden>‹</button>
   <div class="hlogo" aria-hidden="true"></div>
   <h1 id="ttl"><small id="sub"></small></h1>
-  <button class="iconbtn" data-a="go" data-p="settings" title="Settings">⚙</button>
+  <button class="iconbtn" data-a="refresh" id="rfb" title="Refresh and sync">⟳</button><button class="iconbtn" data-a="go" data-p="settings" title="Settings">⚙</button><button class="iconbtn" data-a="exitAsk" title="Exit app">⏻</button>
 </header>
 <main id="main"></main>
 <div id="splash"><video id="sv" muted playsinline preload="auto"></video><div class="sg"></div><div class="sb"><div class="sl"></div><div class="st">A Project of HAITech Services</div><div class="sbar"><i></i></div><small>Tap to skip</small></div></div>
@@ -248,9 +277,9 @@ const TEMPLATES=[
 function seed(){return{project:{name:'My Construction Site',engineer:'',cur:'PKR',theme:'',auto:'1'},
  workers:[],att:{},wk:{},expenses:[],activities:[],subs:[],subpay:[],meas:[],suppliers:[],daily:{},
  materials:[{id:'m1',name:'Cement',unit:'bag',min:50,opening:0},{id:'m2',name:'Sand',unit:'cft',min:500,opening:0},{id:'m3',name:'Crush (aggregate)',unit:'cft',min:500,opening:0},{id:'m4',name:'Steel bars',unit:'kg',min:500,opening:0},{id:'m5',name:'Bricks',unit:'nos',min:1000,opening:0}],
- stock:[],deliveries:[],checks:[],templates:JSON.parse(JSON.stringify(TEMPLATES))}}
+ stock:[],deliveries:[],checks:[],ratings:[],templates:JSON.parse(JSON.stringify(TEMPLATES))}}
 let S;
-function normalize(){const d=seed();for(const k in d)if(!(k in S))S[k]=d[k];
+function normalize(){const d=seed();(S.activities||[]).forEach(a=>{if((a.progress||0)>=100)a.status='Done';else if(a.status==='Done')a.progress=100});for(const k in d)if(!(k in S))S[k]=d[k];
  let m=0;S.workers.forEach(w=>{const r=/^W-(\d+)$/i.exec(w.code||'');if(r)m=Math.max(m,+r[1])});
  S.workers.forEach(w=>{if(!w.code)w.code='W-'+String(++m).padStart(3,'0')})}
 const PKEY='sep_projects_v2';let PR=null;
@@ -263,8 +292,8 @@ const curP=()=>PR.list.find(p=>p.id===PR.active);
 const isViewer=()=>{const p=curP();return !!(p&&p.cloud&&p.cloud.role==='viewer')};
 function load(){prLoad();try{S=JSON.parse(localStorage.getItem('sep_proj_'+PR.active))}catch(e){S=null}
  if(!S||!S.project)S=seed();normalize()}
-function persist(){try{localStorage.setItem('sep_proj_'+PR.active,JSON.stringify(S));const p=curP();if(p&&S.project&&p.name!==S.project.name){p.name=S.project.name;prSave()}}catch(e){}}
-let _t;function save(){if(isViewer()){toast('View-only access: changes are not saved');load();render();return}persist();clearTimeout(_t);_t=setTimeout(autoArchive,1500);schedSync()}
+function persist(){try{localStorage.setItem('sep_proj_'+PR.active,JSON.stringify(S));const p=curP();if(p&&S.project&&(p.name!==S.project.name||p.status!==S.project.status)){p.name=S.project.name;p.status=S.project.status||'';prSave()}}catch(e){}}
+let _t;function save(){if(isViewer()){toast('View-only access: changes are not saved');load();render();return}stampBy();persist();clearTimeout(_t);_t=setTimeout(autoArchive,1500);schedSync()}
 load();
 const UI={adate:'',view:'home',sub:{labour:'att',stock:'today'},week:wkStart(today()),sdate:today(),calc:{type:'concrete',vals:{}},insp:null,rdate:today(),io:''};
 const money=n=>(S.project.cur||'')+' '+Math.round(n).toLocaleString();
@@ -292,12 +321,102 @@ const stat=(m,b)=>b<=0?['OUT','bad']:(m.min>0&&b<=m.min?['LOW','warn']:['OK','ok
 /* ---------- modal helpers ---------- */
 let curPF=null;
 function closeM(){if(curPF){Object.values(curPF).forEach(p=>dropPics(p.added.filter(id=>p.ids.includes(id))));curPF=null}$('#modal').classList.remove('open');$('#modal').innerHTML=''}
+
+/* ---- input formats: CNIC, mobile with country code ---- */
+const CCS=[['+92','PK'],['+91','IN'],['+93','AF'],['+98','IR'],['+971','AE'],['+966','SA'],['+974','QA'],['+968','OM'],['+965','KW'],['+973','BH'],['+44','UK'],['+1','US/CA'],['+90','TR'],['+86','CN'],['+880','BD'],['+60','MY'],['+49','DE'],['+33','FR'],['+61','AU'],['+20','EG']];
+const dg=x=>String(x||'').replace(/\D/g,'');
+const fmtCnic=x=>{const d=dg(x).slice(0,13);return d.slice(0,5)+(d.length>5?'-'+d.slice(5,12):'')+(d.length>12?'-'+d.slice(12):'')};
+const fmtMobPK=x=>{let d=dg(x);if(d.slice(0,2)==='92'&&d.length>=12)d=d.slice(2);if(d[0]==='3')d='0'+d;d=d.slice(0,11);return d.slice(0,4)+(d.length>4?'-'+d.slice(4):'')};
+function mobSplit(v){v=String(v||'').trim();if(v[0]==='+'){const c=CCS.map(x=>x[0]).sort((a,b)=>b.length-a.length).find(c=>v.startsWith(c));if(c){const r=v.slice(c.length);return{cc:c,num:c==='+92'?fmtMobPK(r):r.trim()}}}return{cc:'+92',num:fmtMobPK(v)}}
+function mobJoin(cc,n){const d=dg(n);if(!d)return '';if(!cc||cc==='+92')return fmtMobPK(d);return cc+' '+d}
+function mobOk(v){if(v[0]==='+'){const sp=mobSplit(v);const n=dg(sp.num);return n.length>=6&&n.length<=14}return /^03\d{9}$/.test(dg(v))}
+const onM=m=>m.on!==false;
+const MCAT=[['Cement','bag',50],['Sand','cft',500],['Crush (aggregate)','cft',500],['Steel bars','kg',500],['Bricks','nos',1000],['Concrete blocks','nos',500],['Tiles','box',20],['Marble / granite','sqft',100],['Paint','bucket',5],['Putty','bag',10],['Water','tanker',2],['PVC pipes','nos',20],['Pipe fittings','nos',50],['Electric wire','coil',5],['Conduit pipe','nos',50],['Switches and sockets','nos',50],['Doors','nos',2],['Windows','nos',2],['Shuttering plates','nos',20],['Binding wire','kg',20],['Diesel','litre',50],['Bitumen','drum',2],['Gravel','cft',300],['Glass','sqft',50],['Waterproofing chemical','kg',20],['Admixture','litre',20],['Gypsum / POP','bag',20],['Timber','cft',50]];
+const THEMES=[['ocean', 'Ocean blue'], ['forest', 'Forest green'], ['sunset', 'Sunset'], ['royal', 'Royal purple'], ['rose', 'Rose pink'], ['slate', 'Slate grey'], ['desert', 'Desert sand'], ['midnight', 'Midnight (dark)'], ['amoled', 'Black AMOLED (dark)'], ['emerald', 'Emerald (dark)']];
+const PSTAT=['In progress','Completed','On hold','Handed over'];
+const stChip=x=>x?'<span class="chip '+({'Completed':'ok','In progress':'info','On hold':'warn'}[x]||'')+'" style="margin-left:6px">'+esc(x)+'</span>':'';
+function themeSel(P){const o=[['','Match device'],['light','Light'],['dark','Dark']].concat(THEMES);
+ return '<label class="f"><span>Theme</span><select data-c="set" data-p="theme">'+o.map(a=>'<option value="'+a[0]+'"'+(P.theme===a[0]?' selected':'')+'>'+a[1]+'</option>').join('')+'</select></label>'}
+function projExtra(P){const st=P.status||'In progress';
+ return '<label class="f"><span>Project status</span><select data-c="set" data-p="status">'+PSTAT.map(x=>'<option'+(x===st?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'
+ +'<label class="f"><span>Location / site address</span><input value="'+esc(P.loc||'')+'" data-c="set" data-p="loc"></label>'
+ +'<label class="f"><span>Client / owner</span><input value="'+esc(P.client||'')+'" data-c="set" data-p="client"></label>'
+ +'<div class="row"><label class="f sp"><span>Start date</span><input type="date" value="'+esc(P.start||'')+'" data-c="set" data-p="start"></label><label class="f sp"><span>End date</span><input type="date" value="'+esc(P.end||'')+'" data-c="set" data-p="end"></label></div>'}
+function matCard(){const have=new Set(S.materials.map(m=>m.name.toLowerCase()));
+ const row=(a,p,on,n,u)=>'<label class="row" style="padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-a="matTog" data-p="'+p+'" '+(on?'checked':'')+' style="width:22px;height:22px;flex:none"><span class="sp">'+esc(n)+' <span class="xs mute">('+esc(u)+')</span></span></label>';
+ return '<div class="card"><b>Materials on the Stock screen</b><div class="xs mute" style="margin:4px 0 8px">Tick only what this site uses. Unticked materials are hidden (their records are kept).</div>'
+ +S.materials.map(m=>row(0,'id:'+m.id,onM(m),m.name,m.unit)).join('')
+ +'<div class="xs mute" style="margin:10px 0 4px"><b style="color:var(--ink)">More materials</b></div>'
+ +MCAT.map((c,i)=>have.has(c[0].toLowerCase())?'':row(0,'cat:'+i,false,c[0],c[1])).join('')
+ +'<button class="btn sm ghost" style="margin-top:8px" data-a="addMat">+ Add my own material</button></div>'}
+function actNorm(o){o.progress=Math.min(100,Math.max(0,+o.progress||0));if(o.progress>=100)o.status='Done';else if(o.status==='Done')o.progress=100}
+
+/* ---- project picker, stock entry, consumption chart ---- */
+const UNITS=['bag','cft','kg','ton','nos','box','bucket','litre','sqft','sqm','m³','m','coil','drum','tanker','roll','set'];
+function projPick(){return '<label class="f" style="margin-bottom:10px"><span>Project</span><select data-c="swProj">'+PR.list.map(p=>'<option value="'+p.id+'"'+(p.id===PR.active?' selected':'')+'>'+esc(p.name)+(p.status&&p.status!=='In progress'?' ('+p.status+')':'')+'</option>').join('')+'<option value="__new">➕ New project…</option></select></label>'}
+function totals(mid,d){const m=mat(mid)||{};let r=m.opening||0,c=0;S.stock.forEach(t=>{if(t.mid===mid&&(!d||t.date<=d)){if(t.type==='in')r+=t.qty;else c+=t.qty}});return{r,c}}
+const totLine=(m,d)=>{const t=totals(m.id,d);return '<div class="xs mute" style="margin:2px 0 8px">Total stock received: <b style="color:var(--ink)">'+q(t.r)+'</b> · Total consumed: <b style="color:var(--ink)">'+q(t.c)+'</b> '+esc(m.unit)+'</div>'};
+const SE={mid:null,cat:null,unit:'',q:''};
+function seMatches(){const k=SE.q.trim().toLowerCase();if(!k)return [];
+ const own=S.materials.filter(m=>m.name.toLowerCase().includes(k)).map(m=>({k:'id:'+m.id,n:m.name,u:m.unit}));
+ const have=new Set(S.materials.map(m=>m.name.toLowerCase()));
+ return own.concat(MCAT.map((c,i)=>({k:'cat:'+i,n:c[0],u:c[1]})).filter(c=>!have.has(c.n.toLowerCase())&&c.n.toLowerCase().includes(k))).slice(0,8)}
+function seOpen(mid){SE.mid=mid||null;SE.cat=null;const m=mid&&mat(mid);SE.q=m?m.name:'';SE.unit=m?m.unit:'';
+ const d=UI.view==='stock'?UI.sdate:today();
+ $('#modal').innerHTML='<div class="sheet"><h3>Stock entry</h3>'
+ +'<label class="f"><span>1. Material (search)</span><input id="se_q" class="se" autocomplete="off" placeholder="Type: cement, sand, steel…" value="'+esc(SE.q)+'"></label><div id="se_list" class="sug"></div>'
+ +'<div class="row"><label class="f sp"><span>2. Unit</span><select id="se_u" class="se">'+UNITS.map(u=>'<option>'+u+'</option>').join('')+'</select></label><label class="f sp"><span>Date</span><input id="se_d" class="se" type="date" value="'+d+'"></label></div>'
+ +'<div class="row"><label class="f sp"><span>3. New arrival (qty)</span><input id="se_in" class="se" type="number" step="any" inputmode="decimal" placeholder="0"></label><label class="f sp"><span>4. Consumed (qty)</span><input id="se_out" class="se" type="number" step="any" inputmode="decimal" placeholder="0"></label></div>'
+ +'<div id="se_sum"></div><div class="row"><button class="btn ghost" data-a="closeM">Cancel</button><button class="btn" data-a="seSave">Save entry</button></div></div>';
+ $('#modal').classList.add('open');seSync();seList()}
+function seSync(){const u=$('#se_u');if(!u)return;if(SE.unit&&![...u.options].some(o=>o.value===SE.unit)){const o=document.createElement('option');o.textContent=SE.unit;u.appendChild(o)}u.value=SE.unit||'bag';seSum()}
+function seList(){const el=$('#se_list');if(!el)return;
+ if(SE.mid||SE.cat!==null){el.innerHTML='<div class="chip ok" style="align-self:flex-start">✓ '+esc(SE.q)+'</div>';return}
+ el.innerHTML=seMatches().map(x=>'<button type="button" data-a="sePick" data-p="'+x.k+'">'+esc(x.n)+' <span class="xs mute">('+esc(x.u)+')'+(x.k[0]==='c'?' · new':'')+'</span></button>').join('')}
+function seVals(){const g=id=>{const e=$('#'+id);return e?e.value:''};return{d:g('se_d')||today(),i:Math.max(0,num(g('se_in'))),o:Math.max(0,num(g('se_out'))),u:g('se_u')}}
+function seSum(){const el=$('#se_sum');if(!el)return;const v=seVals();
+ if(!SE.mid){el.innerHTML='<div class="xs mute" style="margin-bottom:10px">Pick a material to see its stock.</div>';return}
+ const m=mat(SE.mid),op=opening(SE.mid,v.d),mv=mov(SE.mid,v.d),inn=mv.i+v.i,out=mv.o+v.o,rem=op+inn-out,t=totals(SE.mid,v.d),tr=t.r+v.i,tc=t.c+v.o;
+ el.innerHTML='<div class="sgrid"><div><b>'+q(op)+'</b><span>Opening</span></div><div><b>'+q(inn)+'</b><span>Arrival</span></div><div><b>'+q(out)+'</b><span>Consumed</span></div><div><b style="color:var(--'+(rem<0?'bad':'ok')+')">'+q(rem)+'</b><span>Remaining</span></div></div>'
+ +'<div class="xs mute" style="margin-bottom:10px">Total stock received: <b style="color:var(--ink)">'+q(tr)+'</b> · Total consumed: <b style="color:var(--ink)">'+q(tc)+'</b> '+esc(v.u||m.unit)+(rem<0?' · <span style="color:var(--bad)">consumed is more than available</span>':'')+'</div>'}
+function seSave(){const v=seVals();let m=SE.mid&&mat(SE.mid);
+ if(!m&&SE.cat===null){toast('Search and pick a material first');return}
+ if(!v.i&&!v.o){toast('Enter arrival or consumed quantity');return}
+ if(m){const rem=opening(m.id,v.d)+mov(m.id,v.d).i+v.i-mov(m.id,v.d).o-v.o;if(rem<0){toast('Consumed is more than available stock');return}}
+ else if(v.o>v.i){toast('Consumed is more than available stock');return}
+ if(!m){const c=MCAT[SE.cat];m={id:uid(),name:c[0],unit:v.u||c[1],min:c[2],opening:0,on:true};S.materials.push(m)}
+ m.on=true;if(v.u&&v.u!==m.unit)m.unit=v.u;
+ if(v.i)S.stock.push({id:uid(),mid:m.id,type:'in',qty:v.i,date:v.d,note:'',pics:[]});
+ if(v.o)S.stock.push({id:uid(),mid:m.id,type:'out',qty:v.o,date:v.d,note:'',pics:[]});
+ save();closeM();render();toast(m.name+': saved')}
+function consData(){return S.materials.map(m=>{const t=totals(m.id);return{m,rec:t.r,con:t.c,pct:t.r>0?Math.min(100,t.c/t.r*100):(t.c>0?100:0)}}).filter(x=>x.con>0).sort((a,b)=>b.con-a.con)}
+const DCOL=['#e8650a','#17609a','#12803c','#6d3fc9','#d6336c','#a86a00','#0a7bc4','#37474f'];
+function vDonut(){const D=consData();
+ if(!D.length)return '<h2>Materials consumed</h2><div class="card xs mute">Nothing consumed yet. Use <b>Stock entry</b> to record material used.</div>';
+ const R=D.slice(0,6),W=11,G=4;let svg='<svg viewBox="0 0 220 220" width="210" height="210" role="img" aria-label="Materials consumed">';
+ R.forEach((x,i)=>{const r=100-i*(W+G),L=2*Math.PI*r;svg+='<circle cx="110" cy="110" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="'+W+'"/><circle class="dn-arc" data-len="'+L.toFixed(1)+'" data-pct="'+x.pct.toFixed(1)+'" cx="110" cy="110" r="'+r+'" fill="none" stroke="'+DCOL[i]+'" stroke-width="'+W+'" stroke-linecap="round" stroke-dasharray="0 '+L.toFixed(1)+'" transform="rotate(-90 110 110)"/>'});
+ svg+='<text x="110" y="108" text-anchor="middle" font-size="28" font-weight="800" fill="var(--ink)" class="dn-n" data-v="'+D.length+'" data-u="">0</text><text x="110" y="128" text-anchor="middle" font-size="11" fill="var(--mute)">materials used</text></svg>';
+ return '<h2>Materials consumed</h2><div class="card"><div class="dn-wrap" id="dn">'+svg+'<div class="dn-leg">'+R.map((x,i)=>'<div class="r"><span class="d" style="background:'+DCOL[i]+'"></span><span class="sp">'+esc(x.m.name)+'</span><b class="dn-n" data-v="'+x.con+'" data-u=" '+esc(x.m.unit)+'">0</b></div>').join('')+'</div></div><div class="xs mute" style="margin-top:8px">Each ring = share of that material\'s total stock that is already consumed (outer ring = most used).</div></div>'}
+let _dio=null;
+function donutInit(){if(_dio){_dio.disconnect();_dio=null}const el=document.getElementById('dn');if(!el)return;
+ const set=k=>{el.querySelectorAll('.dn-arc').forEach(c=>{const L=+c.dataset.len,p=+c.dataset.pct;c.setAttribute('stroke-dasharray',(L*p/100*k).toFixed(1)+' '+L)});el.querySelectorAll('.dn-n').forEach(n=>{n.textContent=q(Math.round(+n.dataset.v*k*10)/10)+(n.dataset.u||'')})};
+ let raf=0;const run=()=>{cancelAnimationFrame(raf);const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/1100),e=1-Math.pow(1-k,3);set(e);if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+ if(!('IntersectionObserver' in window)){set(1);return}
+ _dio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)run();else{cancelAnimationFrame(raf);set(0)}}),{threshold:.35});_dio.observe(el)}
+function exitApp(){const P=CAP();try{if(P&&P.App&&P.App.exitApp){P.App.exitApp();return}}catch(e){}try{window.close()}catch(e){}toast('Close the app from your recent apps')}
+let _bk=0;
+function onBack(){if($('#modal').classList.contains('open')){closeM();return}
+ if(TOP[UI.view]){A.back();return}
+ if(UI.view!=='home'){go('home');return}
+ const n=Date.now();if(n-_bk<2500){exitApp();return}_bk=n;toast('Press back again to exit')}
 function form(title,fields,vals,onSave,onDel,validate){
  vals=vals||{};const pf={};
  fields.forEach(f=>{if(f.t==='photos'){const a=(vals[f.k]||[]).slice();pf[f.k]={ids:a,orig:a.slice(),max:f.max||1,added:[]}}});
  const body=fields.map(f=>{const v=vals[f.k]!=null?vals[f.k]:(f.d!=null?f.d:'');let inp;
   if(f.t==='photos')return '<div class="f"><span style="display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">'+f.l+'</span><div class="phs" id="pf_'+f.k+'"></div><div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" data-a="pfAdd" data-p="'+f.k+'|c">📷 Camera</button><button type="button" class="btn sm ghost" data-a="pfAdd" data-p="'+f.k+'|g">🖼 Gallery</button></div><input type="file" accept="image/*" capture="environment" hidden data-pf="'+f.k+'" id="pfc_'+f.k+'"><input type="file" accept="image/*" hidden '+(f.max>1?'multiple ':'')+'data-pf="'+f.k+'" id="pfg_'+f.k+'"></div>';
-  if(f.t==='select')inp='<select name="'+f.k+'">'+f.o.map(o=>{const a=Array.isArray(o)?o:[o,o];return '<option value="'+esc(a[0])+'"'+(String(a[0])===String(v)?' selected':'')+'>'+esc(a[1])+'</option>'}).join('')+'</select>';
+  if(f.t==='cnic')inp='<input name="'+f.k+'" inputmode="numeric" data-mask="cnic" maxlength="15" placeholder="xxxxx-xxxxxxx-x" value="'+esc(fmtCnic(v))+'">';
+  else if(f.t==='mob'){const m=mobSplit(v);inp='<div class="row" style="gap:6px;flex-wrap:nowrap"><select name="'+f.k+'__cc" data-ccsel style="max-width:120px">'+CCS.map(c=>'<option value="'+c[0]+'"'+(c[0]===m.cc?' selected':'')+'>'+c[1]+' '+c[0]+'</option>').join('')+'</select><input name="'+f.k+'" inputmode="tel" data-mask="mob" class="sp" placeholder="'+(m.cc==='+92'?'03xx-xxxxxxx':'phone number')+'" value="'+esc(m.num)+'"></div>'}
+  else if(f.t==='select')inp='<select name="'+f.k+'">'+f.o.map(o=>{const a=Array.isArray(o)?o:[o,o];return '<option value="'+esc(a[0])+'"'+(String(a[0])===String(v)?' selected':'')+'>'+esc(a[1])+'</option>'}).join('')+'</select>';
   else if(f.t==='textarea')inp='<textarea name="'+f.k+'" rows="'+(f.rows||3)+'">'+esc(v)+'</textarea>';
   else inp='<input name="'+f.k+'" type="'+(f.t||'text')+'" value="'+esc(v)+'"'+(f.t==='number'?' step="any" inputmode="decimal"':'')+(f.list?' list="dl_'+f.k+'" autocomplete="off"':'')+'>'+(f.list?'<datalist id="dl_'+f.k+'">'+f.list.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>':'');
   return '<label class="f"><span>'+f.l+'</span>'+inp+'</label>'}).join('');
@@ -305,8 +424,10 @@ function form(title,fields,vals,onSave,onDel,validate){
  $('#modal').classList.add('open');
  curPF=pf;Object.keys(pf).forEach(renderPF);
  $('#mf').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),o={};
-  fields.forEach(f=>{if(f.t==='photos'){o[f.k]=pf[f.k].ids.slice();return}let x=fd.get(f.k);o[f.k]=f.t==='number'?num(x):String(x||'').trim()});
+  fields.forEach(f=>{if(f.t==='photos'){o[f.k]=pf[f.k].ids.slice();return}let x=fd.get(f.k);o[f.k]=f.t==='number'?num(x):String(x||'').trim();if(f.t==='cnic')o[f.k]=fmtCnic(o[f.k]);if(f.t==='mob')o[f.k]=mobJoin(fd.get(f.k+'__cc'),o[f.k])});
   for(const f of fields){if(f.r&&(o[f.k]===''||(f.t==='number'&&!o[f.k]))){toast(f.l+' is required');return}}
+  for(const f of fields){if(f.t==='cnic'&&o[f.k]&&dg(o[f.k]).length!==13){toast('CNIC must be exactly 13 digits: xxxxx-xxxxxxx-x');return}
+   if(f.t==='mob'&&o[f.k]&&!mobOk(o[f.k])){toast(f.l+': use 03xx-xxxxxxx (11 digits) for Pakistan, or pick the country code');return}}
   const er=validate&&validate(o);if(er){toast(er);return}
   Object.values(pf).forEach(p=>dropPics(p.orig.filter(id=>!p.ids.includes(id))));curPF=null;
   closeM();onSave(o)};
@@ -324,12 +445,12 @@ const dateNav=()=>'<div class="wknav"><button data-a="sdp" data-p="-1">‹</butt
 /* ---------- views ---------- */
 function vHome(){
  const t=today(),ws=wkStart(t),n=S.workers.length;
- const low=S.materials.filter(m=>stat(m,curBal(m.id))[1]!=='ok').length;
+ const low=S.materials.filter(m=>onM(m)&&stat(m,curBal(m.id))[1]!=='ok').length;
  const fails=S.checks.filter(c=>c.result==='FAIL').length;
  const pend=S.deliveries.filter(d=>d.status==='Pending').length;
  const todayAct=S.activities.filter(a=>a.date===t).length;
  const lab=payTotals(ws);
- let h='<div class="hero"><div class="hl"></div><span class="tag">'+DEV+'</span><button class="swp" data-a="go" data-p="proj">⇄ '+PR.list.length+' project'+(PR.list.length>1?'s':'')+'</button><h3>'+esc(S.project.name)+'</h3><p>'+esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(S.project.engineer?' · '+esc(S.project.engineer):'')+'</p><div class="pct"><div><b>'+q(presentOn(t))+' / '+n+'</b><span>Present today</span></div><div><b>'+todayAct+'</b><span>Activities today</span></div><div><b>'+pend+'</b><span>Deliveries pending</span></div></div></div>'
+ let h=projPick()+'<div class="hero"><div class="hl"></div><span class="tag">'+DEV+'</span><button class="swp" data-a="go" data-p="proj">⇄ '+PR.list.length+' project'+(PR.list.length>1?'s':'')+'</button><h3>'+esc(S.project.name)+'</h3><p>'+esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(S.project.engineer?' · '+esc(S.project.engineer):'')+'</p><div class="pct"><div><b>'+q(presentOn(t))+' / '+n+'</b><span>Present today</span></div><div><b>'+todayAct+'</b><span>Activities today</span></div><div><b>'+pend+'</b><span>Deliveries pending</span></div></div></div>'
  +'<div class="grid">'
  +'<div class="stat" data-a="go" data-p="labour"><span>Present today</span><b>'+q(presentOn(t))+' / '+n+'</b></div>'
  +'<div class="stat" data-a="go" data-p="labour"><span>This week labour</span><b>'+money(lab.gross)+'</b></div>'
@@ -337,12 +458,12 @@ function vHome(){
  +'<div class="stat '+(fails?'alert':'')+'" data-a="go" data-p="check"><span>Failed inspections</span><b>'+fails+'</b></div>'
  +'<div class="stat" data-a="go" data-p="deliv"><span>Deliveries pending</span><b>'+pend+'</b></div>'
  +'<div class="stat" data-a="go" data-p="site"><span>Activities today</span><b>'+todayAct+'</b></div></div>';
- h+='<h2>Quick actions</h2><div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="goSub" data-p="labour|att">Mark attendance</button><button class="btn sm" data-a="quickTx" data-p="in">Material arrival</button><button class="btn sm" data-a="quickTx" data-p="out">Material used</button><button class="btn sm" data-a="addAct">Log activity</button><button class="btn sm" data-a="newInsp">New inspection</button><button class="btn sm ghost" data-a="dShare" data-p="'+today()+'">Share today\'s report</button></div>';
+ h+='<h2>Quick actions</h2><div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="seOpen">📦 Stock entry</button><button class="btn sm" data-a="goSub" data-p="labour|att">Mark attendance</button><button class="btn sm" data-a="quickTx" data-p="in">Material arrival</button><button class="btn sm" data-a="quickTx" data-p="out">Material used</button><button class="btn sm" data-a="addAct">Log activity</button><button class="btn sm" data-a="newInsp">New inspection</button><button class="btn sm ghost" data-a="dShare" data-p="'+today()+'">Share today\'s report</button></div>';
  const low2=S.materials.filter(m=>stat(m,curBal(m.id))[1]!=='ok');
  if(low2.length){h+='<h2>Stock alerts</h2>'+low2.map(m=>{const b=curBal(m.id),s=stat(m,b);return '<div class="card row"><div class="sp"><b>'+esc(m.name)+'</b><div class="xs mute">Balance '+q(b)+' '+esc(m.unit)+' · minimum '+q(m.min)+'</div></div><span class="chip '+s[1]+'">'+(s[0]==='OUT'?'OUT OF STOCK':'LOW')+'</span></div>'}).join('')}
  const ra=S.activities.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
  h+='<h2>Recent site activity</h2>'+(ra.length?ra.map(actCard).join(''):empty('Nothing logged yet','Use Site → Add to record today\'s work.'));
- return h+devFoot()}
+ return h+vDonut()+devFoot()}
 
 function vLabour(){
  let h=tabs('labour',[['att','Attendance'],['pay','Weekly pay'],['spend','Expenses'],['wk','Workers']]);
@@ -356,7 +477,7 @@ function vLabour(){
 
 function vAtt(){
  const days=weekDays(UI.week),t=today();
- let h='<div class="xs mute" style="margin-bottom:6px">Tap a box: P present, H half day, A absent. Tap a day name to mark everyone present.</div><div class="tw"><table><thead><tr><th class="nm">Worker</th>'
+ let h='<div class="xs mute" style="margin-bottom:6px">Tap a box: P present, H half day, A absent. Tap a day name to mark everyone present.</div><div class="tw"><table class="att"><thead><tr><th class="nm">Worker</th>'
  +days.map((d,i)=>'<th class="'+(d===t?'tod ':'')+(i===6?'fri':'')+' clickable" data-a="markAll" data-p="'+d+'">'+DN[i]+'<small>'+parse(d).getDate()+'</small></th>').join('')+'<th>Days</th></tr></thead><tbody>';
  S.workers.forEach(w=>{h+='<tr><td class="nm"><b>'+esc(w.name)+'</b><div class="xs mute">'+esc(w.trade||'')+(w.code?' · '+esc(w.code):'')+'</div></td>'+days.map(d=>{const s=stt(d,w.id);return '<td><button class="cell cell'+s+'" data-a="cyc" data-p="'+d+'|'+w.id+'">'+(s||'·')+'</button></td>'}).join('')+'<td><b>'+q(wkDays(w.id,UI.week))+'</b></td></tr>'});
  h+='<tr class="tot"><td class="nm">Present</td>'+days.map(d=>'<td>'+q(presentOn(d))+'</td>').join('')+'<td>'+q(days.reduce((a,d)=>a+presentOn(d),0))+'</td></tr></tbody></table></div>';
@@ -387,27 +508,35 @@ function vStock(){
  let h=tabs('stock',[['today','Daily stock'],['ledger','Ledger'],['items','Materials']]);
  const s=UI.sub.stock;
  if(s==='items'){h+='<div class="row" style="margin-bottom:10px"><h2 class="sp" style="margin:0">Materials</h2><button class="btn sm" data-a="addMat">+ Add material</button></div>';
-  return h+S.materials.map(m=>{const b=curBal(m.id),st=stat(m,b);return '<div class="card row clickable" data-a="editMat" data-p="'+m.id+'">'+mthumb(m)+'<div class="sp"><b>'+esc(m.name)+'</b><div class="xs mute">Unit '+esc(m.unit)+' · min '+q(m.min)+' · opening '+q(m.opening)+'</div></div><div style="text-align:right"><b>'+q(b)+'</b> <span class="xs mute">'+esc(m.unit)+'</span><br><span class="chip '+st[1]+'">'+st[0]+'</span></div></div>'}).join('')}
+  return h+S.materials.map(m=>{const b=curBal(m.id),st=stat(m,b);return '<div class="card row clickable" data-a="editMat" data-p="'+m.id+'">'+mthumb(m)+'<div class="sp"><b>'+esc(m.name)+'</b>'+(onM(m)?'':' <span class="chip">hidden</span>')+'<div class="xs mute">Unit '+esc(m.unit)+' · min '+q(m.min)+' · opening '+q(m.opening)+'</div></div><div style="text-align:right"><b>'+q(b)+'</b> <span class="xs mute">'+esc(m.unit)+'</span><br><span class="chip '+st[1]+'">'+st[0]+'</span></div></div>'}).join('')}
  if(s==='ledger'){const l=S.stock.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,150);
   h+='<div class="row" style="margin-bottom:10px"><h2 class="sp" style="margin:0">All movements</h2><button class="btn sm" data-a="quickTx" data-p="in">+ Arrival</button><button class="btn sm ghost" data-a="quickTx" data-p="out">− Used</button></div>';
   return h+(l.length?l.map(t=>{const m=mat(t.mid)||{name:'(deleted)',unit:''};return '<div class="card row"><div class="sp"><b>'+esc(m.name)+'</b><div class="xs mute">'+sd(t.date)+' · '+(t.type==='in'?'Arrival':'Consumed')+(t.note?' · '+esc(t.note):'')+'</div>'+thumbs(t.pics,4)+'</div><b style="color:var(--'+(t.type==='in'?'ok':'bad')+')">'+(t.type==='in'?'+':'−')+q(t.qty)+' '+esc(m.unit)+'</b><button class="btn ghost sm" data-a="delTx" data-p="'+t.id+'">✕</button></div>'}).join(''):empty('No movements yet','Record arrivals and daily consumption.'))}
- h+=dateNav();h+='<button class="btn sm ghost" style="margin-bottom:10px" data-a="xsheet" data-p="stock|'+UI.sdate+'">Export stock record</button>';
+ h+=dateNav();h+='<button class="btn full" style="margin-bottom:10px" data-a="seOpen">➕ Stock entry: search material, unit, qty</button><button class="btn sm ghost" style="margin-bottom:10px" data-a="xsheet" data-p="stock|'+UI.sdate+'">Export stock record</button>';
  if(!S.materials.length)return h+empty('No materials','Add materials under the Materials tab.');
- const d=UI.sdate;
- return h+S.materials.map(m=>{const o=opening(m.id,d),mv=mov(m.id,d),r=o+mv.i-mv.o,st=stat(m,r);
+ const d=UI.sdate,MS=S.materials.filter(onM);
+ if(!MS.length)return h+empty('No materials selected','Choose the materials for this site in Settings.<br><br><button class="btn" data-a="go" data-p="settings">Open settings</button>');
+ return h+MS.map(m=>{const o=opening(m.id,d),mv=mov(m.id,d),r=o+mv.i-mv.o,st=stat(m,r);
   return '<div class="card"><div class="row">'+mthumb(m)+'<div class="sp"><b>'+esc(m.name)+'</b> <span class="xs mute">('+esc(m.unit)+')</span></div><span class="chip '+st[1]+'">'+(st[0]==='OUT'?'OUT OF STOCK':st[0])+'</span></div>'
   +'<div class="kv"><div><b>'+q(o)+'</b><span>Opening</span></div><div><b>'+q(mv.i)+'</b><span>New arrival</span></div><div><b>'+q(mv.o)+'</b><span>Consumed</span></div><div class="'+(st[1]!=='ok'?'low':'')+'"><b>'+q(r)+'</b><span>Remaining</span></div></div>'
-  +'<div class="row"><button class="btn sm sp" data-a="tx" data-p="'+m.id+'|in">+ Arrival</button><button class="btn sm ghost sp" data-a="tx" data-p="'+m.id+'|out">− Consumed</button></div></div>'}).join('')}
+  +totLine(m,d)+'<div class="row"><button class="btn sm sp" data-a="tx" data-p="'+m.id+'|in">+ Arrival</button><button class="btn sm ghost sp" data-a="tx" data-p="'+m.id+'|out">− Consumed</button></div></div>'}).join('')}
 
 const actCard=a=>{const c={Done:'ok','In progress':'info',Delayed:'bad',Planned:''}[a.status]||'';
- return '<div class="card clickable" data-a="editAct" data-p="'+a.id+'"><div class="row"><div class="sp"><b>'+esc(a.title)+'</b><div class="xs mute">'+sd(a.date)+(a.area?' · '+esc(a.area):'')+'</div></div><span class="chip '+c+'">'+esc(a.status)+'</span></div>'
+ return '<div class="card clickable" data-a="editAct" data-p="'+a.id+'"><div class="row"><div class="sp">'+(a.status==='Done'?'✅ ':'')+'<b>'+esc(a.title)+'</b><div class="xs mute">'+sd(a.date)+(a.area?' · '+esc(a.area):'')+'</div></div><span class="chip '+c+'">'+esc(a.status)+'</span></div>'
  +'<div class="bar"><i style="width:'+Math.min(100,a.progress||0)+'%"></i></div><div class="xs mute" style="margin-top:6px">'+(a.progress||0)+'% · '+(a.labour||0)+' workers'+(a.weather?' · '+esc(a.weather):'')+'</div>'+(a.notes?'<div class="sm" style="margin-top:6px">'+esc(a.notes)+'</div>':'')+thumbs(a.pics,6)+'</div>'};
 function vSite(){
- const d=UI.adate||'',l=S.activities.filter(a=>!d||a.date===d).sort((a,b)=>b.date.localeCompare(a.date)),np=l.reduce((a,x)=>a+(x.pics||[]).length,0);
+ const d=UI.adate||'',so=UI.asort||'date',l=S.activities.filter(a=>!d||a.date===d),np=l.reduce((a,x)=>a+(x.pics||[]).length,0);
+ const dn=a=>a.status==='Done'?1:0,byD=(a,b)=>dn(a)-dn(b)||b.date.localeCompare(a.date);
+ let body;
+ if(!l.length)body=empty('No activities','Log what was done: area, progress, weather, issues and progress photos.');
+ else if(so==='site'){const g={};l.forEach(a=>{const k=a.area||'No site / area';(g[k]=g[k]||[]).push(a)});
+  body=Object.keys(g).sort((x,y)=>x.localeCompare(y)).map(k=>{const arr=g[k].sort(byD),dd=arr.filter(x=>x.status==='Done').length;return '<h2 style="margin:12px 0 6px">'+esc(k)+' <span class="xs mute">'+dd+'/'+arr.length+' done</span></h2>'+arr.map(actCard).join('')}).join('')}
+ else body=l.slice().sort(byD).map(actCard).join('');
  return '<div class="row" style="margin-bottom:10px"><h2 class="sp" style="margin:0">Site activities</h2><button class="btn sm" data-a="addAct">+ Add activity</button></div>'
  +'<div class="row" style="margin-bottom:10px"><input type="date" id="adate" value="'+d+'" data-c="adate" style="max-width:170px"><button class="btn sm ghost" data-a="aall">Show all</button><button class="btn sm" data-a="xsheet" data-p="act|'+(d||today())+'">Export photo report'+(d?'':' (today)')+'</button></div>'
  +'<div class="row" style="margin-bottom:10px"><button class="btn sm ghost sp" data-a="xsheet" data-p="wprog|'+wkStart(d||today())+'">📊 Weekly progress report: PDF · Image · Excel · Word</button></div>'
- +(l.length?'<div class="xs mute" style="margin-bottom:8px">'+l.length+' activities · '+np+' photos</div>'+l.map(actCard).join(''):empty('No activities','Log what was done: area, progress, weather, issues and progress photos.'))}
+ +'<div class="tabs"><button class="'+(so==='date'?'on':'')+'" data-a="asort" data-p="date">By date</button><button class="'+(so==='site'?'on':'')+'" data-a="asort" data-p="site">By site / area</button></div>'
+ +(l.length?'<div class="xs mute" style="margin-bottom:8px">'+l.length+' activities · '+l.filter(x=>x.status==='Done').length+' done ✅ · '+np+' photos. Completed ones move to the end.</div>':'')+body}
 
 function vDeliv(){
  const l=S.deliveries.slice().sort((a,b)=>b.date.localeCompare(a.date));
@@ -478,7 +607,7 @@ function vSupp(){
   return '<div class="card" data-s="'+esc((u.name+' '+(u.cat||'')+' '+(u.person||'')+' '+(u.phone||'')).toLowerCase())+'"><div class="row"><div class="sp"><b>'+esc(u.name)+'</b><div class="xs mute">'+esc(u.person||'')+(u.address?' · '+esc(u.address):'')+'</div></div>'+(u.cat?'<span class="chip info">'+esc(u.cat)+'</span>':'')+'</div>'
   +(u.phone?'<div class="b" style="margin-top:6px">'+esc(u.phone)+'</div>':'')+(u.notes?'<div class="xs mute">'+esc(u.notes)+'</div>':'')+(n?'<div class="xs mute">'+n+' deliver'+(n>1?'ies':'y')+' recorded</div>':'')
   +'<div class="row" style="margin-top:8px">'+(u.phone?'<a class="btn sm" href="tel:'+esc(u.phone)+'">Call</a><a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':'')+(u.email?'<a class="btn sm ghost" href="mailto:'+esc(u.email)+'">Email</a>':'')+'<button class="btn sm ghost" data-a="editSupp" data-p="'+u.id+'">Edit</button></div></div>'}).join('')}
-function suppForm(u){form(u?'Edit supplier':'Add supplier',[{k:'name',l:'Supplier / company name',r:1},{k:'cat',l:'Supplies (material / service)',list:['Cement','Steel','Bricks and blocks','Sand and crush','Ready-mix concrete','Hardware','Electrical','Plumbing','Paint','Tiles','Wood and doors','Transport','Equipment rental','Other']},{k:'person',l:'Contact person'},{k:'phone',l:'Phone / WhatsApp',t:'tel',r:1},{k:'email',l:'Email',t:'email'},{k:'address',l:'Address / area'},{k:'notes',l:'Notes (rates, payment terms)',t:'textarea'}],u,
+function suppForm(u){form(u?'Edit supplier':'Add supplier',[{k:'name',l:'Supplier / company name',r:1},{k:'cat',l:'Supplies (material / service)',list:['Cement','Steel','Bricks and blocks','Sand and crush','Ready-mix concrete','Hardware','Electrical','Plumbing','Paint','Tiles','Wood and doors','Transport','Equipment rental','Other']},{k:'person',l:'Contact person'},{k:'phone',l:'Mobile / WhatsApp',t:'mob',r:1},{k:'email',l:'Email',t:'email'},{k:'address',l:'Address / area'},{k:'notes',l:'Notes (rates, payment terms)',t:'textarea'}],u,
  o=>{if(u)Object.assign(u,o);else S.suppliers.push({id:uid(),...o});save();render()},u&&(()=>{S.suppliers=S.suppliers.filter(x=>x.id!==u.id);save();render()}))}
 
 /* ---------- calculators ---------- */
@@ -545,13 +674,13 @@ function vReport(){
  +(UI.io?'<label class="f"><span>Export text</span><textarea rows="6" id="iotxt" readonly>'+esc(UI.io)+'</textarea></label><div class="row"><button class="btn sm" data-a="copyIO">Copy</button><button class="btn sm ghost" data-a="dlIO">Download file</button></div>':'')
  +'<div class="card" style="margin-top:10px"><b>Restore backup</b><div class="xs mute" style="margin:4px 0 8px">Choose a backup file or paste its text. This replaces current data.</div><input type="file" id="imf" accept=".json,application/json" data-c="impfile"><textarea id="imt" rows="3" placeholder="Or paste backup JSON here" style="margin-top:8px"></textarea><button class="btn sm" style="margin-top:8px" data-a="imp">Restore from text</button></div>'}
 function vSettings(){const P=S.project;
- return '<div class="card"><label class="f"><span>Project / site name</span><input id="sp_name" value="'+esc(P.name)+'" data-c="set" data-p="name"></label><label class="f"><span>Site engineer</span><input value="'+esc(P.engineer)+'" data-c="set" data-p="engineer"></label><label class="f"><span>Currency label</span><input value="'+esc(P.cur)+'" data-c="set" data-p="cur"></label><label class="f"><span>Theme</span><select data-c="set" data-p="theme"><option value="">Match device</option><option value="light"'+(P.theme==='light'?' selected':'')+'>Light</option><option value="dark"'+(P.theme==='dark'?' selected':'')+'>Dark</option></select></label></div>'
+ return '<div class="card"><label class="f"><span>Project / site name</span><input id="sp_name" value="'+esc(P.name)+'" data-c="set" data-p="name"></label><label class="f"><span>Site engineer</span><input value="'+esc(P.engineer)+'" data-c="set" data-p="engineer"></label><label class="f"><span>Currency label</span><input value="'+esc(P.cur)+'" data-c="set" data-p="cur"></label>'+projExtra(P)+themeSel(P)+'</div>'+matCard()
  +'<div class="card"><label class="f"><span>Auto-save daily files to device</span><select data-c="set" data-p="auto"><option value="1"'+(P.auto!=='0'?' selected':'')+'>On</option><option value="0"'+(P.auto==='0'?' selected':'')+'>Off</option></select></label><div class="xs mute">'+targetInfo()+'</div>'+(canPick()?'<button class="btn sm ghost" style="margin-top:8px" data-a="pickDir">Choose folder</button>':'')+'</div>'
  +'<div class="card"><b>Install as an app</b><div class="sm mute" style="margin-top:4px">iPhone: Share → Add to Home Screen. Android: browser menu → Install app. Windows / Mac: Chrome or Edge → Install. Works offline once opened.</div></div>'
-  +'<div class="card"><b>About</b><div class="sm mute" style="margin-top:4px">Site Engineer Pro v2.4<br>Developer: <b style="color:var(--ink)">'+DEV+'</b></div></div>'
+  +'<div class="card"><b>About</b><div class="sm mute" style="margin-top:4px">Site Engineer Pro v'+APP_VER+'<br>Developer: <b style="color:var(--ink)">'+DEV+'</b></div></div>'
   +'<button class="btn ghost full" style="margin-bottom:8px" data-a="go" data-p="proj">🗂 Projects and cloud</button><button class="btn bad full" style="margin-bottom:8px" data-a="delProj" data-p="'+PR.active+'">Remove this project from device</button><button class="btn bad full" data-a="wipeAll">Erase everything on this device</button>'+devFoot()}
 function vMore(){
- const it=[['supp','📇','Suppliers','Contact list, call, WhatsApp'],['days','📁','Daily folder','Saved day files, share'],['sub','🤝','Sub-contractors','Contracts and payments'],['deliv','📦','Deliveries','Receive, accept, reject'],['check','✅','Checklists','Inspections, pass / fail'],['calc','🧮','Material calculator','Concrete, brick, steel…'],['prof','👤','My profile','Photo, engineer ID, details'],['proj','🗂','Projects','Switch, add, share with team'],['acct','☁','Account and cloud','Login, sync, backup'],['report','📄','Daily report','Share + backup'],['settings','⚙️','Settings','Project, theme']];
+ const it=[['supp','📇','Suppliers','Contact list, call, WhatsApp'],['days','📁','Daily folder','Saved day files, share'],['sub','🤝','Sub-contractors','Contracts and payments'],['deliv','📦','Deliveries','Receive, accept, reject'],['check','✅','Checklists','Inspections, pass / fail'],['calc','🧮','Material calculator','Concrete, brick, steel…'],['prof','👤','My profile','Photo, engineer ID, details'],['eng','🎖','Engineers and ratings','Point-wise stars and activity points'],['rate','⭐','Rate this app','Stars and feedback'],['upd','⬆️','App update',(UPD&&UPD.st==='new')?'New version v'+UPD.ver+' is available':'Check for a new version'],['proj','🗂','Projects','Switch, add, share with team'],['acct','☁','Account and cloud','Login, sync, backup'],['report','📄','Daily report','Share + backup'],['settings','⚙️','Settings','Project, theme']];
  return '<div class="more">'+it.map(i=>'<button data-a="go" data-p="'+i[0]+'"><i>'+i[1]+'</i>'+i[2]+'<span>'+i[3]+'</span></button>').join('')+'</div>'+devFoot()}
 
 const V={home:[vHome,'Dashboard'],labour:[vLabour,'Labour'],stock:[vStock,'Material stock'],site:[vSite,'Site activities'],more:[vMore,'More'],deliv:[vDeliv,'Deliveries'],check:[vCheck,'Checklists'],insp:[vInsp,'Inspection'],calc:[vCalc,'Material calculator'],report:[vReport,'Daily report'],settings:[vSettings,'Settings'],sub:[vSub,'Sub-contractors'],subd:[vSubD,'Sub-contractor'],supp:[vSupp,'Suppliers'],days:[vDays,'Daily folder'],dayd:[vDayD,'Day files']};
@@ -561,11 +690,13 @@ function render(){
  document.documentElement.dataset.theme=S.project.theme||'';
  if(!S.project.theme)document.documentElement.removeAttribute('data-theme');
  const v=UI.view,tab=TOP[v]||v;
- $('#main').innerHTML=V[v][0]();
+ const _tw=document.querySelector('#main .tw'),_sl=_tw?_tw.scrollLeft:0,_sy=window.scrollY,_same=(render._v===v&&!render._f);
+ $('#main').innerHTML=V[v][0]();render._v=v;
+ if(_same){const t2=document.querySelector('#main .tw');if(t2)t2.scrollLeft=_sl;window.scrollTo(0,_sy)}
  $('#ttl').innerHTML=esc(V[v][1])+'<small data-a="go" data-p="proj" style="cursor:pointer">'+esc(S.project.name)+syTag()+' ▾</small>';
  $('#back').hidden=!TOP[v];
  $('#nav').innerHTML=NAV.map(n=>'<button class="'+(n[0]===tab?'on':'')+'" data-a="go" data-p="'+n[0]+'"><i>'+n[1]+'</i>'+n[2]+'</button>').join('');
- if(v==='calc')calcRun();hydrate();
+ if(v==='calc')calcRun();hydrate();if(v==='home')donutInit();
 }
 const go=v=>{UI.view=v;render();window.scrollTo(0,0)};
 
@@ -1020,9 +1151,10 @@ const C={
  wk:(p,t)=>{const a=p.split('|'),k=a[0]+'|'+a[1],r=S.wk[k]||{adv:0,ded:0,paid:false};r[a[2]]=num(t.value);S.wk[k]=r;save();render()},
  remark:(p,t)=>{UI.insp.items[+p].n=t.value},inote:(p,t)=>{UI.insp.notes=t.value},
  ctype:(p,t)=>{UI.calc.type=t.value;render()},
- set:(p,t)=>{S.project[p]=t.value.trim();save();if(p==='theme'||p==='name')render()},
+ set:(p,t)=>{S.project[p]=t.value.trim();if(p==='status'&&t.value==='Completed'&&!S.project.end)S.project.end=today();if(p==='status'&&t.value!=='Completed')S.project.end=S.project.end||'';save();if(p==='theme'||p==='name'||p==='status')render()},
  impfile:(p,t)=>{const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doRestore(r.result);r.readAsText(f)},
- adate:(p,t)=>{UI.adate=t.value;render()}
+ adate:(p,t)=>{UI.adate=t.value;render()},
+ swProj:(p,t)=>{if(t.value==='__new')A.newProj();else switchTo(t.value)}
 };
 /* ================= projects, login, cloud sync (Firebase REST) ================= */
 const CFG0={apiKey:'AIzaSyBTHkIhCkhjOqT_wfyJGq9NCm9rIrnO_0Y',projectId:'site-engineerpro'};
@@ -1061,7 +1193,7 @@ const modalOpen=()=>$('#modal').classList.contains('open');
 const hm=d=>d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 
 /* --- change tracking: every list item / keyed record is one cloud document --- */
-const ARR=['workers','expenses','activities','subs','subpay','meas','suppliers','materials','stock','deliveries','checks','templates'],MAPS=['att','wk'];
+const ARR=['workers','expenses','activities','subs','subpay','meas','suppliers','materials','stock','deliveries','checks','ratings','templates'],MAPS=['att','wk'];
 const did=(c,k)=>c+'__'+String(k).replace(/[^A-Za-z0-9_.-]/g,'-');
 const projSync=p=>{const o=Object.assign({},p);delete o.theme;delete o.auto;return o};
 function ents(){const E={};
@@ -1091,6 +1223,7 @@ async function syncNow(manual){const p=curP();if(!p||!p.cloud||!AU||!cloudOn()||
 
 async function syncProject(p,manual){
  const pid=p.cloud.pid,role=p.cloud.role,M=smeta(p.id);let changed=false;
+ if(AU&&role!=='viewer')stampBy(true);
  /* pull */
  let since=Math.max(0,(M.lastPull||0)-120000),maxT=M.lastPull||0;const docs=[];let more=true,guard=0;
  while(more&&guard++<60){
@@ -1192,7 +1325,7 @@ const loggedLine=()=>AU?'<div class="xs mute">Signed in as <b style="color:var(-
 function vProj(){if(AU&&cloudOn()&&CL===null){CL=[];loadCL()}
  let h='<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><h2 class="sp" style="margin:0">My projects ('+PR.list.length+')</h2><button class="btn sm" data-a="newProj">+ New</button><button class="btn sm ghost" data-a="joinProj">Join with code</button>'+(AU?'<button class="btn sm ghost" data-a="pullAcc">↻ Restore mine</button>':'')+'</div>';
  h+=PR.list.map(p=>{const on=p.id===PR.active,r=p.cloud?p.cloud.role:'';
-  return '<div class="card pj'+(on?' on':'')+'"><div class="row"><div class="sp" data-a="openProj" data-p="'+p.id+'"><b>'+esc(p.name)+'</b><div class="xs mute">'+(p.cloud?'☁ Cloud · '+r:'📱 This device only')+(on?' · open now':'')+'</div></div>'+(on?'<span class="chip ok">Open</span>':'<button class="btn sm" data-a="openProj" data-p="'+p.id+'">Open</button>')+'</div>'
+  return '<div class="card pj'+(on?' on':'')+'"><div class="row"><div class="sp" data-a="openProj" data-p="'+p.id+'"><b>'+esc(p.name)+'</b>'+stChip(p.status)+'<div class="xs mute">'+(p.cloud?'☁ Cloud · '+r:'📱 This device only')+(on?' · open now':'')+'</div></div>'+(on?'<span class="chip ok">Open</span>':'<button class="btn sm" data-a="openProj" data-p="'+p.id+'">Open</button>')+'</div>'
   +'<div class="row" style="margin-top:8px;flex-wrap:wrap">'+(p.cloud?(r==='owner'?'<button class="btn sm ghost" data-a="team" data-p="'+p.id+'">👥 Team and invite</button>':'<button class="btn sm ghost" data-a="team" data-p="'+p.id+'">👥 Team</button>'):'<button class="btn sm ghost" data-a="toCloud" data-p="'+p.id+'">☁ Upload to cloud</button>')
   +'<button class="btn sm ghost" data-a="'+(p.cloud&&r!=='owner'?'leaveProj':'delProj')+'" data-p="'+p.id+'">'+(p.cloud&&r!=='owner'?'Leave':'Remove')+'</button></div></div>'}).join('');
  const more=(CL||[]).filter(c=>!PR.list.some(p=>p.cloud&&p.cloud.pid===c.pid));
@@ -1241,7 +1374,7 @@ function newEid(){const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';crypto.ge
 const ageOf=s=>{const b=parse(s),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
 const PFIELDS=[['designation','Designation'],['company','Company'],['dob','Date of birth'],['email','Email'],['phone','Phone / WhatsApp'],['cnic','CNIC / ID no.'],['pec','PEC reg. no.'],['qual','Qualification'],['exp','Experience (years)'],['blood','Blood group'],['city','City'],['address','Address'],['emerg','Emergency contact']];
 function profForm(){const P0=PROF||{};
- form(PROF?'Edit profile':'Create your profile',[{k:'pic',t:'photos',l:'Profile photo',max:1},{k:'name',l:'Full name',r:1},{k:'designation',l:'Designation (Site Engineer, Project Manager…)'},{k:'company',l:'Company / employer'},{k:'dob',l:'Date of birth',t:'date'},{k:'email',l:'Email',t:'email'},{k:'phone',l:'Phone / WhatsApp'},{k:'cnic',l:'CNIC / ID card no.'},{k:'pec',l:'PEC registration no. (optional)'},{k:'qual',l:'Qualification (e.g. BSc Civil Engineering)'},{k:'exp',l:'Experience (years)',t:'number'},{k:'blood',l:'Blood group',t:'select',o:['','A+','A-','B+','B-','O+','O-','AB+','AB-']},{k:'city',l:'City'},{k:'address',l:'Address',t:'textarea',rows:2},{k:'emerg',l:'Emergency contact (name and phone)'},{k:'idpics',t:'photos',l:'CNIC / ID card photos (front, back)',max:2}],
+ form(PROF?'Edit profile':'Create your profile',[{k:'pic',t:'photos',l:'Profile photo',max:1},{k:'name',l:'Full name',r:1},{k:'designation',l:'Designation (Site Engineer, Project Manager…)'},{k:'company',l:'Company / employer'},{k:'dob',l:'Date of birth',t:'date'},{k:'email',l:'Email',t:'email'},{k:'phone',l:'Mobile / WhatsApp',t:'mob'},{k:'cnic',l:'CNIC / ID card no.',t:'cnic'},{k:'pec',l:'PEC registration no. (optional)'},{k:'qual',l:'Qualification (e.g. BSc Civil Engineering)'},{k:'exp',l:'Experience (years)',t:'number'},{k:'blood',l:'Blood group',t:'select',o:['','A+','A-','B+','B-','O+','O-','AB+','AB-']},{k:'city',l:'City'},{k:'address',l:'Address',t:'textarea',rows:2},{k:'emerg',l:'Emergency contact (name and phone)'},{k:'idpics',t:'photos',l:'CNIC / ID card photos (front, back)',max:2}],
   Object.assign({email:AU?AU.email:''},P0),o=>{PROF=Object.assign({},P0,o,{eid:P0.eid||newEid(),t:Date.now(),uid:AU?AU.uid:(P0.uid||'')});profSave();profPush();render();toast('Profile saved')})}
 function vProf(){const P=PROF;
  if(!P)return '<div class="card" style="text-align:center"><div style="font-size:40px">👤</div><b>Create your engineer profile</b><div class="sm mute" style="margin:6px 0 12px">Photo, engineer ID, date of birth, email and more. Sign in to keep it in the cloud and use it on any phone.</div><button class="btn full" data-a="profEdit">Create profile</button></div>'+devFoot();
@@ -1249,6 +1382,7 @@ function vProf(){const P=PROF;
  const R=(l,v)=>v?'<div class="row" style="padding:8px 0;border-top:1px solid var(--line);align-items:flex-start"><span class="xs mute" style="min-width:112px">'+l+'</span><span class="sp" style="font-weight:600;word-break:break-word">'+esc(v)+'</span></div>':'';
  return '<div class="card" style="text-align:center">'+av+'<div style="margin:10px 0 2px;font-weight:800;font-size:20px">'+esc(P.name)+'</div><div class="sm mute">'+esc([P.designation,P.company].filter(Boolean).join(' · '))+'</div><div style="margin-top:8px"><span class="chip ok" style="font-size:13px">Engineer ID: '+esc(P.eid)+'</span></div></div>'
  +'<div class="card">'+R('Date of birth',P.dob?sdy(P.dob):'')+R('Age',P.dob?ageOf(P.dob)+' years':'')+R('Email',P.email)+R('Phone',P.phone)+R('CNIC / ID no.',P.cnic)+R('PEC reg. no.',P.pec)+R('Qualification',P.qual)+R('Experience',P.exp?P.exp+' years':'')+R('Blood group',P.blood)+R('City',P.city)+R('Address',P.address)+R('Emergency',P.emerg)+'</div>'
+ +(()=>{const st=engStats(meUid());return st.n?'<div class="card"><div class="row"><b class="sp">My rating in this project</b><span class="chip ok">'+st.tot.toFixed(1)+'/30</span></div><div style="margin-top:4px">'+starS(st.stars)+' <b>'+st.stars.toFixed(1)+'</b> <span class="xs mute">('+st.n+' rating'+(st.n>1?'s':'')+')</span></div></div>':''})()
  +((P.idpics||[]).length?'<div class="card"><b>ID card photos</b><div class="xs mute">Private: never included when you share the ID card.</div>'+thumbs(P.idpics,2)+'</div>':'')
  +'<div class="row" style="margin-bottom:8px"><button class="btn sp" data-a="profEdit">Edit profile</button><button class="btn ghost sp" data-a="xsheet" data-p="prof|">Share ID card</button></div>'
  +(AU?'<div class="xs mute" style="text-align:center">☁ Profile is backed up to '+esc(AU.email)+'</div>':'<div class="card"><b>Not backed up yet</b><div class="sm mute" style="margin:4px 0 8px">Sign in to keep your profile and projects safe and open them on any phone.</div><button class="btn sm" data-a="go" data-p="acct">Sign in or create account</button></div>')+devFoot()}
@@ -1314,36 +1448,148 @@ Object.assign(A,{
  signOut:()=>ask('Sign out? Your projects and profile are backed up to the cloud first, then removed from this phone so the next person sees a clean app. Sign in again to get everything back.',()=>signOutFlow(),'Yes, sign out'),
  doAuth:async()=>{const em=$('#ac_email').value.trim(),pw=$('#ac_pw').value,up=UI.am==='up',nm=up?$('#ac_name').value.trim():'';if(!em||!pw){toast('Enter email and password');return}
   try{toast(up?'Creating account…':'Signing in…');
-   if(up){await signUp(em,pw,nm);PROF=Object.assign({name:nm,email:em},PROF||{},{eid:(PROF&&PROF.eid)||newEid(),uid:AU.uid,t:Date.now()});profSave();profPush();CL=null;toast('Account created. Complete your profile.');go('prof');return}
-   await signIn(em,pw);CL=null;toast('Signed in. Restoring your projects…');const n=await pullAccount();go(n?'proj':(PROF?'proj':'prof'))}catch(e){toast(amsg(e))}}
+   if(up){await signUp(em,pw,nm);PROF=Object.assign({name:nm,email:em},PROF||{},{eid:(PROF&&PROF.eid)||newEid(),uid:AU.uid,t:Date.now()});profSave();profPush();CL=null;toast('Account created. Complete your profile.');sendReview();go('prof');return}
+   await signIn(em,pw);CL=null;toast('Signed in. Restoring your projects…');const n=await pullAccount();sendReview();go(n?'proj':(PROF?'proj':'prof'))}catch(e){toast(amsg(e))}}
 });
+
+/* ================= v2.5: update, review, engineer ratings ================= */
+const APP_VER='2.6.0',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='',DEV_MAIL='';
+/* who created a record (needed for engineer activity points) */
+function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
+ ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
+/* ---- app update (GitHub Releases) ---- */
+let UPD=null;
+const vcmp=(a,b)=>{const x=String(a).replace(/^v/,'').split('.').map(Number),y=String(b).replace(/^v/,'').split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0};
+async function checkUpdate(manual){UPD={st:'chk'};if(manual)render();
+ try{const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+  if(r.status===404)UPD={st:'none'};else if(!r.ok)throw new Error('GitHub answered '+r.status);
+  else{const j=await r.json(),ap=(j.assets||[]).find(a=>/\.apk$/i.test(a.name||''));
+   UPD={st:vcmp(j.tag_name,APP_VER)>0?'new':'ok',ver:String(j.tag_name||'').replace(/^v/,''),url:ap?ap.browser_download_url:j.html_url,notes:j.body||'',at:j.published_at||'',size:ap?ap.size:0}}}
+ catch(e){UPD={st:'err',msg:/Failed to fetch|NetworkError|Load failed/i.test(String(e))?'No internet connection':String(e&&e.message||e)}}
+ try{localStorage.setItem('sep_updchk',String(Date.now()))}catch(e){}
+ if(UI.view==='upd')render();else if(UPD.st==='new'&&!manual)toast('Update available: v'+UPD.ver+' (More → App update)')}
+function vUpd(){const u=UPD;let h='<div class="card" style="text-align:center"><div style="font-size:38px">⬆️</div><b>Site Engineer Pro</b><div class="sm mute" style="margin-top:4px">Installed version: <b style="color:var(--ink)">v'+APP_VER+'</b></div></div>';
+ if(!u||u.st==='chk')h+='<div class="card"><div class="sm mute">Checking for updates…</div></div>';
+ else if(u.st==='new')h+='<div class="card" style="border-color:var(--ok,#18a058)"><span class="chip ok">New version</span><h3 style="margin:8px 0 2px">v'+esc(u.ver)+' is ready</h3><div class="xs mute">'+(u.at?sdy(u.at.slice(0,10))+' · ':'')+(u.size?(u.size/1048576).toFixed(1)+' MB':'')+'</div>'+(u.notes?'<div class="sm" style="white-space:pre-wrap;margin:8px 0">'+esc(u.notes.slice(0,700))+'</div>':'')+'<button class="btn full" data-a="updGo">⬇ Download and install update</button><div class="xs mute" style="margin-top:8px">After the download finishes, open the file and tap Install. If Android asks, allow installs from this browser. Your data stays on the phone. Take a backup first to be safe.</div><button class="btn ghost full" style="margin-top:8px" data-a="bkAll">Back up everything first</button></div>';
+ else if(u.st==='ok')h+='<div class="card" style="text-align:center"><span class="chip ok">Up to date</span><div class="sm mute" style="margin-top:6px">You have the latest version (v'+esc(u.ver)+').</div></div>';
+ else if(u.st==='none')h+='<div class="card"><div class="sm">No update has been published yet.</div></div>';
+ else h+='<div class="card"><div class="sm" style="color:var(--bad,#d33)">'+esc(u.msg||'Could not check')+'</div></div>';
+ return h+'<button class="btn ghost full" data-a="updCheck">↻ Check for updates</button>'+devFoot()}
+/* ---- rate this app ---- */
+let RV=null;try{RV=JSON.parse(localStorage.getItem('sep_review')||'null')}catch(e){}
+const RT={stars:0,text:''};
+function vRate(){const sent=RV&&RV.sent,st=RT.stars||(RV&&RV.stars)||0;
+ let h='<div class="card" style="text-align:center"><div style="font-size:34px">⭐</div><b>How do you like Site Engineer Pro?</b><div class="xs mute" style="margin:4px 0 10px">Your rating helps HAITech Services improve the app.</div><div style="font-size:42px;letter-spacing:6px;line-height:1">'
+  +[1,2,3,4,5].map(n=>'<span data-a="star" data-p="'+n+'" style="cursor:pointer;color:'+(n<=st?'#f5a623':'#9aa7b5')+'">'+(n<=st?'★':'☆')+'</span>').join('')+'</div><div class="sm mute" style="margin-top:6px">'+(['Tap a star','Very poor','Poor','Okay','Good','Excellent'])[st]+'</div></div>'
+  +'<label class="f"><span>Your feedback (optional)</span><textarea id="rv_text" rows="4" placeholder="What do you like? What should we improve?">'+esc(RT.text||(RV&&RV.text)||'')+'</textarea></label>'
+  +'<button class="btn full" data-a="sendReview">'+(RV?'Update my review':'Send review')+'</button>'
+  +(RV?'<div class="xs mute" style="text-align:center;margin-top:8px">'+(sent?'✓ Sent. Thank you!':'Saved on this phone. '+(AU?'It will be sent when you are online.':'Sign in and it will be sent.'))+'</div>':'')
+  +(PLAY_URL?'<button class="btn ghost full" style="margin-top:10px" data-a="playRate">Rate on Google Play</button>':'');
+ return h+devFoot()}
+async function sendReview(){if(!RV||!AU||!cloudOn())return false;
+ try{await fsCommit([wUp('feedback/'+AU.uid,{uid:AU.uid,stars:RV.stars,text:String(RV.text||'').slice(0,1500),name:(PROF&&PROF.name)||AU.name||'',email:AU.email||'',eid:(PROF&&PROF.eid)||'',ver:APP_VER,t:RV.t})]);RV.sent=true;localStorage.setItem('sep_review',JSON.stringify(RV));return true}catch(e){return false}}
+/* ---- engineers and ratings ---- */
+const RCR=[['q','Quality of work'],['s','Safety compliance'],['t','Time and progress'],['r','Reports and documentation'],['w','Teamwork and communication'],['a','Attendance and discipline']];
+const RLB=['5 - Excellent','4 - Good','3 - Average','2 - Poor','1 - Very poor'];
+const starS=v=>{const f=Math.max(0,Math.min(5,Math.round(v)));return '<span style="color:#f5a623;letter-spacing:1px">'+'★'.repeat(f)+'<span style="opacity:.3">'+'★'.repeat(5-f)+'</span></span>'};
+let ENG={id:null,ms:null,busy:false};
+async function loadEng(){const p=curP();if(!p||!p.cloud||!AU||!cloudOn()||ENG.busy)return;ENG.busy=true;
+ try{const ms=(await fsList('projects/'+p.cloud.pid+'/members')).map(gf);ENG={id:p.id,ms,busy:false,at:Date.now()};if(UI.view==='eng')render()}catch(e){ENG.busy=false;ENG.at=Date.now()}}
+const meUid=()=>AU?AU.uid:'me';
+function roster(){const p=curP();
+ if(p.cloud&&ENG.id===p.id&&ENG.ms)return ENG.ms.map(m=>({uid:m.uid,name:m.name||m.email||'Engineer',email:m.email||'',role:m.role}));
+ return[{uid:meUid(),name:(PROF&&PROF.name)||(AU&&(AU.name||AU.email))||'Me (this phone)',email:AU?AU.email:'',role:p.cloud?p.cloud.role:'owner'}]}
+function engStats(u){const rs=(S.ratings||[]).filter(r=>r.uid===u),n=rs.length,avg={};RCR.forEach(([k])=>avg[k]=n?rs.reduce((a,r)=>a+((r.sc||{})[k]||0),0)/n:0);const tot=RCR.reduce((a,[k])=>a+avg[k],0);return{n,avg,tot,stars:n?tot/RCR.length:0,rs}}
+function autoPts(u){const me=AU?AU.uid:'me',mine=x=>x.by===u||(x.by==='me'&&u===me);const a=(S.activities||[]).filter(mine),c=(S.checks||[]).filter(mine),d=(S.deliveries||[]).filter(mine),ph=a.reduce((n,x)=>n+(x.pics||[]).length,0)+c.reduce((n,x)=>n+photoIdsOf(x).length,0);return{a:a.length,c:c.length,d:d.length,ph,pts:a.length*2+c.length*3+d.length+Math.floor(ph/2)}}
+const isOwnerP=()=>{const p=curP();return !p.cloud||p.cloud.role==='owner'};
+function vEng(){const p=curP(),owner=isOwnerP(),me=meUid();if(p.cloud&&!ENG.busy&&(ENG.id!==p.id||Date.now()-(ENG.at||0)>15000))loadEng();
+ const ros=roster();
+ let h='<div class="xs mute" style="margin-bottom:8px">'+esc(S.project.name)+' · '+(owner?'you can rate engineers here':'you see only your own rating; other ratings are private')+'</div>';
+ h+=ros.map(m=>{const rs=engStats(m.uid),ap=autoPts(m.uid),vis=owner||m.uid===me;
+  return '<div class="card"><div class="row"><div class="avatar ini" style="width:42px;height:42px">'+esc((m.name||'?').trim().charAt(0).toUpperCase())+'</div><div class="sp"><b>'+esc(m.name)+(m.uid===me?' (you)':'')+'</b><div class="xs mute">'+esc(m.role)+(m.email?' · '+esc(m.email):'')+'</div></div></div>'
+   +'<div class="row" style="margin-top:8px"><div class="sp">'+(vis?(rs.n?starS(rs.stars)+' <b>'+rs.stars.toFixed(1)+'</b> <span class="xs mute">· '+rs.tot.toFixed(1)+'/30 · '+rs.n+' rating'+(rs.n>1?'s':'')+'</span>':'<span class="xs mute">Not rated yet</span>'):'<span class="xs mute">Rating is private</span>')+'</div><span class="chip">⚡ '+ap.pts+' pts</span></div>'
+   +'<div class="row" style="margin-top:8px">'+(vis&&rs.n?'<button class="btn sm ghost sp" data-a="engInfo" data-p="'+esc(m.uid)+'">Point-wise details</button>':'')+(owner&&(m.uid!==me||!p.cloud)?'<button class="btn sm sp" data-a="engRate" data-p="'+esc(m.uid)+'">★ Rate</button>':'')+'</div></div>'}).join('');
+ if(owner)h+='<button class="btn ghost full" style="margin-bottom:8px" data-a="xsheet" data-p="eng|">Share ratings: PDF · Image · Excel · Word</button>';
+ h+='<div class="card xs mute"><b style="color:var(--ink)">How points work</b><br>Stars: 6 criteria (quality, safety, time, reports, teamwork, attendance), 1 to 5 each, total out of 30.<br>Activity pts: 2 per work activity, 3 per inspection, 1 per delivery, 1 per 2 photos, counted for what each engineer added in this project.</div>';
+ return h+devFoot()}
+function engInfo(u){const m=roster().find(x=>x.uid===u)||{name:'Engineer'},st=engStats(u),ap=autoPts(u);
+ $('#modal').innerHTML='<div class="sheet"><h3>'+esc(m.name)+'</h3><div class="row" style="margin-bottom:8px"><div class="sp">'+starS(st.stars)+' <b>'+st.stars.toFixed(1)+'</b> <span class="xs mute">'+st.tot.toFixed(1)+' / 30 points · '+st.n+' rating'+(st.n>1?'s':'')+'</span></div></div>'
+  +RCR.map(([k,l])=>'<div class="row" style="padding:5px 0;border-top:1px solid var(--line)"><span class="sp sm">'+l+'</span>'+starS(st.avg[k])+'<b style="min-width:34px;text-align:right">'+st.avg[k].toFixed(1)+'</b></div>').join('')
+  +'<div class="xs mute" style="margin:10px 0 4px"><b style="color:var(--ink)">Activity points: '+ap.pts+'</b> · '+ap.a+' activities, '+ap.c+' inspections, '+ap.d+' deliveries, '+ap.ph+' photos</div>'
+  +'<h3 style="margin-top:12px">History</h3>'+st.rs.slice().reverse().map(r=>'<div class="card"><div class="row"><b class="sp">'+sdy(r.date)+'</b><span class="chip">'+RCR.reduce((a,[k])=>a+((r.sc||{})[k]||0),0)+'/30</span></div><div class="xs mute">by '+esc(r.byName||'')+'</div>'+(r.note?'<div class="sm" style="margin-top:4px">'+esc(r.note)+'</div>':'')+'</div>').join('')
+  +'<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="closeM">Close</button></div></div>';$('#modal').classList.add('open')}
+function engRate(u){if(!isOwnerP()){toast('Only the project owner can rate');return}
+ const m=roster().find(x=>x.uid===u)||{name:'Engineer'},def={};RCR.forEach(([k])=>def[k]='3 - Average');def.note='';
+ form('Rate '+m.name,RCR.map(([k,l])=>({k,l,t:'select',o:RLB})).concat([{k:'note',l:'Comment (optional)',t:'textarea',rows:2}]),def,o=>{const sc={};RCR.forEach(([k])=>sc[k]=parseInt(o[k])||3);
+  S.ratings.push({id:uid(),uid:u,name:m.name,by:meUid(),byName:(PROF&&PROF.name)||(AU&&AU.email)||'Owner',date:today(),sc,note:o.note||''});save();render();toast('Rating saved')})}
+function engDoc(){const owner=isOwnerP(),me=meUid(),rows=roster().filter(m=>owner||m.uid===me).map(m=>{const st=engStats(m.uid),ap=autoPts(m.uid);return[m.name,m.role,st.n].concat(RCR.map(([k])=>st.n?+st.avg[k].toFixed(1):''),[st.n?+st.tot.toFixed(1):'',st.n?+st.stars.toFixed(1):'',ap.pts])});
+ const B=[];blk(B,'Engineer ratings (points out of 5 per criterion)',['Engineer','Role','Ratings'].concat(RCR.map(x=>x[1]),['Total /30','Stars','Activity pts']),rows);
+ B.push({h:'How points work',lines:['Stars: each criterion is rated 1 to 5 by the project owner. Total is out of 30.','Activity points: 2 per work activity, 3 per inspection, 1 per delivery, 1 per 2 photos.']});
+ const hist=[];roster().filter(m=>owner||m.uid===me).forEach(m=>engStats(m.uid).rs.forEach(r=>hist.push([sd(r.date),m.name,RCR.reduce((a,[k])=>a+((r.sc||{})[k]||0),0),r.byName||'',r.note||''])));
+ blk(B,'Rating history',['Date','Engineer','Total /30','Rated by','Comment'],hist);
+ return{name:'Engineer-Ratings-'+today(),title:'Engineer Ratings',sub:S.project.name,blocks:B}}
+V.eng=[vEng,'Engineers and ratings'];V.rate=[vRate,'Rate this app'];V.upd=[vUpd,'App update'];TOP.eng=TOP.rate=TOP.upd='more';
+Object.assign(A,{
+ updCheck:()=>checkUpdate(true),
+ updGo:()=>{if(!UPD||!UPD.url)return;try{window.open(UPD.url,'_system')}catch(e){location.href=UPD.url}},
+ star:p=>{const t=$('#rv_text');if(t)RT.text=t.value;RT.stars=+p;render()},
+ sendReview:async()=>{const t=$('#rv_text');if(t)RT.text=t.value;const stars=RT.stars||(RV&&RV.stars)||0;if(!stars){toast('Tap the stars first');return}
+  RV={stars,text:RT.text||'',t:Date.now(),ver:APP_VER,sent:false};try{localStorage.setItem('sep_review',JSON.stringify(RV))}catch(e){}
+  render();if(AU&&cloudOn()){const ok=await sendReview();toast(ok?'Thank you for your review!':'Saved. It will be sent when you are online');render()}else toast('Saved. Sign in and it will be sent')},
+ playRate:()=>{try{window.open(PLAY_URL,'_system')}catch(e){location.href=PLAY_URL}},
+ engInfo:p=>engInfo(p),engRate:p=>engRate(p)
+});
+Object.assign(A,{
+ seOpen:p=>seOpen(p),sePick:p=>{const i=p.indexOf(':'),k=p.slice(0,i),v=p.slice(i+1);if(k==='id'){const m=mat(v);SE.mid=v;SE.cat=null;SE.q=m.name;SE.unit=m.unit}else{const c=MCAT[+v];SE.mid=null;SE.cat=+v;SE.q=c[0];SE.unit=c[1]}
+  const qi=$('#se_q');if(qi)qi.value=SE.q;if(SE.cat!==null){SE.mid=null}seSync();seList()},
+ seSave:()=>seSave(),
+ refresh:async()=>{const b=document.getElementById('rfb');if(b)b.classList.add('spin');
+  try{if(AU&&cloudOn()){await syncNow(true);await pullAccount(false)}}catch(e){}
+  if(b)b.classList.remove('spin');render();toast(AU&&cloudOn()?(SY.st==='err'?SY.msg:'Synced'):'Refreshed')},
+ exitAsk:()=>ask('Exit Site Engineer Pro?',()=>exitApp(),'Exit'),
+ asort:p=>{UI.asort=p;render()},
+ matTog:p=>{const i=p.indexOf(':'),k=p.slice(0,i),v=p.slice(i+1);if(k==='id'){const m=mat(v);if(m)m.on=!onM(m)}else{const c=MCAT[+v];if(c)S.materials.push({id:uid(),name:c[0],unit:c[1],min:c[2],opening:0,on:true})}save();render()}
+});
+DOCS.eng=engDoc;
+(function(){const P=CAP();if(P&&P.App&&P.App.addListener){P.App.addListener('backButton',onBack)}
+ else{try{history.pushState({s:1},'');window.addEventListener('popstate',()=>{history.pushState({s:1},'');onBack()})}catch(e){}}})();
+
+setTimeout(()=>{try{const t=+localStorage.getItem('sep_updchk')||0;if(Date.now()-t>432e5)checkUpdate(false)}catch(e){}},9000);
+setTimeout(()=>{if(RV&&!RV.sent&&AU&&cloudOn())sendReview()},7000);
 setTimeout(()=>{if(AU&&cloudOn())syncNow()},2500);
 setTimeout(()=>{if(AU&&cloudOn())pullAccount()},6000);
 setInterval(()=>{if(document.visibilityState==='visible')syncNow()},90000);
 window.addEventListener('online',()=>syncNow());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
 
+document.addEventListener('input',e=>{const t=e.target,m=t.dataset&&t.dataset.mask;if(!m)return;
+ if(m==='cnic'){t.value=fmtCnic(t.value);return}
+ const cc=t.form&&t.form.elements[t.name+'__cc'];if(!cc||cc.value==='+92')t.value=fmtMobPK(t.value);else t.value=t.value.replace(/[^\d ]/g,'')});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&'ccsel' in t.dataset){const i=t.parentNode.querySelector('input');if(t.value==='+92')i.value=fmtMobPK(i.value);i.placeholder=t.value==='+92'?'03xx-xxxxxxx':'phone number'}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('se'))return;
+ if(t.id==='se_q'){SE.q=t.value;SE.mid=null;SE.cat=null;seList();seSum();return}
+ if(t.id==='se_u')SE.unit=t.value;seSum()});
 document.addEventListener('click',e=>{if(e.target.id==='modal'){closeM();return}const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.p,t)});
 document.addEventListener('change',e=>{const t=e.target.closest('[data-c]');if(t&&C[t.dataset.c])C[t.dataset.c](t.dataset.p,t)});
 document.addEventListener('input',e=>{if(e.target.classList.contains('ci'))calcRun();if(e.target.id==='sq'){const v=e.target.value.toLowerCase();document.querySelectorAll('[data-s]').forEach(c=>c.style.display=c.dataset.s.includes(v)?'':'none')}});
 document.addEventListener('change',e=>{if(e.target.classList.contains('ci'))calcRun();const k=e.target.dataset&&e.target.dataset.pf;if(k){addPhotos(k,e.target.files)}});
 
 /* ---------- forms ---------- */
-function subForm(s){form(s?'Edit sub-contractor':'Add sub-contractor',[{k:'name',l:'Name / company',r:1},{k:'work',l:'Scope of work (e.g. Plumbing, Tiling)'},{k:'phone',l:'Phone'},{k:'contract',l:'Lump-sum contract amount (optional if using unit rates)',t:'number'}],s,o=>{if(s)Object.assign(s,o);else S.subs.push({id:uid(),...o});save();render()},s&&(()=>{S.subs=S.subs.filter(x=>x.id!==s.id);S.subpay=S.subpay.filter(p=>p.sid!==s.id);S.meas=S.meas.filter(p=>p.sid!==s.id);save();go('sub')}))}
+function subForm(s){form(s?'Edit sub-contractor':'Add sub-contractor',[{k:'name',l:'Name / company',r:1},{k:'work',l:'Scope of work (e.g. Plumbing, Tiling)'},{k:'phone',l:'Mobile',t:'mob'},{k:'contract',l:'Lump-sum contract amount (optional if using unit rates)',t:'number'}],s,o=>{if(s)Object.assign(s,o);else S.subs.push({id:uid(),...o});save();render()},s&&(()=>{S.subs=S.subs.filter(x=>x.id!==s.id);S.subpay=S.subpay.filter(p=>p.sid!==s.id);S.meas=S.meas.filter(p=>p.sid!==s.id);save();go('sub')}))}
 function subPayForm(sid,p){form(p?'Edit payment':'Record payment',[{k:'date',l:'Date',t:'date',d:today()},{k:'type',l:'Payment type',t:'select',o:['Advance','Running bill','Final payment','Retention release','Other']},{k:'amt',l:'Amount',t:'number',r:1},{k:'mode',l:'Mode',t:'select',o:['Cash','Bank transfer','Cheque','Online']},{k:'ref',l:'Cheque / reference no.'},{k:'note',l:'Work covered / note'}],p,o=>{if(p)Object.assign(p,o);else S.subpay.push({id:uid(),sid,...o});save();toast('Payment recorded');render()},p&&(()=>{S.subpay=S.subpay.filter(x=>x.id!==p.id);save();render()}))}
 const nextCode=()=>{let m=0;S.workers.forEach(w=>{const r=/^W-(\d+)$/i.exec(w.code||'');if(r)m=Math.max(m,+r[1])});return 'W-'+String(m+1).padStart(3,'0')};
-function workerForm(w){form(w?'Edit worker':'Add worker',[{k:'code',l:'Worker ID (unique)',d:nextCode(),r:1},{k:'name',l:'Name',r:1},{k:'trade',l:'Trade (mason, helper, carpenter…)'},{k:'cnic',l:'CNIC / ID card no. (optional)'},{k:'phone',l:'Phone',t:'tel'},{k:'rate',l:'Daily rate',t:'number',r:1},{k:'pics',t:'photos',l:'Worker photo',max:1},{k:'idpics',t:'photos',l:'ID card photo (front / back)',max:2}],w,
+function workerForm(w){form(w?'Edit worker':'Add worker',[{k:'code',l:'Worker ID (unique)',d:nextCode(),r:1},{k:'name',l:'Name',r:1},{k:'trade',l:'Trade (mason, helper, carpenter…)'},{k:'cnic',l:'CNIC / ID card no. (optional)',t:'cnic'},{k:'phone',l:'Mobile',t:'mob'},{k:'rate',l:'Daily rate',t:'number',r:1},{k:'pics',t:'photos',l:'Worker photo',max:1},{k:'idpics',t:'photos',l:'ID card photo (front / back)',max:2}],w,
  o=>{if(w)Object.assign(w,o);else S.workers.push({id:uid(),...o});save();render()},
  w&&(()=>{dropPics((w.pics||[]).concat(w.idpics||[]));S.workers=S.workers.filter(x=>x.id!==w.id);save();render()}),
  o=>{const nm=x=>String(x||'').replace(/[\s-]/g,'').toLowerCase();
   for(const x of S.workers){if(w&&x.id===w.id)continue;if(nm(x.code)===nm(o.code))return 'Worker ID '+o.code+' is already used by '+x.name;if(o.cnic&&nm(x.cnic)===nm(o.cnic))return 'This CNIC / ID number is already registered to '+x.name}return ''})}
 function expForm(e){form(e?'Edit expense':'Add expense',[{k:'date',l:'Date',t:'date',d:today()},{k:'cat',l:'Category',t:'select',o:['Material purchase','Transport','Equipment rental','Fuel','Food and tea','Contractor payment','Safety items','Miscellaneous']},{k:'desc',l:'Description'},{k:'amt',l:'Amount',t:'number',r:1}],e,o=>{if(e)Object.assign(e,o);else S.expenses.push({id:uid(),...o});save();render()},e&&(()=>{S.expenses=S.expenses.filter(x=>x.id!==e.id);save();render()}))}
-function matForm(m){form(m?'Edit material':'Add material',[{k:'name',l:'Material name',r:1},{k:'unit',l:'Unit (bag, cft, kg, nos, m³)',r:1},{k:'min',l:'Minimum stock level (low alert)',t:'number'},{k:'opening',l:'Opening stock',t:'number'},{k:'pics',t:'photos',l:'Material photo',max:3}],m,o=>{if(m)Object.assign(m,o);else S.materials.push({id:uid(),...o});save();render()},m&&(()=>{dropPics(m.pics);S.stock.filter(t=>t.mid===m.id).forEach(t=>dropPics(t.pics));S.materials=S.materials.filter(x=>x.id!==m.id);S.stock=S.stock.filter(t=>t.mid!==m.id);save();render()}))}
+function matForm(m){form(m?'Edit material':'Add material',[{k:'name',l:'Material name',r:1},{k:'unit',l:'Unit (bag, cft, kg, nos, m³)',r:1},{k:'min',l:'Minimum stock level (low alert)',t:'number'},{k:'opening',l:'Opening stock',t:'number'},{k:'pics',t:'photos',l:'Material photo',max:3}],m,o=>{if(m)Object.assign(m,o);else S.materials.push({id:uid(),on:true,...o});save();render()},m&&(()=>{dropPics(m.pics);S.stock.filter(t=>t.mid===m.id).forEach(t=>dropPics(t.pics));S.materials=S.materials.filter(x=>x.id!==m.id);S.stock=S.stock.filter(t=>t.mid!==m.id);save();render()}))}
 function txForm(mid,type,pick){
- const f=[];if(pick||!mid)f.push({k:'mid',l:'Material',t:'select',o:S.materials.map(m=>[m.id,m.name+' ('+m.unit+')'])});
+ const f=[];if(pick||!mid)f.push({k:'mid',l:'Material',t:'select',o:S.materials.filter(m=>onM(m)||m.id===mid).map(m=>[m.id,m.name+' ('+m.unit+')'])});
  f.push({k:'qty',l:type==='in'?'Quantity arrived':'Quantity consumed',t:'number',r:1},{k:'date',l:'Date',t:'date',d:UI.view==='stock'?UI.sdate:today()},{k:'note',l:'Note / challan / used for'},{k:'pics',t:'photos',l:'Photos (challan, material, usage)',max:3});
  form((mat(mid)?mat(mid).name+': ':'')+(type==='in'?'New arrival':'Consumption'),f,{mid:mid},o=>{S.stock.push({id:uid(),mid:o.mid||mid,type,qty:o.qty,date:o.date||today(),note:o.note,pics:o.pics});save();toast('Recorded');render()})}
-function actForm(a){form(a?'Edit activity':'Log activity',[{k:'date',l:'Date',t:'date',d:today()},{k:'title',l:'Activity (e.g. Slab casting, Block work)',r:1},{k:'area',l:'Area / floor / block'},{k:'status',l:'Status',t:'select',o:['Planned','In progress','Done','Delayed'],d:'In progress'},{k:'progress',l:'Progress %',t:'number'},{k:'labour',l:'Workers on this activity',t:'number',d:presentOn(today())},{k:'weather',l:'Weather',t:'select',o:['Clear','Cloudy','Rain','Hot','Windy','Fog']},{k:'notes',l:'Notes / issues / instructions',t:'textarea'},{k:'pics',t:'photos',l:'Progress photos (camera or gallery)',max:10}],a,o=>{if(a)Object.assign(a,o);else S.activities.push({id:uid(),...o});save();render()},a&&(()=>{dropPics(a.pics);S.activities=S.activities.filter(x=>x.id!==a.id);save();render()}))}
+function actForm(a){form(a?'Edit activity':'Log activity',[{k:'date',l:'Date',t:'date',d:today()},{k:'title',l:'Activity (e.g. Slab casting, Block work)',r:1},{k:'area',l:'Area / floor / block'},{k:'status',l:'Status',t:'select',o:['Planned','In progress','Done','Delayed'],d:'In progress'},{k:'progress',l:'Progress %',t:'number'},{k:'labour',l:'Workers on this activity',t:'number',d:presentOn(today())},{k:'weather',l:'Weather',t:'select',o:['Clear','Cloudy','Rain','Hot','Windy','Fog']},{k:'notes',l:'Notes / issues / instructions',t:'textarea'},{k:'pics',t:'photos',l:'Progress photos (camera or gallery)',max:10}],a,o=>{actNorm(o);if(a)Object.assign(a,o);else S.activities.push({id:uid(),...o});save();render();if(o.status==='Done')toast('Activity completed ✅')},a&&(()=>{dropPics(a.pics);S.activities=S.activities.filter(x=>x.id!==a.id);save();render()}))}
 function delivForm(d){
  if(!S.materials.length){toast('Add a material first');return}
  form(d?'Edit delivery':'Receive delivery',[{k:'date',l:'Date',t:'date',d:today()},{k:'supplier',l:'Supplier',list:S.suppliers.map(x=>x.name)},{k:'mid',l:'Material',t:'select',o:S.materials.map(m=>[m.id,m.name+' ('+m.unit+')'])},{k:'qty',l:'Quantity',t:'number',r:1},{k:'challan',l:'Challan / bill no.'},{k:'vehicle',l:'Vehicle no.'},{k:'status',l:'Inspection result',t:'select',o:['Pending','Accepted','Rejected'],d:'Accepted'},{k:'addStock',l:'Add to stock when accepted',t:'select',o:[['y','Yes'],['n','No']],d:'y'},{k:'note',l:'Remarks (damage, shortage…)',t:'textarea'},{k:'pics',t:'photos',l:'Challan / material photos',max:3}],d,o=>{
