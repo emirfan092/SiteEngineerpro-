@@ -42,7 +42,7 @@ jobs:
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<application android:requestLegacyExternalStorage="true"#' $M
-          sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
       - name: App icon and splash (HAITech logo)
         run: |
           command -v convert >/dev/null || sudo apt-get install -y imagemagick
@@ -82,4 +82,3 @@ jobs:
           body: "Site Engineer Pro v${{ steps.v.outputs.ver }} by HAITech Services. Open the app: More, App update."
           files: SiteEngineerPro-v${{ steps.v.outputs.ver }}.apk
           make_latest: true
-          
