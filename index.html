@@ -286,7 +286,7 @@ const TEMPLATES=[
 function seed(){return{project:{name:'My Construction Site',engineer:'',cur:'PKR',theme:'',auto:'1'},
  workers:[],att:{},wk:{},expenses:[],activities:[],subs:[],subpay:[],meas:[],suppliers:[],daily:{},
  materials:[{id:'m1',name:'Cement',unit:'bag',min:50,opening:0},{id:'m2',name:'Sand',unit:'cft',min:500,opening:0},{id:'m3',name:'Crush (aggregate)',unit:'cft',min:500,opening:0},{id:'m4',name:'Steel bars',unit:'kg',min:500,opening:0},{id:'m5',name:'Bricks',unit:'nos',min:1000,opening:0}],
- stock:[],deliveries:[],checks:[],ratings:[],templates:JSON.parse(JSON.stringify(TEMPLATES))}}
+ stock:[],deliveries:[],checks:[],ratings:[],use:{},templates:JSON.parse(JSON.stringify(TEMPLATES))}}
 let S;
 function normalize(){const d=seed();(S.activities||[]).forEach(a=>{if((a.progress||0)>=100)a.status='Done';else if(a.status==='Done')a.progress=100});for(const k in d)if(!(k in S))S[k]=d[k];
  let m=0;S.workers.forEach(w=>{const r=/^W-(\d+)$/i.exec(w.code||'');if(r)m=Math.max(m,+r[1])});
@@ -422,7 +422,8 @@ function form(title,fields,vals,onSave,onDel,validate){
  vals=vals||{};const pf={};
  fields.forEach(f=>{if(f.t==='photos'){const a=(vals[f.k]||[]).slice();pf[f.k]={ids:a,orig:a.slice(),max:f.max||1,added:[]}}});
  const body=fields.map(f=>{const v=vals[f.k]!=null?vals[f.k]:(f.d!=null?f.d:'');let inp;
-  if(f.t==='photos')return '<div class="f"><span style="display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">'+f.l+'</span><div class="phs" id="pf_'+f.k+'"></div><div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" data-a="pfAdd" data-p="'+f.k+'|c">📷 Camera</button><button type="button" class="btn sm ghost" data-a="pfAdd" data-p="'+f.k+'|g">🖼 Gallery</button></div><input type="file" accept="image/*" capture="environment" hidden data-pf="'+f.k+'" id="pfc_'+f.k+'"><input type="file" accept="image/*" hidden '+(f.max>1?'multiple ':'')+'data-pf="'+f.k+'" id="pfg_'+f.k+'"></div>';
+  if(f.t==='checks'){const cur=Array.isArray(v)?v:[];return '<div class="f"><span style="display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">'+f.l+'</span>'+f.o.map(a=>'<label class="row" style="padding:6px 0"><input type="checkbox" name="'+f.k+'" value="'+a[0]+'"'+(cur.includes(a[0])?' checked':'')+' style="width:22px;height:22px;flex:none"><span class="sp">'+a[1]+'</span></label>').join('')+'</div>'}
+  if(f.t==='photos')return '<div class="f"'+(f.if?' data-if="'+f.if+'"':'')+'><span style="display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">'+f.l+'</span><div class="phs" id="pf_'+f.k+'"></div><div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" data-a="pfAdd" data-p="'+f.k+'|c">📷 Camera</button><button type="button" class="btn sm ghost" data-a="pfAdd" data-p="'+f.k+'|g">🖼 Gallery</button></div><input type="file" accept="image/*" capture="environment" hidden data-pf="'+f.k+'" id="pfc_'+f.k+'"><input type="file" accept="image/*" hidden '+(f.max>1?'multiple ':'')+'data-pf="'+f.k+'" id="pfg_'+f.k+'"></div>';
   if(f.t==='cnic')inp='<input name="'+f.k+'" inputmode="numeric" data-mask="cnic" maxlength="15" placeholder="xxxxx-xxxxxxx-x" value="'+esc(fmtCnic(v))+'">';
   else if(f.t==='mob'){const m=mobSplit(v);inp='<div class="row" style="gap:6px;flex-wrap:nowrap"><select name="'+f.k+'__cc" data-ccsel style="max-width:120px">'+CCS.map(c=>'<option value="'+c[0]+'"'+(c[0]===m.cc?' selected':'')+'>'+c[1]+' '+c[0]+'</option>').join('')+'</select><input name="'+f.k+'" inputmode="tel" data-mask="mob" class="sp" placeholder="'+(m.cc==='+92'?'03xx-xxxxxxx':'phone number')+'" value="'+esc(m.num)+'"></div>'}
   else if(f.t==='select')inp='<select name="'+f.k+'">'+f.o.map(o=>{const a=Array.isArray(o)?o:[o,o];return '<option value="'+esc(a[0])+'"'+(String(a[0])===String(v)?' selected':'')+'>'+esc(a[1])+'</option>'}).join('')+'</select>';
@@ -431,9 +432,9 @@ function form(title,fields,vals,onSave,onDel,validate){
   return '<label class="f"><span>'+f.l+'</span>'+inp+'</label>'}).join('');
  $('#modal').innerHTML='<div class="sheet"><h3>'+title+'</h3><form id="mf">'+body+'<div class="row"><button type="button" class="btn ghost" data-a="closeM">Cancel</button>'+(onDel?'<button type="button" class="btn bad" id="mdel">Delete</button>':'')+'<button class="btn" type="submit">Save</button></div></form></div>';
  $('#modal').classList.add('open');
- curPF=pf;Object.keys(pf).forEach(renderPF);
+ curPF=pf;Object.keys(pf).forEach(renderPF);formIf();
  $('#mf').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),o={};
-  fields.forEach(f=>{if(f.t==='photos'){o[f.k]=pf[f.k].ids.slice();return}let x=fd.get(f.k);o[f.k]=f.t==='number'?num(x):String(x||'').trim();if(f.t==='cnic')o[f.k]=fmtCnic(o[f.k]);if(f.t==='mob')o[f.k]=mobJoin(fd.get(f.k+'__cc'),o[f.k])});
+  fields.forEach(f=>{if(f.t==='photos'){o[f.k]=pf[f.k].ids.slice();return}if(f.t==='checks'){o[f.k]=fd.getAll(f.k);return}let x=fd.get(f.k);o[f.k]=f.t==='number'?num(x):String(x||'').trim();if(f.t==='cnic')o[f.k]=fmtCnic(o[f.k]);if(f.t==='mob')o[f.k]=mobJoin(fd.get(f.k+'__cc'),o[f.k])});
   for(const f of fields){if(f.r&&(o[f.k]===''||(f.t==='number'&&!o[f.k]))){toast(f.l+' is required');return}}
   for(const f of fields){if(f.t==='cnic'&&o[f.k]&&dg(o[f.k]).length!==13){toast('CNIC must be exactly 13 digits: xxxxx-xxxxxxx-x');return}
    if(f.t==='mob'&&o[f.k]&&!mobOk(o[f.k])){toast(f.l+': use 03xx-xxxxxxx (11 digits) for Pakistan, or pick the country code');return}}
@@ -467,7 +468,7 @@ function vHome(){
  +'<div class="stat '+(fails?'alert':'')+'" data-a="go" data-p="check"><span>Failed inspections</span><b>'+fails+'</b></div>'
  +'<div class="stat" data-a="go" data-p="deliv"><span>Deliveries pending</span><b>'+pend+'</b></div>'
  +'<div class="stat" data-a="go" data-p="site"><span>Activities today</span><b>'+todayAct+'</b></div></div>';
- h+='<h2>Quick actions</h2><div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="seOpen">📦 Stock entry</button><button class="btn sm" data-a="goSub" data-p="labour|att">Mark attendance</button><button class="btn sm" data-a="quickTx" data-p="in">Material arrival</button><button class="btn sm" data-a="quickTx" data-p="out">Material used</button><button class="btn sm" data-a="addAct">Log activity</button><button class="btn sm" data-a="newInsp">New inspection</button><button class="btn sm ghost" data-a="dShare" data-p="'+today()+'">Share today\'s report</button></div>';
+ h+='<h2>Quick actions</h2><div class="row" style="margin-bottom:10px">'+(meetOn()?'<button class="btn sm" data-a="meetGo">📹 Team meeting</button>':'')+'<button class="btn sm" data-a="seOpen">📦 Stock entry</button><button class="btn sm" data-a="goSub" data-p="labour|att">Mark attendance</button><button class="btn sm" data-a="quickTx" data-p="in">Material arrival</button><button class="btn sm" data-a="quickTx" data-p="out">Material used</button><button class="btn sm" data-a="addAct">Log activity</button><button class="btn sm" data-a="newInsp">New inspection</button><button class="btn sm ghost" data-a="dShare" data-p="'+today()+'">Share today\'s report</button></div>';
  const low2=S.materials.filter(m=>stat(m,curBal(m.id))[1]!=='ok');
  if(low2.length){h+='<h2>Stock alerts</h2>'+low2.map(m=>{const b=curBal(m.id),s=stat(m,b);return '<div class="card row"><div class="sp"><b>'+esc(m.name)+'</b><div class="xs mute">Balance '+q(b)+' '+esc(m.unit)+' · minimum '+q(m.min)+'</div></div><span class="chip '+s[1]+'">'+(s[0]==='OUT'?'OUT OF STOCK':'LOW')+'</span></div>'}).join('')}
  const ra=S.activities.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
@@ -511,7 +512,7 @@ function vSpend(){
 function vWorkers(){
  let h='<div class="row" style="margin-bottom:10px"><h2 class="sp" style="margin:0">Workers ('+S.workers.length+')</h2><button class="btn sm ghost" data-a="xsheet" data-p="labour|">Register</button><button class="btn sm" data-a="addWorker">+ Add</button></div>';
  if(!S.workers.length)return h+empty('No workers','Add name, unique ID, trade, daily rate and photo.');
- return h+'<input id="sq" placeholder="Search name, ID, CNIC or trade" style="margin-bottom:10px">'+S.workers.map(w=>'<div class="card row clickable" data-s="'+esc((w.name+' '+w.code+' '+(w.cnic||'')+' '+(w.trade||'')).toLowerCase())+'" data-a="editWorker" data-p="'+w.id+'">'+avatar(w)+'<div class="sp"><b>'+esc(w.name)+'</b><div class="xs mute">'+esc(w.code||'')+' · '+esc(w.trade||'Labour')+(w.cnic?' · '+esc(w.cnic):'')+(w.idpics&&w.idpics.length?' · ID photo':'')+'</div></div><div class="b">'+money(w.rate)+'<span class="xs mute"> /day</span></div></div>').join('')}
+ return h+'<input id="sq" placeholder="Search name, ID, CNIC or trade" style="margin-bottom:10px">'+S.workers.map(w=>'<div class="card row clickable" data-s="'+esc((w.name+' '+w.code+' '+(w.cnic||'')+' '+(w.trade||'')).toLowerCase())+'" data-a="editWorker" data-p="'+w.id+'">'+avatar(w)+'<div class="sp"><b>'+esc(w.name)+'</b><div class="xs mute">'+esc(w.code||'')+' · '+esc(w.trade||'Labour')+(w.cnic?' · '+esc(w.cnic):'')+(w.idpics&&w.idpics.length?' · ID photo':'')+((w.docs||[]).length?' · 📎 '+w.docs.length+' doc'+(w.docs.length>1?'s':''):'')+'</div></div><div class="b">'+money(w.rate)+'<span class="xs mute"> /day</span><br><button class="btn sm ghost" style="margin-top:4px" data-a="wCard" data-p="'+w.id+'">🪪 ID card</button></div></div>').join('')}
 
 function vStock(){
  let h=tabs('stock',[['today','Daily stock'],['ledger','Ledger'],['items','Materials']]);
@@ -654,7 +655,8 @@ function calcRun(){const c=CALC[UI.calc.type],v={};
  $('#cres').innerHTML=c.run(v).map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')}
 
 /* ---------- report / backup / settings ---------- */
-function reportText(d){
+function reportText(d){return rtFilter(reportText0(d))}
+function reportText0(d){
  const L=[],P=S.project;
  L.push('DAILY SITE REPORT','Project: '+P.name,'Date: '+sdy(d)+(engN()?'\nSite engineer: '+engN():''),'');
  const pr=presentOn(d),ns=c=>S.workers.filter(w=>stt(d,w.id)===c).map(w=>w.name).join(', ');L.push('LABOUR','Present: '+q(pr)+' of '+S.workers.length);
@@ -686,7 +688,15 @@ function vReport(){
 
 /* ---- preferences (per phone) ---- */
 let PREF={};try{PREF=JSON.parse(localStorage.getItem('sep_pref')||'{}')||{}}catch(e){}
-const prefSave=()=>{try{localStorage.setItem('sep_pref',JSON.stringify(PREF))}catch(e){}};
+const prefSave=()=>{try{localStorage.setItem('sep_pref',JSON.stringify(PREF))}catch(e){}};const LANGS=[['en','English'],['ur','اردو · Urdu'],['ar','العربية · Arabic'],['hi','हिन्दी · Hindi'],['zh','中文 · Chinese'],['pa','پنجابی · Punjabi'],['skr','سرائیکی · Saraiki'],['tr','Türkçe · Turkish'],['fr','Français · French'],['es','Español · Spanish']];
+const LCODE=['ur','ar','hi','zh','tr','pa','skr','fr','es'],LRTL={ur:1,ar:1,pa:1,skr:1};
+const LD={"Home": ["ہوم", "الرئيسية", "होम", "首页", "Ana sayfa", "ہوم", "ہوم", "Accueil", "Inicio"], "Labour": ["مزدور", "العمال", "मज़दूर", "工人", "İşçiler", "مزدور", "مزدور", "Main-d'œuvre", "Mano de obra"], "Stock": ["اسٹاک", "المخزون", "स्टॉक", "库存", "Stok", "سٹاک", "سٹاک", "Stock", "Existencias"], "Site": ["سائٹ", "الموقع", "साइट", "工地", "Şantiye", "سائٹ", "سائیٹ", "Chantier", "Obra"], "More": ["مزید", "المزيد", "और", "更多", "Daha fazla", "ہور", "ہور", "Plus", "Más"], "Projects": ["پراجیکٹس", "المشاريع", "प्रोजेक्ट", "项目", "Projeler", "پراجیکٹ", "پراجیکٹ", "Projets", "Proyectos"], "Materials": ["میٹریل", "المواد", "सामग्री", "材料", "Malzemeler", "میٹریل", "مٹیریل", "Matériaux", "Materiales"], "Activities": ["سرگرمیاں", "الأنشطة", "गतिविधियाँ", "施工活动", "Faaliyetler", "سرگرمیاں", "سرگرمیاں", "Activités", "Actividades"], "Sub-contractors": ["سب کنٹریکٹرز", "مقاولو الباطن", "उप-ठेकेदार", "分包商", "Taşeronlar", "سب ٹھیکیدار", "سب ٹھیکیدار", "Sous-traitants", "Subcontratistas"], "Suppliers": ["سپلائرز", "الموردون", "आपूर्तिकर्ता", "供应商", "Tedarikçiler", "سپلائر", "سپلائر", "Fournisseurs", "Proveedores"], "Deliveries": ["ڈیلیوریاں", "التسليمات", "डिलीवरी", "到货", "Teslimatlar", "ڈیلیوریاں", "ڈیلیوری", "Livraisons", "Entregas"], "Checklists": ["چیک لسٹ", "قوائم الفحص", "चेकलिस्ट", "检查清单", "Kontrol listeleri", "چیک لسٹ", "چیک لسٹ", "Listes de contrôle", "Listas de verificación"], "Settings": ["سیٹنگز", "الإعدادات", "सेटिंग्स", "设置", "Ayarlar", "سیٹنگاں", "سیٹنگز", "Paramètres", "Ajustes"], "Theme": ["تھیم", "المظهر", "थीम", "主题", "Tema", "تھیم", "تھیم", "Thème", "Tema"], "Language": ["زبان", "اللغة", "भाषा", "语言", "Dil", "بولی", "زبان", "Langue", "Idioma"], "Account and cloud": ["اکاؤنٹ اور کلاؤڈ", "الحساب والسحابة", "खाता और क्लाउड", "账户与云", "Hesap ve bulut", "کھاتہ تے کلاؤڈ", "کھاتہ تے کلاؤڈ", "Compte et cloud", "Cuenta y nube"], "Daily report": ["روزانہ رپورٹ", "التقرير اليومي", "दैनिक रिपोर्ट", "每日报告", "Günlük rapor", "روزانہ رپورٹ", "روزانہ رپورٹ", "Rapport quotidien", "Informe diario"], "Calculator": ["کیلکولیٹر", "الآلة الحاسبة", "कैलकुलेटर", "计算器", "Hesap makinesi", "کیلکولیٹر", "کیلکولیٹر", "Calculatrice", "Calculadora"], "Material calculator": ["میٹریل کیلکولیٹر", "حاسبة المواد", "सामग्री कैलकुलेटर", "材料计算器", "Malzeme hesaplayıcı", "میٹریل کیلکولیٹر", "مٹیریل کیلکولیٹر", "Calculateur de matériaux", "Calculadora de materiales"], "Contact us": ["ہم سے رابطہ کریں", "اتصل بنا", "हमसे संपर्क करें", "联系我们", "Bize ulaşın", "ساڈے نال رابطہ کرو", "ساڈے نال رابطہ کرو", "Nous contacter", "Contáctenos"], "Feedback": ["رائے", "ملاحظات", "फ़ीडबैक", "反馈", "Geri bildirim", "رائے", "رائے", "Retour", "Comentarios"], "App update": ["ایپ اپڈیٹ", "تحديث التطبيق", "ऐप अपडेट", "应用更新", "Uygulama güncellemesi", "ایپ اپڈیٹ", "ایپ اپڈیٹ", "Mise à jour", "Actualizar app"], "About": ["ہمارے بارے میں", "حول", "परिचय", "关于", "Hakkında", "ساڈے بارے", "ساڈے بارے", "À propos", "Acerca de"], "Save": ["محفوظ کریں", "حفظ", "सहेजें", "保存", "Kaydet", "محفوظ کرو", "محفوظ کرو", "Enregistrer", "Guardar"], "Cancel": ["منسوخ", "إلغاء", "रद्द करें", "取消", "İptal", "منسوخ", "منسوخ", "Annuler", "Cancelar"], "Delete": ["حذف کریں", "حذف", "हटाएँ", "删除", "Sil", "مٹاؤ", "مٹاؤ", "Supprimer", "Eliminar"], "Add": ["شامل کریں", "إضافة", "जोड़ें", "添加", "Ekle", "پاؤ", "شامل کرو", "Ajouter", "Añadir"], "Edit": ["ترمیم", "تعديل", "संपादित करें", "编辑", "Düzenle", "ترمیم", "ترمیم", "Modifier", "Editar"], "Share": ["شیئر کریں", "مشاركة", "साझा करें", "分享", "Paylaş", "شیئر کرو", "شیئر کرو", "Partager", "Compartir"], "Today": ["آج", "اليوم", "आज", "今天", "Bugün", "اج", "اڄ", "Aujourd'hui", "Hoy"], "Dashboard": ["ڈیش بورڈ", "لوحة التحكم", "डैशबोर्ड", "仪表盘", "Panel", "ڈیش بورڈ", "ڈیش بورڈ", "Tableau de bord", "Panel"], "Profile": ["پروفائل", "الملف الشخصي", "प्रोफ़ाइल", "个人资料", "Profil", "پروفائل", "پروفائل", "Profil", "Perfil"], "Guest": ["مہمان", "ضيف", "अतिथि", "访客", "Misafir", "مہمان", "مہمان", "Invité", "Invitado"], "Attendance": ["حاضری", "الحضور", "उपस्थिति", "考勤", "Yoklama", "حاضری", "حاضری", "Présence", "Asistencia"], "Weekly pay": ["ہفتہ وار ادائیگی", "الأجر الأسبوعي", "साप्ताहिक भुगतान", "周工资", "Haftalık ödeme", "ہفتہ وار ادائیگی", "ہفتہ وار ادائیگی", "Paie hebdomadaire", "Pago semanal"], "Workers": ["کارکن", "العمال", "कर्मचारी", "工人名单", "Çalışanlar", "کارکن", "کارکن", "Employés", "Trabajadores"], "Total": ["کل", "الإجمالي", "कुल", "总计", "Toplam", "کل", "کل", "Total", "Total"], "Remaining": ["باقی", "المتبقي", "शेष", "剩余", "Kalan", "باقی", "باقی", "Restant", "Restante"], "Consumed": ["استعمال شدہ", "المستهلك", "उपयोग किया", "已消耗", "Tüketilen", "ورتیا گیا", "ورتیا ڳیا", "Consommé", "Consumido"], "Done": ["مکمل", "تم", "पूर्ण", "完成", "Tamam", "مکمل", "مکمل", "Terminé", "Hecho"], "On": ["آن", "تشغيل", "चालू", "开", "Açık", "آن", "آن", "Activé", "Activado"], "Off": ["آف", "إيقاف", "बंद", "关", "Kapalı", "آف", "آف", "Désactivé", "Desactivado"], "Daily folder": ["روزانہ فولڈر", "المجلد اليومي", "दैनिक फ़ोल्डर", "每日文件夹", "Günlük klasör", "روزانہ فولڈر", "روزانہ فولڈر", "Dossier quotidien", "Carpeta diaria"]};
+const LORIG=new WeakMap();let LOBS=null,LBUSY=false,LRAF=0;
+function lTr(base,l){const i=LCODE.indexOf(l);if(i<0)return base;const m=base.match(/^(\s*[^A-Za-z]*?)([A-Za-z][A-Za-z' \-]*?)(\s*)$/);if(!m)return base;const t=LD[m[2]];return t?m[1]+t[i]+m[3]:base}
+function lPass(){const l=PREF.lang||'en';LBUSY=true;try{['main','nav','ttl','modal','sub'].forEach(id=>{const r=document.getElementById(id);if(!r)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.tagName))continue;const rec=LORIG.get(n);const base=(rec&&n.nodeValue===rec.t)?rec.e:n.nodeValue;const v=l==='en'?base:lTr(base,l);if(v!==n.nodeValue)n.nodeValue=v;if(v!==base)LORIG.set(n,{e:base,t:v});else LORIG.delete(n)}})}finally{LBUSY=false}if(LOBS)LOBS.takeRecords()}
+function applyLang(){const l=PREF.lang||'en';document.documentElement.lang=l;document.documentElement.dir=LRTL[l]?'rtl':'ltr';lPass();if(l!=='en'&&!LOBS){LOBS=new MutationObserver(()=>{if(LBUSY||LRAF)return;LRAF=requestAnimationFrame(()=>{LRAF=0;lPass()})});LOBS.observe(document.body,{childList:true,subtree:true,characterData:true})}}
+function langCard(){return '<div class="card"><label class="f"><span>Language</span><select data-c="langSet">'+LANGS.map(a=>'<option value="'+a[0]+'"'+((PREF.lang||'en')===a[0]?' selected':'')+'>'+a[1]+'</option>').join('')+'</select></label><div class="xs mute">Menus, titles and buttons are translated. Your own data (names, notes) is never changed. Punjabi / Saraiki are written in Shahmukhi script.</div></div>'}
+
 function toolsCard(){const row=(k,t,sub)=>'<label class="row" style="padding:8px 0;border-top:1px solid var(--line)"><input type="checkbox" data-a="prefTog" data-p="'+k+'" '+(PREF[k]!==0?'checked':'')+' style="width:22px;height:22px;flex:none"><span class="sp"><b>'+t+'</b><div class="xs mute">'+sub+'</div></span></label>';
  return '<div class="card"><b>Tools in the menu</b><div class="xs mute" style="margin:4px 0 4px">Switch tools on or off. They show under More.</div>'+row('mcalc','Material calculator','Concrete, bricks, steel…')+row('qcalc','Calculator','Scientific calculator and unit converter')+'</div>'}
 /* ---- scientific calculator ---- */
@@ -746,6 +756,168 @@ function vCV(){const U=Object.keys(CVD[CV.cat]),opt=(sel)=>U.map(u=>'<option'+(u
  +'<div class="card" style="background:var(--soft);text-align:center"><div class="xs mute">Result</div><div id="cv_res" style="font-size:24px;font-weight:800;word-break:break-all"></div></div></div>'
  +'<h2>All units</h2><div class="card" id="cv_all"></div>'}
 function vQCalc(){return UI.qt==='cv'?vCV():vQC()}
+
+/* ---- report privacy: what to hide when sharing ---- */
+const RHIDE=[['money','Money: wages, rates, amounts, expenses, payments'],['sub','Sub-contractor names, work and payments'],['supplier','Supplier names'],['ids','Worker ID numbers'],['photos','Photos']];
+const RFMTS=[['jpg','Image (JPG)'],['png','Image (PNG)'],['pdf','PDF'],['xlsx','Excel (.xlsx)'],['pptx','PowerPoint (.pptx)'],['docx','Word (.docx)'],['txt','Text']];
+const rh=k=>!!(PREF.rhide&&PREF.rhide[k]);
+function reportCard(){return '<div class="card"><b>Progress reports</b><div class="xs mute" style="margin:4px 0 8px">Choose the format you use most, and what must never be shared outside.</div>'
+ +'<label class="f"><span>Default format</span><select data-c="rfmt">'+RFMTS.map(f=>'<option value="'+f[0]+'"'+((PREF.rfmt||'pdf')===f[0]?' selected':'')+'>'+f[1]+'</option>').join('')+'</select></label>'
+ +'<div class="xs mute" style="margin:6px 0 2px"><b style="color:var(--ink)">Hide when sharing (tick = hidden)</b></div>'
+ +RHIDE.map(x=>'<label class="row" style="padding:7px 0;border-top:1px solid var(--line)"><input type="checkbox" data-a="rhTog" data-p="'+x[0]+'" '+(rh(x[0])?'checked':'')+' style="width:22px;height:22px;flex:none"><span class="sp">'+x[1]+'</span></label>').join('')
+ +'<div class="xs mute" style="margin-top:6px">You can also tick or untick every section each time you share.</div></div>'}
+const MONEYCOL=/^(rate|wage|gross|advance|deduction|net|amount|amt|total|balance|paid|contract|value|cost|price)/i;
+function filterDoc(doc,off){off=off||new Set();const out=[];
+ for(const b0 of doc.blocks){const b=Object.assign({},b0);const h=b.h||'';
+  if(off.has(h))continue;
+  if(rh('photos')&&b.photos)continue;
+  if(rh('money')&&/expense|weekly pay|payment/i.test(h))continue;
+  if(rh('sub')&&/sub-contractor|measurements|work items and unit rates|payments/i.test(h))continue;
+  if(b.lines){let L=b.lines.slice();
+   if(rh('money'))L=L.filter(l=>!/wage|gross|advance|deduction|payable|paid|expense|spend|balance|amount|contract|rate|value/i.test(l));
+   if(rh('sub'))L=L.filter(l=>!/sub-contractor/i.test(l));
+   if(rh('supplier'))L=L.filter(l=>!/supplier/i.test(l));
+   if(rh('ids'))L=L.filter(l=>!/worker id|cnic/i.test(l));
+   b.lines=L.length?L:['—']}
+  if(b.table){const hd=b.table[0],keep=hd.map((c,i)=>{const t=String(c);
+    if(rh('money')&&MONEYCOL.test(t))return false;
+    if(rh('supplier')&&/^supplier$/i.test(t))return false;
+    if(rh('ids')&&/^(id|worker id|cnic|phone)$/i.test(t))return false;
+    if(rh('sub')&&/^sub-contractor$/i.test(t))return false;return true});
+   if(!keep.some(Boolean))continue;if(keep.some(k=>!k))b.table=b.table.map(r=>r.filter((_,i)=>keep[i]))}
+  out.push(b)}
+ return Object.assign({},doc,{blocks:out})}
+function rtFilter(txt){const L=txt.split('\n'),out=[];let sec='',skip=false;
+ const hdr=l=>/^[A-Z][A-Z\- ]{3,}( \(.*\))?$/.test(l);
+ for(const l of L){if(hdr(l)){sec=l;skip=(rh('money')&&/^EXPENSES|SUB-CONTRACTOR PAYMENTS/.test(l))||(rh('sub')&&/^SUB-CONTRACTOR/.test(l));if(skip)continue}else if(skip){if(l==='')skip=false;continue}
+  if(rh('money')&&/wages earned|total:/i.test(l))continue;
+  out.push(rh('supplier')?l.replace(/ from .+? – /,' – '):l)}
+ return out.join('\n').replace(/\n{3,}/g,'\n\n')}
+async function toPptx(doc){
+ const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="'+R+'" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+ const W=12192000,H=6858000,slides=[],media=[];let nid=2;
+ const rect=(x,y,w,h,fill)=>'<p:sp><p:nvSpPr><p:cNvPr id="'+(nid++)+'" name="Bar"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="'+fill+'"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>';
+ const run=(t,sz,o)=>{o=o||{};return '<a:r><a:rPr lang="en-US" sz="'+sz+'"'+(o.b?' b="1"':'')+' dirty="0"><a:solidFill><a:srgbClr val="'+(o.c||'1C2733')+'"/></a:solidFill></a:rPr><a:t>'+xe(t)+'</a:t></a:r>'};
+ const para=(t,sz,o)=>'<a:p><a:pPr><a:spcAft><a:spcPts val="600"/></a:spcAft></a:pPr>'+run(t,sz,o)+'</a:p>';
+ const tbox=(x,y,w,h,paras)=>'<p:sp><p:nvSpPr><p:cNvPr id="'+(nid++)+'" name="Text"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="91440" rIns="91440" tIns="45720" bIns="45720" anchor="t"><a:normAutofit/></a:bodyPr><a:lstStyle/>'+paras+'</p:txBody></p:sp>';
+ const head=t=>rect(0,0,W,820000,'0B2239')+rect(0,820000,W,45000,'FFB020')+tbox(300000,120000,W-600000,620000,'<a:p>'+run(t,2600,{b:1,c:'FFFFFF'})+'</a:p>');
+ const foot=n=>tbox(300000,H-380000,W-600000,300000,'<a:p>'+run(S.project.name+' · '+DEV+' · '+n,1000,{c:'888888'})+'</a:p>');
+ const addSlide=(inner,rels)=>{slides.push({xml:XH+'<p:sld '+NS+'><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'+inner+foot(slides.length+1)+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>',rels:rels||[]})};
+ nid=2;addSlide(rect(0,0,W,H,'0B2239')+rect(600000,3900000,2400000,60000,'FFB020')+tbox(600000,1500000,W-1200000,1000000,'<a:p>'+run(S.project.name,4000,{b:1,c:'FFFFFF'})+'</a:p>')+tbox(600000,2600000,W-1200000,1100000,'<a:p>'+run(doc.title,2800,{c:'FFB020'})+'</a:p>'+(doc.sub?'<a:p>'+run(doc.sub,2000,{c:'DDE6EE'})+'</a:p>':''))+tbox(600000,4200000,W-1200000,600000,'<a:p>'+run('Prepared with Site Engineer Pro · '+DEV,1600,{c:'AFC3D6'})+'</a:p>'));
+ for(const b of doc.blocks){
+  if(b.table){const hd=b.table[0],rows=b.table.slice(1),n=hd.length,PER=11,cs=n>8?1000:n>6?1100:n>4?1300:1500;
+   for(let i=0;i<Math.max(1,rows.length);i+=PER){nid=2;const chunk=rows.slice(i,i+PER),gw=Math.floor((W-600000)/n),rh=360000;
+    const cell=(v,hdr)=>'<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p>'+run(String(typeof v==='number'?q(v):(v==null?'':v)).slice(0,42),cs,{b:hdr,c:hdr?'0B2239':'1C2733'})+'</a:p></a:txBody><a:tcPr marL="45720" marR="45720" marT="30000" marB="30000"><a:lnB w="6350"><a:solidFill><a:srgbClr val="C9D3DD"/></a:solidFill></a:lnB>'+(hdr?'<a:solidFill><a:srgbClr val="DBE8F4"/></a:solidFill>':'<a:noFill/>')+'</a:tcPr></a:tc>';
+    const tbl='<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="'+(nid++)+'" name="Table"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="300000" y="1050000"/><a:ext cx="'+gw*n+'" cy="'+rh*(chunk.length+1)+'"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1"/><a:tblGrid>'+hd.map(()=>'<a:gridCol w="'+gw+'"/>').join('')+'</a:tblGrid><a:tr h="'+rh+'">'+hd.map(v=>cell(v,1)).join('')+'</a:tr>'+chunk.map(r=>'<a:tr h="'+rh+'">'+r.map(v=>cell(v,0)).join('')+'</a:tr>').join('')+'</a:tbl></a:graphicData></a:graphic></p:graphicFrame>';
+    addSlide(head(b.h+(rows.length>PER?' ('+(Math.floor(i/PER)+1)+'/'+Math.ceil(rows.length/PER)+')':''))+tbl)}
+   continue}
+  if(b.photos&&b.photos.length){for(let i=0;i<b.photos.length;i+=6){nid=2;let inner=head(b.h),rels=[],k=0;const cw=3800000,chh=2300000;
+    for(const ph of b.photos.slice(i,i+6)){const pb=await photoBytes(ph.id);if(!pb)continue;media.push(pb.b);const mi=media.length,col=k%3,row=Math.floor(k/3),x0=300000+col*(cw+150000),y0=1050000+row*(chh+520000);
+     let ew=cw,eh=Math.round(cw*pb.h/pb.w);if(eh>chh){eh=chh;ew=Math.round(chh*pb.w/pb.h)}
+     rels.push({id:'rId'+(rels.length+2),target:'../media/img'+mi+'.jpg'});
+     inner+='<p:pic><p:nvPicPr><p:cNvPr id="'+(nid++)+'" name="Photo"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId'+(rels.length+1)+'"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="'+(x0+Math.round((cw-ew)/2))+'" y="'+y0+'"/><a:ext cx="'+ew+'" cy="'+eh+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>'
+      +tbox(x0,y0+chh+20000,cw,420000,'<a:p>'+run(String(ph.cap||'').slice(0,70),1000,{c:'555555'})+'</a:p>');k++}
+    addSlide(inner,rels)}continue}
+  const L=b.lines||[];for(let i=0;i<Math.max(1,L.length);i+=9){nid=2;addSlide(head(b.h)+tbox(400000,1100000,W-800000,H-1700000,L.slice(i,i+9).map(l=>para('• '+l,2000)).join('')))}}
+ const f={},ct=XH+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'+slides.map((_,i)=>'<Override PartName="/ppt/slides/slide'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>').join('')+'</Types>';
+ f['[Content_Types].xml']=ct;
+ f['_rels/.rels']=XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="ppt/presentation.xml"/></Relationships>';
+ f['ppt/presentation.xml']=XH+'<p:presentation '+NS+'><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>'+slides.map((_,i)=>'<p:sldId id="'+(256+i)+'" r:id="rId'+(3+i)+'"/>').join('')+'</p:sldIdLst><p:sldSz cx="'+W+'" cy="'+H+'"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>';
+ f['ppt/_rels/presentation.xml.rels']=XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/slideMaster" Target="slideMasters/slideMaster1.xml"/><Relationship Id="rId2" Type="'+R+'/theme" Target="theme/theme1.xml"/>'+slides.map((_,i)=>'<Relationship Id="rId'+(3+i)+'" Type="'+R+'/slide" Target="slides/slide'+(i+1)+'.xml"/>').join('')+'</Relationships>';
+ const grp='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+ f['ppt/slideMasters/slideMaster1.xml']=XH+'<p:sldMaster '+NS+'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>'+grp+'</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>';
+ f['ppt/slideMasters/_rels/slideMaster1.xml.rels']=XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="'+R+'/theme" Target="../theme/theme1.xml"/></Relationships>';
+ f['ppt/slideLayouts/slideLayout1.xml']=XH+'<p:sldLayout '+NS+' type="blank" preserve="1"><p:cSld name="Blank"><p:spTree>'+grp+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>';
+ f['ppt/slideLayouts/_rels/slideLayout1.xml.rels']=XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>';
+ const fl='<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>',ln='<a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>',fo='<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>';
+ f['ppt/theme/theme1.xml']=XH+'<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="SEP"><a:themeElements><a:clrScheme name="SEP"><a:dk1><a:srgbClr val="1C2733"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="0B2239"/></a:dk2><a:lt2><a:srgbClr val="EEF2F7"/></a:lt2><a:accent1><a:srgbClr val="E8650A"/></a:accent1><a:accent2><a:srgbClr val="17496F"/></a:accent2><a:accent3><a:srgbClr val="12803C"/></a:accent3><a:accent4><a:srgbClr val="FFB020"/></a:accent4><a:accent5><a:srgbClr val="6D3FC9"/></a:accent5><a:accent6><a:srgbClr val="C0281F"/></a:accent6><a:hlink><a:srgbClr val="17609A"/></a:hlink><a:folHlink><a:srgbClr val="6D3FC9"/></a:folHlink></a:clrScheme><a:fontScheme name="SEP"><a:majorFont>'+fo+'</a:majorFont><a:minorFont>'+fo+'</a:minorFont></a:fontScheme><a:fmtScheme name="SEP"><a:fillStyleLst>'+fl+fl+fl+'</a:fillStyleLst><a:lnStyleLst>'+ln+ln+ln+'</a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst>'+fl+fl+fl+'</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>';
+ slides.forEach((sl,i)=>{f['ppt/slides/slide'+(i+1)+'.xml']=sl.xml;f['ppt/slides/_rels/slide'+(i+1)+'.xml.rels']=XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'+sl.rels.map(r=>'<Relationship Id="'+r.id+'" Type="'+R+'/image" Target="'+r.target+'"/>').join('')+'</Relationships>'});
+ media.forEach((m,i)=>{f['ppt/media/img'+(i+1)+'.jpg']=m});
+ return zip(f)}
+async function toJPG(doc){await preload(doc);const W=800,m=layoutDoc(doc,W,0,1,10),h=Math.ceil(m.end+20),sc=Math.min(2,12000/h),r=layoutDoc(doc,W,0,sc,h);return blobBytes(r.pages[0],'image/jpeg',.9)}
+
+/* ---- ID cards (CR80 85.6 x 54 mm, drawn at 300 dpi) ---- */
+const CW=1011,CH=638,DOCT=[['police','Police verification'],['cv','CV / resume'],['pec','PEC card'],['other','Other cards / certificates']];
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+async function cardPhoto(g,id,x,y,w,h,ini){g.save();rrect(g,x,y,w,h,22);g.clip();g.fillStyle='#e6eef6';g.fillRect(x,y,w,h);let ok=false;
+ if(id){try{const r=await getPhoto(id);if(r){const bm=await bitmapOf(r.full),W=bm.width||bm.naturalWidth,H=bm.height||bm.naturalHeight,k=Math.max(w/W,h/H);g.drawImage(bm,x+w/2-W*k/2,y+h/2-H*k/2,W*k,H*k);ok=true}}catch(e){}}
+ if(!ok){g.fillStyle='#8ea6bd';g.font='700 '+Math.round(h*.45)+'px sans-serif';g.textAlign='center';g.fillText((ini||'?').charAt(0).toUpperCase(),x+w/2,y+h*.68)}
+ g.restore();g.strokeStyle='#0b2239';g.lineWidth=4;rrect(g,x,y,w,h,22);g.stroke()}
+function wrapT(g,t,x,y,mw,lh,mx){const ws=String(t||'').split(/\s+/);let l='',n=0;for(const w of ws){const tt=l?l+' '+w:w;if(g.measureText(tt).width>mw&&l){g.fillText(l,x,y);y+=lh;l=w;if(++n>=mx-1)break}else l=tt}if(l&&n<mx)g.fillText(l,x,y);return y+lh}
+function bars(g,t,x,y,w,h){let seed=0;for(const c of t)seed=(seed*31+c.charCodeAt(0))>>>0;g.fillStyle='#0b2239';let px=x;while(px<x+w){seed=(seed*1103515245+12345)>>>0;const bw=2+(seed>>>16)%5;g.fillRect(px,y,bw,h);px+=bw+2+(seed>>>8)%4}}
+function cardBase(title,sub){const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');
+ g.fillStyle='#fff';rrect(g,0,0,CW,CH,34);g.fill();g.save();rrect(g,0,0,CW,CH,34);g.clip();
+ const gr=g.createLinearGradient(0,0,CW,0);gr.addColorStop(0,'#0b2239');gr.addColorStop(1,'#17496f');g.fillStyle=gr;g.fillRect(0,0,CW,120);g.fillStyle='#ffb020';g.fillRect(0,120,CW,8);g.fillRect(0,CH-26,CW,26);
+ if(LOGO.complete&&LOGO.naturalWidth){g.fillStyle='#fff';g.beginPath();g.arc(75,60,46,0,7);g.fill();g.drawImage(LOGO,32,17,86,86)}
+ g.textAlign='left';g.fillStyle='#fff';g.font='700 38px sans-serif';g.fillText(String(title).toUpperCase().slice(0,26),145,62);g.fillStyle='#ffd27a';g.font='24px sans-serif';g.fillText(String(sub||'').slice(0,48),145,98);
+ g.restore();g.strokeStyle='#c9d3dd';g.lineWidth=3;rrect(g,1.5,1.5,CW-3,CH-3,34);g.stroke();return{c,g}}
+const rowT=(g,l,v,x,y,mw)=>{g.fillStyle='#6b7a89';g.font='22px sans-serif';g.fillText(l,x,y);g.fillStyle='#10202f';g.font='700 28px sans-serif';return wrapT(g,v||'-',x,y+32,mw,32,2)};
+async function engCardImg(side){const P=PROF||{},{c,g}=cardBase(P.cardName||'Engineer ID card',P.company||DEV);g.textAlign='left';
+ if(side==='f'){await cardPhoto(g,(P.pic||[])[0],40,160,250,330,P.name);
+  g.fillStyle='#10202f';g.font='700 46px sans-serif';let y=wrapT(g,P.name||'Engineer',330,205,640,52,2);
+  g.fillStyle='#17496f';g.font='600 30px sans-serif';g.fillText(P.designation||'Site Engineer',330,y+4);
+  g.fillStyle='#6b7a89';g.font='22px sans-serif';g.fillText('ENGINEER ID',330,y+62);g.fillStyle='#e8650a';g.font='700 48px sans-serif';g.fillText(P.eid||'-',330,y+112);
+  g.fillStyle='#6b7a89';g.font='22px sans-serif';g.fillText('CONTACT',330,y+166);g.fillStyle='#10202f';g.font='700 32px sans-serif';g.fillText(P.phone||'-',330,y+204);
+  bars(g,P.eid||'x',40,520,330,60);g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText(P.eid||'',40,600)}
+ else{let y=185;const L=40,M=450;
+  y=rowT(g,'ADDRESS',[P.address,P.city].filter(Boolean).join(', '),L,y,CW-80);
+  const col=(l,v,x,yy)=>rowT(g,l,v,x,yy,M-20);
+  let a=y+8;col('DATE OF BIRTH',P.dob?sdy(P.dob):'',L,a);col('BLOOD GROUP',P.blood,L+M+40,a);a+=92;
+  col('EMAIL',P.email,L,a);col('PEC REG. NO.',P.pec,L+M+40,a);a+=92;
+  col('EMERGENCY CONTACT',P.emerg,L,a);col('QUALIFICATION',P.qual,L+M+40,a);
+  g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText('If found please return to the company / contact above.  Site Engineer Pro · '+DEV,L,CH-40)}
+ return c}
+async function workerCardImg(w,side){const{c,g}=cardBase('Employee ID card',S.project.name);g.textAlign='left';
+ if(side==='f'){await cardPhoto(g,(w.pics||[])[0],40,160,250,330,w.name);
+  g.fillStyle='#10202f';g.font='700 46px sans-serif';let y=wrapT(g,w.name,330,205,640,52,2);
+  g.fillStyle='#17496f';g.font='600 30px sans-serif';g.fillText(w.trade||'Labour',330,y+4);
+  g.fillStyle='#6b7a89';g.font='22px sans-serif';g.fillText('EMPLOYEE ID',330,y+62);g.fillStyle='#e8650a';g.font='700 56px sans-serif';g.fillText(w.code||'-',330,y+118);
+  g.fillStyle='#6b7a89';g.font='22px sans-serif';g.fillText('CONTACT',330,y+170);g.fillStyle='#10202f';g.font='700 32px sans-serif';g.fillText(w.phone||'-',330,y+208);
+  bars(g,w.code||'x',40,520,330,60);g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText(w.code||'',40,600)}
+ else{const L=40,M=450;let y=185;
+  y=rowT(g,'SITE / PROJECT',[S.project.name,S.project.loc].filter(Boolean).join(' · '),L,y,CW-80);let a=y+8;
+  const col=(l,v,x,yy)=>rowT(g,l,v,x,yy,M-20);
+  col('CNIC',w.cnic,L,a);col('BLOOD GROUP',w.blood,L+M+40,a);a+=92;
+  col('ADDRESS',w.address,L,a);col('EMERGENCY CONTACT',w.emerg,L+M+40,a);a+=92;
+  col('SITE ENGINEER',[engN(),(PROF&&PROF.phone)||''].filter(Boolean).join(' · '),L,a);
+  g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText('This card is the property of the site. If found, return to the site office.',L,CH-40)}
+ return c}
+async function cardPair(fn){const f=await fn('f'),b=await fn('b'),c=document.createElement('canvas');c.width=CW;c.height=CH*2+40;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(f,0,0);g.drawImage(b,0,CH+40);return c}
+const c2bytes=async c=>new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer());
+async function idPrev(){if(!PROF)return;try{const f=await engCardImg('f'),b=await engCardImg('b'),F=$('#idc_f'),B=$('#idc_b');if(F)F.src=f.toDataURL('image/png');if(B)B.src=b.toDataURL('image/png')}catch(e){}}
+function idSection(){return '<div class="card"><b>🪪 My ID card</b><div class="xs mute" style="margin:2px 0 8px">ID card size 85.6 × 54 mm. Made from your profile: front and back.</div><img id="idc_f" alt="" style="width:100%;border-radius:14px;margin-bottom:8px;box-shadow:var(--shadow)"><img id="idc_b" alt="" style="width:100%;border-radius:14px;box-shadow:var(--shadow)"><div class="row" style="margin-top:10px"><button class="btn sm sp" data-a="idDo" data-p="share">Share</button><button class="btn sm ghost sp" data-a="idDo" data-p="save">Save</button><button class="btn sm ghost sp" data-a="idName">Card name</button></div></div>'}
+async function wCardOpen(id){const w=S.workers.find(x=>x.id===id);if(!w)return;
+ const docs=(w.docs||[]).map(d=>'<div class="xs mute" style="margin-top:6px"><b style="color:var(--ink)">'+esc((DOCT.find(x=>x[0]===d.t)||[0,d.t])[1])+'</b></div>'+thumbs(d.pics,4)).join('');
+ $('#modal').innerHTML='<div class="sheet"><h3>'+esc(w.name)+' · '+esc(w.code||'')+'</h3><img id="wc_f" alt="" style="width:100%;border-radius:14px;margin-bottom:8px"><img id="wc_b" alt="" style="width:100%;border-radius:14px"><div class="row" style="margin:10px 0"><button class="btn sm sp" data-a="wcDo" data-p="'+id+'|share">Share</button><button class="btn sm ghost sp" data-a="wcDo" data-p="'+id+'|save">Save</button></div>'+(docs?'<h3 style="margin-top:8px">Documents</h3>'+docs:'')+'<button class="btn ghost full" style="margin-top:10px" data-a="closeM">Close</button></div>';
+ $('#modal').classList.add('open');hydrate();
+ try{const f=await workerCardImg(w,'f'),b=await workerCardImg(w,'b');const F=$('#wc_f'),B=$('#wc_b');if(F)F.src=f.toDataURL();if(B)B.src=b.toDataURL()}catch(e){}}
+function wDocs(o,w){const sel=o.docsel||[],docs=[];DOCT.forEach(([t])=>{const pics=o['d_'+t]||[];if(sel.includes(t))docs.push({t,pics});else if(pics.length)dropPics(pics);delete o['d_'+t]});delete o.docsel;o.docs=docs;return o}
+const WV=w=>{if(!w)return w;const v=Object.assign({},w,{docsel:(w.docs||[]).map(d=>d.t)});(w.docs||[]).forEach(d=>v['d_'+d.t]=d.pics);return v};
+function formIf(){document.querySelectorAll('#mf [data-if]').forEach(e=>{const c=document.querySelector('#mf input[name=docsel][value="'+e.dataset.if+'"]');e.style.display=c&&c.checked?'':'none'})}
+document.addEventListener('change',e=>{if(e.target.name==='docsel')formIf()});
+
+/* ---- notifications (local reminders) and team video meeting ---- */
+const NT=()=>Object.assign({on:1,att:1,attT:'08:30',rep:1,repT:'18:00',pay:1,payT:'17:00'},PREF.nt||{});
+async function notifApply(manual){const P=CAP(),n=NT(),ln=P&&P.LocalNotifications;
+ if(!ln){if(manual)toast('Reminders work in the installed Android app');return}
+ try{await ln.cancel({notifications:[{id:101},{id:102},{id:103}]})}catch(e){}
+ if(!n.on){if(manual)toast('Reminders are off');return}
+ try{let pm=await ln.checkPermissions();if(pm.display!=='granted'){pm=await ln.requestPermissions();if(pm.display!=='granted'){toast('Allow notifications for this app in phone settings');return}}
+  const hm=t=>{const a=String(t||'09:00').split(':');return{hour:+a[0]||0,minute:+a[1]||0}},L=[];
+  if(n.att)L.push({id:101,title:'Mark attendance',body:"Record today's labour attendance.",schedule:{on:hm(n.attT),allowWhileIdle:true}});
+  if(n.rep)L.push({id:102,title:'Daily site report',body:"Prepare and share today's site report.",schedule:{on:hm(n.repT),allowWhileIdle:true}});
+  if(n.pay)L.push({id:103,title:'Weekly pay',body:'Thursday: prepare the weekly labour pay.',schedule:{on:Object.assign({weekday:5},hm(n.payT)),allowWhileIdle:true}});
+  if(L.length)await ln.schedule({notifications:L});if(manual)toast(L.length?'Reminders saved':'No reminder selected')}
+ catch(e){if(manual)toast('Could not set reminders: '+(e.message||e))}}
+function notifCard(){const n=NT(),row=(k,t,tk)=>'<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><label class="row sp" style="gap:10px"><input type="checkbox" data-a="ntTog" data-p="'+k+'" '+(n[k]?'checked':'')+' style="width:22px;height:22px;flex:none"><span class="sp">'+t+'</span></label><input type="time" value="'+n[tk]+'" data-c="ntT" data-p="'+tk+'" style="width:120px"></div>';
+ return '<div class="card"><b>Notifications</b><div class="xs mute" style="margin:4px 0 8px">Daily reminders at the times you choose'+(CAP()?'.':'. They work in the installed Android app.')+'</div>'
+ +'<label class="f"><span>Reminders</span><select data-c="ntMaster"><option value="1"'+(n.on?' selected':'')+'>On</option><option value="0"'+(n.on?'':' selected')+'>Off</option></select></label>'
+ +(n.on?row('att','Attendance reminder','attT')+row('rep','Daily report reminder','repT')+row('pay','Weekly pay reminder (Thursday)','payT'):'')+'</div>'}
+const meetOn=()=>PREF.meet!==0;
+function meetRoom(){if(!S.project.room){if(isViewer())return '';S.project.room='sep-'+Array.from(crypto.getRandomValues(new Uint8Array(9))).map(b=>(b%36).toString(36)).join('');save()}return S.project.room}
+function meetUrl(){const r=meetRoom();return r?'https://meet.jit.si/'+r+'#userInfo.displayName='+encodeURIComponent('"'+((PROF&&PROF.name)||(AU&&AU.name)||engN()||'Engineer')+'"'):''}
+function meetCard(){if(!meetOn())return '';return '<div class="card"><b>📹 Team video meeting</b><div class="xs mute" style="margin:4px 0 8px">One tap opens a free video room for this project. Send the link to your team on WhatsApp so everyone joins the same room.</div><div class="row"><button class="btn sp" data-a="meetGo">Start / join meeting</button><button class="btn ghost sp" data-a="meetShare">Share invite</button></div></div>'}
+function meetSetCard(){return '<div class="card"><label class="f"><span>Team video meeting</span><select data-c="meetTog"><option value="1"'+(meetOn()?' selected':'')+'>On</option><option value="0"'+(meetOn()?'':' selected')+'>Off</option></select></label><div class="xs mute">Shows a meeting button on Home and Projects. Uses a free Jitsi Meet room (no account). Your phone may ask to open the Jitsi app or browser.</div></div>'}
 const rowB=(a,p,ic,t,sub)=>'<button data-a="'+a+'" data-p="'+p+'"><i>'+ic+'</i><div><b>'+t+'</b><span>'+sub+'</span></div><em>›</em></button>';
 function useMark(){try{const a=JSON.parse(localStorage.getItem('sep_use')||'[]'),t=today();if(!a.includes(t)){a.push(t);localStorage.setItem('sep_use',JSON.stringify(a.slice(-400)))}}catch(e){}}
 const useDays=()=>{try{return JSON.parse(localStorage.getItem('sep_use')||'[]').length}catch(e){return 0}};
@@ -783,7 +955,7 @@ function vContact(){const wa='https://wa.me/'+DEV_WA+'?text='+encodeURIComponent
 function syncCard(){const c=curP();return '<div class="card"><b>Sync</b><div class="sm mute" style="margin:4px 0 8px">'+(AU&&cloudOn()?(c.cloud?esc(SY.msg||'Ready.'):'This project is on this device only. Upload it from Projects.'):'Sign in to back up and sync your projects in the cloud.')+'</div>'+(AU&&cloudOn()&&c.cloud?'<button class="btn full" data-a="syncNow">↻ Sync now</button>':'<button class="btn ghost full" data-a="go" data-p="acct">'+(AU?'Account and cloud':'Sign in or create account')+'</button>')+'</div>'}
 function vSettings(){const P=S.project;
  return '<div class="card">'+themeSel(P)+'</div>'
- +matCard()+toolsCard()+syncCard()
+ +matCard()+langCard()+toolsCard()+reportCard()+notifCard()+meetSetCard()+syncCard()
  +'<div class="card"><label class="f"><span>Auto-save daily files to device</span><select data-c="set" data-p="auto"><option value="1"'+(P.auto!=='0'?' selected':'')+'>On</option><option value="0"'+(P.auto==='0'?' selected':'')+'>Off</option></select></label><div class="xs mute">'+targetInfo()+'</div>'+(canPick()?'<button class="btn sm ghost" style="margin-top:8px" data-a="pickDir">Choose folder</button>':'')+'</div>'
  
  +'<div class="more col" style="margin-bottom:10px">'+rowB('go','days','📁','Daily folder','Saved day files, share')+'</div>'
@@ -809,7 +981,7 @@ function render(){
  $('#ttl').innerHTML=esc(V[v][1])+'<small data-a="go" data-p="proj" style="cursor:pointer">'+esc(S.project.name)+syTag()+' ▾</small>';
  $('#back').hidden=!TOP[v];
  $('#nav').innerHTML=NAV.map(n=>'<button class="'+(n[0]===tab?'on':'')+'" data-a="go" data-p="'+n[0]+'"><i>'+n[1]+'</i>'+n[2]+'</button>').join('');
- if(v==='calc')calcRun();hydrate();if(v==='home')donutInit();if(v==='qcalc'){if(UI.qt==='cv')cvRun();else qcUpd()}
+ if(v==='calc')calcRun();hydrate();if(v==='home')donutInit();if(v==='prof')idPrev();if(v==='qcalc'){if(UI.qt==='cv')cvRun();else qcUpd()}
 }
 const go=v=>{UI.view=v;render();window.scrollTo(0,0)};
 
@@ -1174,18 +1346,21 @@ async function toDocx(doc){
  if(media.length){f['word/_rels/document.xml.rels']=XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+media.map((_,i)=>'<Relationship Id="rIdImg'+(i+1)+'" Type="'+R+'/image" Target="media/img'+(i+1)+'.jpg"/>').join('')+'</Relationships>';media.forEach((m,i)=>{f['word/media/img'+(i+1)+'.jpg']=m})}
  f['word/document.xml']=XH+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="'+R+'" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+b+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="900" w:bottom="900" w:left="900" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>';
  return zip(f)}
-const BUILD={png:toPNG,pdf:toPDF,xlsx:async d=>toXlsx(d),docx:async d=>toDocx(d),txt:async d=>new TextEncoder().encode(toText(d))};
-const MIME={png:'image/png',pdf:'application/pdf',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',txt:'text/plain'};
+const BUILD={jpg:toJPG,pptx:toPptx,png:toPNG,pdf:toPDF,xlsx:async d=>toXlsx(d),docx:async d=>toDocx(d),txt:async d=>new TextEncoder().encode(toText(d))};
+const MIME={jpg:'image/jpeg',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',png:'image/png',pdf:'application/pdf',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',txt:'text/plain'};
 const EXP={k:null,arg:null},DOCS={wprog:wprogDoc,prof:profDoc,act:actDoc,labour:labourDoc,day:dayDoc,week:weekDoc,sub:subDoc,supp:suppDoc,stock:stockDoc,insp:inspDoc};
-const FMT=[['png','🖼','Image (PNG)','One long picture, great for WhatsApp'],['pdf','📕','PDF','A4 pages, ready to print'],['xlsx','📗','Excel (.xlsx)','Editable tables, one sheet per table'],['docx','📘','Word (.docx)','Editable document'],['txt','📄','Text (.txt)','Plain text']];
+const FMT=[['jpg','🖼','Image (JPG)','Small picture, great for WhatsApp'],['png','🖼','Image (PNG)','Sharp picture'],['pdf','📕','PDF','A4 pages, ready to print'],['xlsx','📗','Excel (.xlsx)','Editable tables, one sheet per table'],['pptx','📙','PowerPoint (.pptx)','Slides: summary, tables and photos'],['docx','📘','Word (.docx)','Editable document'],['txt','📄','Text (.txt)','Plain text']];
 function openExport(){
- const doc=DOCS[EXP.k](EXP.arg);
- $('#modal').innerHTML='<div class="sheet"><h3>Export: '+esc(doc.title)+'</h3><div class="xs mute" style="margin:-6px 0 12px">'+esc(doc.sub||'')+'</div>'
- +FMT.map(f=>'<div class="card row"><div style="font-size:22px">'+f[1]+'</div><div class="sp"><b>'+f[2]+'</b><div class="xs mute">'+f[3]+'</div></div><button class="btn sm" data-a="xp" data-p="'+f[0]+'|share">Share</button><button class="btn sm ghost" data-a="xp" data-p="'+f[0]+'|save">Save</button></div>').join('')
+ const doc0=DOCS[EXP.k](EXP.arg),doc=filterDoc(doc0),df=PREF.rfmt||'pdf';EXP.off=new Set();
+ const hidden=doc0.blocks.length-doc.blocks.length,fm=FMT.slice().sort((x,y)=>(y[0]===df)-(x[0]===df));
+ $('#modal').innerHTML='<div class="sheet"><h3>Share: '+esc(doc.title)+'</h3><div class="xs mute" style="margin:-6px 0 10px">'+esc(doc.sub||'')+'</div>'
+ +'<div class="card"><b>Include these sections</b><div class="xs mute" style="margin:2px 0 4px">Untick anything you do not want to share.</div>'+doc.blocks.map(bl=>'<label class="row" style="padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" checked data-a="exSec" data-p="'+esc(bl.h)+'" style="width:22px;height:22px;flex:none"><span class="sp sm">'+esc(bl.h)+(bl.photos?' <span class="xs mute">('+bl.photos.length+' photos)</span>':'')+'</span></label>').join('')
+ +(hidden?'<div class="xs mute" style="margin-top:6px">🔒 '+hidden+' section'+(hidden>1?'s':'')+' hidden by your privacy settings (Settings → Progress reports).</div>':'')+'</div>'
+ +fm.map(f=>'<div class="card row"><div style="font-size:22px">'+f[1]+'</div><div class="sp"><b>'+f[2]+(f[0]===df?' <span class="chip ok">Default</span>':'')+'</b><div class="xs mute">'+f[3]+'</div></div><button class="btn sm" data-a="xp" data-p="'+f[0]+'|share">Share</button><button class="btn sm ghost" data-a="xp" data-p="'+f[0]+'|save">Save</button></div>').join('')
  +'<button class="btn ghost full" data-a="closeM">Close</button></div>';
  $('#modal').classList.add('open')}
 async function xp(p){const a=p.split('|');let doc,bytes;toast('Preparing '+a[0].toUpperCase()+'…');
- try{doc=DOCS[EXP.k](EXP.arg);bytes=await BUILD[a[0]](doc)}catch(e){toast('Could not create file: '+(e.message||e));return}
+ try{doc=filterDoc(DOCS[EXP.k](EXP.arg),EXP.off);if(!doc.blocks.length){toast('Nothing selected to share');return}bytes=await BUILD[a[0]](doc)}catch(e){toast('Could not create file: '+(e.message||e));return}
  await deliver(doc.name+'.'+a[0],bytes,MIME[a[0]],a[1])}
 async function deliver(name,bytes,mime,mode){
  const P=CAP();
@@ -1207,7 +1382,7 @@ async function deliver(name,bytes,mime,mode){
 
 /* ---------- actions ---------- */
 const A={
- go:p=>go(p),back:()=>go({subd:'sub',dayd:'days',days:'settings',rate:'settings',upd:'settings',contact:'settings',eng:'prof'}[UI.view]||'more'),closeM,
+ go:p=>go(p),back:()=>go({port:'prof',subd:'sub',dayd:'days',days:'settings',rate:'settings',upd:'settings',contact:'settings',eng:'prof'}[UI.view]||'more'),closeM,
  goSub:p=>{const a=p.split('|');UI.sub[a[0]]=a[1];go(a[0])},
  sub:p=>{const a=p.split('|');UI.sub[a[0]]=a[1];render()},
  stockLow:()=>{UI.sub.stock='items';go('stock')},
@@ -1264,10 +1439,11 @@ const C={
  wk:(p,t)=>{const a=p.split('|'),k=a[0]+'|'+a[1],r=S.wk[k]||{adv:0,ded:0,paid:false};r[a[2]]=num(t.value);S.wk[k]=r;save();render()},
  remark:(p,t)=>{UI.insp.items[+p].n=t.value},inote:(p,t)=>{UI.insp.notes=t.value},
  ctype:(p,t)=>{UI.calc.type=t.value;render()},
- set:(p,t)=>{S.project[p]=t.value.trim();if(p==='status'&&t.value==='Completed'&&!S.project.end)S.project.end=today();if(p==='status'&&t.value!=='Completed')S.project.end=S.project.end||'';save();if(p==='theme'||p==='name'||p==='status')render()},
+ set:(p,t)=>{S.project[p]=t.value.trim();if(p==='status'&&t.value==='Completed'&&!S.project.end)S.project.end=today();if(p==='status'&&t.value!=='Completed')S.project.end=S.project.end||'';save();if(['status','end','start','loc','client','name'].includes(p))portSync();if(p==='theme'||p==='name'||p==='status')render()},
  impfile:(p,t)=>{const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doRestore(r.result);r.readAsText(f)},
  adate:(p,t)=>{UI.adate=t.value;render()},
- cvcat:(p,t)=>{CV.cat=t.value;const U=Object.keys(CVD[CV.cat]);CV.from=U[0];CV.to=U[1]||U[0];render()},cvfrom:(p,t)=>{CV.from=t.value;render()},cvto:(p,t)=>{CV.to=t.value;render()},
+ ntT:(p,t)=>{PREF.nt=NT();PREF.nt[p]=t.value||PREF.nt[p];prefSave();notifApply(true)},ntMaster:(p,t)=>{PREF.nt=NT();PREF.nt.on=+t.value;prefSave();render();notifApply(true)},langSet:(p,t)=>{PREF.lang=t.value;prefSave();applyLang();render();applyLang()},meetTog:(p,t)=>{PREF.meet=+t.value;prefSave();render()},
+ rfmt:(p,t)=>{PREF.rfmt=t.value;prefSave();render()},cvcat:(p,t)=>{CV.cat=t.value;const U=Object.keys(CVD[CV.cat]);CV.from=U[0];CV.to=U[1]||U[0];render()},cvfrom:(p,t)=>{CV.from=t.value;render()},cvto:(p,t)=>{CV.to=t.value;render()},
  swProj:(p,t)=>{if(t.value==='__new')A.newProj();else switchTo(t.value)}
 };
 /* ================= projects, login, cloud sync (Firebase REST) ================= */
@@ -1307,7 +1483,7 @@ const modalOpen=()=>$('#modal').classList.contains('open');
 const hm=d=>d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 
 /* --- change tracking: every list item / keyed record is one cloud document --- */
-const ARR=['workers','expenses','activities','subs','subpay','meas','suppliers','materials','stock','deliveries','checks','ratings','templates'],MAPS=['att','wk'];
+const ARR=['workers','expenses','activities','subs','subpay','meas','suppliers','materials','stock','deliveries','checks','ratings','templates'],MAPS=['att','wk','use'];
 const did=(c,k)=>c+'__'+String(k).replace(/[^A-Za-z0-9_.-]/g,'-');
 const projSync=p=>{const o=Object.assign({},p);delete o.theme;delete o.auto;return o};
 function ents(){const E={};
@@ -1437,7 +1613,7 @@ async function netTest(){const c=cfg(),out=['Page: '+location.protocol+'//'+(loc
 /* --- views --- */
 const loggedLine=()=>AU?'<div class="xs mute">Signed in as <b style="color:var(--ink)">'+esc(AU.email)+'</b></div>':'<div class="xs mute">Not signed in</div>';
 function projDetails(){const P=S.project;return '<div class="card"><b>Current project details</b><div class="xs mute" style="margin:2px 0 8px">Site name, engineer and status of the open project.</div><label class="f"><span>Project / site name</span><input id="sp_name" value="'+esc(P.name)+'" data-c="set" data-p="name"></label><label class="f"><span>Site engineer</span><input value="'+esc(P.engineer||'')+'" data-c="set" data-p="engineer"></label><label class="f"><span>Currency label</span><input value="'+esc(P.cur||'')+'" data-c="set" data-p="cur"></label>'+projExtra(P)+'</div>'}
-function vProj(){return projDetails()+vProj0()}
+function vProj(){return projDetails()+meetCard()+vProj0()}
 function vProj0(){if(AU&&cloudOn()&&CL===null){CL=[];loadCL()}
  let h='<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><h2 class="sp" style="margin:0">My projects ('+PR.list.length+')</h2><button class="btn sm" data-a="newProj">+ New</button><button class="btn sm ghost" data-a="joinProj">Join with code</button>'+(AU?'<button class="btn sm ghost" data-a="pullAcc">↻ Restore mine</button>':'')+'</div>';
  h+=PR.list.map(p=>{const on=p.id===PR.active,r=p.cloud?p.cloud.role:'';
@@ -1490,7 +1666,7 @@ function newEid(){const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';crypto.ge
 const ageOf=s=>{const b=parse(s),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
 const PFIELDS=[['designation','Designation'],['company','Company'],['dob','Date of birth'],['email','Email'],['phone','Phone / WhatsApp'],['cnic','CNIC / ID no.'],['pec','PEC reg. no.'],['qual','Qualification'],['exp','Experience (years)'],['blood','Blood group'],['city','City'],['address','Address'],['emerg','Emergency contact']];
 function profForm(){const P0=PROF||{};
- form(PROF?'Edit profile':'Create your profile',[{k:'pic',t:'photos',l:'Profile photo',max:1},{k:'name',l:'Full name',r:1},{k:'designation',l:'Designation (Site Engineer, Project Manager…)'},{k:'company',l:'Company / employer'},{k:'dob',l:'Date of birth',t:'date'},{k:'email',l:'Email',t:'email'},{k:'phone',l:'Mobile / WhatsApp',t:'mob'},{k:'cnic',l:'CNIC / ID card no.',t:'cnic'},{k:'pec',l:'PEC registration no. (optional)'},{k:'qual',l:'Qualification (e.g. BSc Civil Engineering)'},{k:'exp',l:'Experience (years)',t:'number'},{k:'blood',l:'Blood group',t:'select',o:['','A+','A-','B+','B-','O+','O-','AB+','AB-']},{k:'city',l:'City'},{k:'address',l:'Address',t:'textarea',rows:2},{k:'emerg',l:'Emergency contact (name and phone)'},{k:'idpics',t:'photos',l:'CNIC / ID card photos (front, back)',max:2}],
+ form(PROF?'Edit profile':'Create your profile',[{k:'pic',t:'photos',l:'Profile photo',max:1},{k:'name',l:'Full name',r:1},{k:'cardName',l:'ID card title (printed on the card)',d:'ENGINEER ID CARD'},{k:'designation',l:'Designation (Site Engineer, Project Manager…)'},{k:'company',l:'Company / employer'},{k:'dob',l:'Date of birth',t:'date'},{k:'email',l:'Email',t:'email'},{k:'phone',l:'Mobile / WhatsApp',t:'mob'},{k:'cnic',l:'CNIC / ID card no.',t:'cnic'},{k:'pec',l:'PEC registration no. (optional)'},{k:'qual',l:'Qualification (e.g. BSc Civil Engineering)'},{k:'exp',l:'Experience (years)',t:'number'},{k:'blood',l:'Blood group',t:'select',o:['','A+','A-','B+','B-','O+','O-','AB+','AB-']},{k:'city',l:'City'},{k:'address',l:'Address',t:'textarea',rows:2},{k:'emerg',l:'Emergency contact (name and phone)'},{k:'idpics',t:'photos',l:'CNIC / ID card photos (front, back)',max:2}],
   Object.assign({email:AU?AU.email:''},P0),o=>{PROF=Object.assign({},P0,o,{eid:P0.eid||newEid(),t:Date.now(),uid:AU?AU.uid:(P0.uid||'')});profSave();profPush();render();toast('Profile saved')})}
 function vProf(){const P=PROF;
  if(!P)return '<div class="card" style="text-align:center"><div style="font-size:40px">👤</div><b>Create your engineer profile</b><div class="sm mute" style="margin:6px 0 12px">Photo, engineer ID, date of birth, email and more. Sign in to keep it in the cloud and use it on any phone.</div><button class="btn full" data-a="profEdit">Create profile</button></div>'+engCard()+devFoot();
@@ -1500,9 +1676,22 @@ function vProf(){const P=PROF;
  +'<div class="card">'+R('Date of birth',P.dob?sdy(P.dob):'')+R('Age',P.dob?ageOf(P.dob)+' years':'')+R('Email',P.email)+R('Phone',P.phone)+R('CNIC / ID no.',P.cnic)+R('PEC reg. no.',P.pec)+R('Qualification',P.qual)+R('Experience',P.exp?P.exp+' years':'')+R('Blood group',P.blood)+R('City',P.city)+R('Address',P.address)+R('Emergency',P.emerg)+'</div>'
  +(()=>{const st=engStats(meUid());return st.n?'<div class="card"><div class="row"><b class="sp">My rating in this project</b><span class="chip ok">'+st.tot.toFixed(1)+'/30</span></div><div style="margin-top:4px">'+starS(st.stars)+' <b>'+st.stars.toFixed(1)+'</b> <span class="xs mute">('+st.n+' rating'+(st.n>1?'s':'')+')</span></div></div>':''})()
  +((P.idpics||[]).length?'<div class="card"><b>ID card photos</b><div class="xs mute">Private: never included when you share the ID card.</div>'+thumbs(P.idpics,2)+'</div>':'')
- +engCard()+'<div class="row" style="margin-bottom:8px"><button class="btn sp" data-a="profEdit">Edit profile</button><button class="btn ghost sp" data-a="xsheet" data-p="prof|">Share ID card</button></div>'
+ +idSection()+engCard()+portCard()+'<div class="row" style="margin-bottom:8px"><button class="btn sp" data-a="profEdit">Edit profile</button><button class="btn ghost sp" data-a="xsheet" data-p="prof|">Share ID card</button></div>'
  +(AU?'<div class="xs mute" style="text-align:center">☁ Profile is backed up to '+esc(AU.email)+'</div>':'<div class="card"><b>Not backed up yet</b><div class="sm mute" style="margin:4px 0 8px">Sign in to keep your profile and projects safe and open them on any phone.</div><button class="btn sm" data-a="go" data-p="acct">Sign in or create account</button></div>')+devFoot()}
-function engCard(){const pt=myPts(),lv=lvlOf(pt.pts);return '<div class="card" data-a="go" data-p="eng" style="cursor:pointer"><div class="row"><b class="sp">🎖 Engineer rating and points</b><span class="chip ok">Level '+lv.L+'</span></div><div class="xs mute" style="margin-top:4px">⚡ '+pt.pts+' pts · '+pt.work+' from work, '+pt.use+' from app use days. '+(lv.nx-pt.pts)+' pts to Level '+(lv.L+1)+'</div><div class="lvl"><i style="width:'+Math.round(lv.p*100)+'%"></i></div><div class="sm" style="margin-top:8px;color:var(--brand)">See team ratings ›</div></div>'}
+function portSync(){const P=S.project,p=curP(),key=p.cloud?p.cloud.pid:PR.active;
+ if(!PROF){if(P.status!=='Completed')return;PROF={name:engN()||(AU&&AU.name)||'',eid:newEid(),t:Date.now(),uid:AU?AU.uid:''}}
+ PROF.portfolio=(PROF.portfolio||[]).filter(x=>x.key!==key);
+ if(P.status==='Completed'){const a=S.activities||[],done=a.filter(x=>x.status==='Done').length,avg=a.length?Math.round(a.reduce((n,x)=>n+(x.progress||0),0)/a.length):0,ph=photoIdsOf(S).length;
+  PROF.portfolio.push({key,name:P.name,loc:P.loc||'',client:P.client||'',start:P.start||'',end:P.end||today(),role:p.cloud?p.cloud.role:'owner',acts:a.length,done,avg,workers:(S.workers||[]).length,photos:ph,t:Date.now()})}
+ PROF.t=Date.now();profSave();profPush()}
+const portList=()=>((PROF&&PROF.portfolio)||[]).slice().sort((a,b)=>String(b.end||'').localeCompare(String(a.end||'')));
+function portCard(){const L=portList();return '<div class="card" data-a="go" data-p="port" style="cursor:pointer"><div class="row"><b class="sp">🏗 My portfolio</b><span class="chip ok">'+L.length+' completed</span></div><div class="xs mute" style="margin-top:4px">'+(L.length?L.slice(0,2).map(x=>esc(x.name)).join(' · ')+(L.length>2?' …':''):'Projects you mark as Completed are saved here automatically.')+'</div></div>'}
+function vPort(){const L=portList();
+ return '<div class="xs mute" style="margin-bottom:8px">Completed projects are saved to your engineer profile automatically.</div>'+(L.length?L.map(x=>'<div class="card"><div class="row"><b class="sp">'+esc(x.name)+'</b><span class="chip ok">Completed</span></div><div class="xs mute">'+esc([x.loc,x.client&&('Client: '+x.client)].filter(Boolean).join(' · '))+'</div><div class="xs mute">'+(x.start?sdy(x.start)+' → ':'')+(x.end?sdy(x.end):'')+' · '+esc(x.role)+'</div><div class="kv" style="margin-top:8px"><div><b>'+x.acts+'</b><span>Activities</span></div><div><b>'+x.done+'</b><span>Done</span></div><div><b>'+x.workers+'</b><span>Workers</span></div><div><b>'+x.photos+'</b><span>Photos</span></div></div></div>').join('')+'<button class="btn ghost full" data-a="xsheet" data-p="port|">Share portfolio: PDF · Image · Excel · PowerPoint · Word</button>':empty('No completed projects yet','Open Projects, set the status to Completed, and it appears here.'))+devFoot()}
+function portDoc(){const L=portList(),P=PROF||{},B=[];B.push({h:'Engineer',lines:['Name: '+(P.name||'-'),'Engineer ID: '+(P.eid||'-'),'Designation: '+(P.designation||'-'),'Completed projects: '+L.length]});
+ blk(B,'Completed projects',['Project','Location','Client','Start','End','Role','Activities','Done','Workers'],L.map(x=>[x.name,x.loc||'',x.client||'',x.start?sdy(x.start):'',x.end?sdy(x.end):'',x.role,x.acts,x.done,x.workers]));
+ return{name:'Portfolio-'+safe(P.name),title:'Project Portfolio',sub:(P.name||'')+(P.eid?' · '+P.eid:''),blocks:B}}
+function engCard(){const pt=myPts(),lv=lvlOf(pt.pts);return '<div class="card" data-a="go" data-p="eng" style="cursor:pointer"><div class="row"><b class="sp">🎖 Engineer rating and points</b><span class="chip ok">Level '+lv.L+'</span></div><div class="xs mute" style="margin-top:4px">⚡ '+pt.pts+' pts · '+pt.work+' from work, '+pt.use+' from app use days. '+(lv.nx-pt.pts)+' pts to Level '+(lv.L+1)+'</div><div class="lvl"><i style="width:'+Math.round(lv.p*100)+'%"></i></div><div class="row" style="margin-top:8px"><span class="sm sp" style="color:var(--brand)">See team ratings ›</span><button class="btn sm ghost" data-a="shareRating" data-p="'+meUid()+'">↗ Share</button><button class="btn sm ghost" data-a="shareRatingTxt" data-p="'+meUid()+'">Text</button></div></div>'}
 function profDoc(){const P=PROF||{},B=[];
  if(P.pic&&P.pic[0])B.push({h:'Photo',photos:[{id:P.pic[0],cap:P.name||''}]});
  B.push({h:'Engineer',lines:['Name: '+(P.name||'-'),'Engineer ID: '+(P.eid||'-'),'Designation: '+(P.designation||'-'),'Company: '+(P.company||'-'),'Qualification: '+(P.qual||'-'),'PEC reg. no.: '+(P.pec||'-'),'Experience: '+(P.exp?P.exp+' years':'-')]});
@@ -1570,7 +1759,7 @@ Object.assign(A,{
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='2.7.0',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='2.8.0',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
@@ -1619,33 +1808,59 @@ function roster(){const p=curP();
 function engStats(u){const rs=(S.ratings||[]).filter(r=>r.uid===u),n=rs.length,avg={};RCR.forEach(([k])=>avg[k]=n?rs.reduce((a,r)=>a+((r.sc||{})[k]||0),0)/n:0);const tot=RCR.reduce((a,[k])=>a+avg[k],0);return{n,avg,tot,stars:n?tot/RCR.length:0,rs}}
 function autoPts(u){const me=AU?AU.uid:'me',mine=x=>x.by===u||(x.by==='me'&&u===me);const a=(S.activities||[]).filter(mine),c=(S.checks||[]).filter(mine),d=(S.deliveries||[]).filter(mine),ph=a.reduce((n,x)=>n+(x.pics||[]).length,0)+c.reduce((n,x)=>n+photoIdsOf(x).length,0);return{a:a.length,c:c.length,d:d.length,ph,pts:a.length*2+c.length*3+d.length+Math.floor(ph/2)}}
 const isOwnerP=()=>{const p=curP();return !p.cloud||p.cloud.role==='owner'};
-function vEng(){const p=curP(),owner=isOwnerP(),me=meUid();if(p.cloud&&!ENG.busy&&(ENG.id!==p.id||Date.now()-(ENG.at||0)>15000))loadEng();
+const canRateP=()=>{const p=curP();return !!(p.cloud&&p.cloud.role!=='viewer')};
+function score100(u){const st=engStats(u),me=meUid(),use=u===me?useDays():(((S.use||{})[u]||{}).d||0),ap=autoPts(u);
+ const team=st.n?60*st.stars/5:0,cons=25*Math.min(1,use/60),work=15*Math.min(1,ap.pts/100);return{team,cons,work,use,pts:ap.pts,tot:Math.round(team+cons+work),prov:!st.n,st}}
+const bar=(l,v,mx)=>'<div class="row" style="padding:4px 0"><span class="sp xs">'+l+'</span><b class="xs">'+v.toFixed(0)+' / '+mx+'</b></div><div class="lvl" style="margin:0 0 4px"><i style="width:'+Math.round(v/mx*100)+'%"></i></div>';
+function vEng(){const p=curP(),me=meUid(),can=canRateP();if(p.cloud&&!ENG.busy&&(ENG.id!==p.id||Date.now()-(ENG.at||0)>15000))loadEng();
  const ros=roster();
- let h='<div class="xs mute" style="margin-bottom:8px">'+esc(S.project.name)+' · '+(owner?'you can rate engineers here':'you see only your own rating; other ratings are private')+'</div>';
- h+=ros.map(m=>{const rs=engStats(m.uid),ap=autoPts(m.uid),vis=owner||m.uid===me;
-  return '<div class="card"><div class="row"><div class="avatar ini" style="width:42px;height:42px">'+esc((m.name||'?').trim().charAt(0).toUpperCase())+'</div><div class="sp"><b>'+esc(m.name)+(m.uid===me?' (you)':'')+'</b><div class="xs mute">'+esc(m.role)+(m.email?' · '+esc(m.email):'')+'</div></div></div>'
-   +'<div class="row" style="margin-top:8px"><div class="sp">'+(vis?(rs.n?starS(rs.stars)+' <b>'+rs.stars.toFixed(1)+'</b> <span class="xs mute">· '+rs.tot.toFixed(1)+'/30 · '+rs.n+' rating'+(rs.n>1?'s':'')+'</span>':'<span class="xs mute">Not rated yet</span>'):'<span class="xs mute">Rating is private</span>')+'</div><span class="chip">⚡ '+ap.pts+' pts</span></div>'
-   +'<div class="row" style="margin-top:8px">'+(vis&&rs.n?'<button class="btn sm ghost sp" data-a="engInfo" data-p="'+esc(m.uid)+'">Point-wise details</button>':'')+(owner&&(m.uid!==me||!p.cloud)?'<button class="btn sm sp" data-a="engRate" data-p="'+esc(m.uid)+'">★ Rate</button>':'')+'</div></div>'}).join('');
- if(owner)h+='<button class="btn ghost full" style="margin-bottom:8px" data-a="xsheet" data-p="eng|">Share ratings: PDF · Image · Excel · Word</button>';
- h+='<div class="card xs mute"><b style="color:var(--ink)">How points work</b><br>Stars: 6 criteria (quality, safety, time, reports, teamwork, attendance), 1 to 5 each, total out of 30.<br>Activity pts: 2 per work activity, 3 per inspection, 1 per delivery, 1 per 2 photos, counted for what each engineer added in this project.</div>';
+ let h='<div class="xs mute" style="margin-bottom:8px">'+esc(S.project.name)+' · '+(can?'Rate your team mates here. You cannot rate yourself.':(p.cloud?'Viewers can see ratings but cannot rate.':'Ratings need a cloud project with a team. Upload this project from Projects and invite your team.'))+'</div>';
+ h+=ros.map(m=>{const sc=score100(m.uid),st=sc.st;
+  return '<div class="card"><div class="row"><div class="avatar ini" style="width:42px;height:42px">'+esc((m.name||'?').trim().charAt(0).toUpperCase())+'</div><div class="sp"><b>'+esc(m.name)+(m.uid===me?' (you)':'')+'</b><div class="xs mute">'+esc(m.role)+(m.email?' · '+esc(m.email):'')+'</div></div><span class="chip ok" title="Score out of 100">'+sc.tot+'/100</span></div>'
+   +'<div class="row" style="margin-top:8px"><div class="sp">'+(st.n?starS(st.stars)+' <b>'+st.stars.toFixed(1)+'</b> <span class="xs mute">· '+st.n+' team rating'+(st.n>1?'s':'')+'</span>':'<span class="xs mute">No team rating yet'+(sc.prov?' (score is provisional)':'')+'</span>')+'</div><span class="chip">⚡ '+sc.pts+' pts</span></div>'
+   +'<div class="row" style="margin-top:8px;flex-wrap:wrap">'+(st.n?'<button class="btn sm ghost sp" data-a="engInfo" data-p="'+esc(m.uid)+'">Point-wise details</button>':'')+(can&&m.uid!==me?'<button class="btn sm sp" data-a="engRate" data-p="'+esc(m.uid)+'">★ Rate</button>':'')+(m.uid===me?'<button class="btn sm sp" data-a="shareRating" data-p="'+esc(m.uid)+'">↗ Share my rating</button>':'')+'</div></div>'}).join('');
+ h+='<button class="btn ghost full" style="margin-bottom:8px" data-a="xsheet" data-p="eng|">Share ratings: PDF · Image · Excel · Word</button>';
+ h+='<div class="card xs mute"><b style="color:var(--ink)">How the score works (out of 100)</b><br>Team rating: up to 60. Team mates rate 6 things (quality, safety, time, reports, teamwork, attendance), 1 to 5 each.<br>App use: up to 25. Grows with every day you use the app (60 days = full).<br>Work: up to 15. 2 pts per activity, 3 per inspection, 1 per delivery, 1 per 2 photos (100 pts = full).<br>Without team ratings the score is only provisional.</div>';
  return h+devFoot()}
-function engInfo(u){const m=roster().find(x=>x.uid===u)||{name:'Engineer'},st=engStats(u),ap=autoPts(u);
- $('#modal').innerHTML='<div class="sheet"><h3>'+esc(m.name)+'</h3><div class="row" style="margin-bottom:8px"><div class="sp">'+starS(st.stars)+' <b>'+st.stars.toFixed(1)+'</b> <span class="xs mute">'+st.tot.toFixed(1)+' / 30 points · '+st.n+' rating'+(st.n>1?'s':'')+'</span></div></div>'
+function engInfo(u){const m=roster().find(x=>x.uid===u)||{name:'Engineer'},st=engStats(u),ap=autoPts(u),sc=score100(u),me=meUid(),own=isOwnerP();
+ $('#modal').innerHTML='<div class="sheet"><h3>'+esc(m.name)+'</h3><div class="row" style="margin-bottom:8px"><div class="sp">'+starS(st.stars)+' <b>'+st.stars.toFixed(1)+'</b> <span class="xs mute">'+st.tot.toFixed(1)+' / 30 · '+st.n+' rating'+(st.n>1?'s':'')+'</span></div><span class="chip ok">Score '+sc.tot+'/100</span></div>'
+  +bar('Team rating',sc.team,60)+bar('App use ('+sc.use+' days)',sc.cons,25)+bar('Work ('+sc.pts+' pts)',sc.work,15)
   +RCR.map(([k,l])=>'<div class="row" style="padding:5px 0;border-top:1px solid var(--line)"><span class="sp sm">'+l+'</span>'+starS(st.avg[k])+'<b style="min-width:34px;text-align:right">'+st.avg[k].toFixed(1)+'</b></div>').join('')
-  +'<div class="xs mute" style="margin:10px 0 4px"><b style="color:var(--ink)">Activity points: '+ap.pts+'</b> · '+ap.a+' activities, '+ap.c+' inspections, '+ap.d+' deliveries, '+ap.ph+' photos</div>'
-  +'<h3 style="margin-top:12px">History</h3>'+st.rs.slice().reverse().map(r=>'<div class="card"><div class="row"><b class="sp">'+sdy(r.date)+'</b><span class="chip">'+RCR.reduce((a,[k])=>a+((r.sc||{})[k]||0),0)+'/30</span></div><div class="xs mute">by '+esc(r.byName||'')+'</div>'+(r.note?'<div class="sm" style="margin-top:4px">'+esc(r.note)+'</div>':'')+'</div>').join('')
+  +'<div class="xs mute" style="margin:10px 0 4px"><b style="color:var(--ink)">Work points: '+ap.pts+'</b> · '+ap.a+' activities, '+ap.c+' inspections, '+ap.d+' deliveries, '+ap.ph+' photos</div>'
+  +'<h3 style="margin-top:12px">History</h3>'+st.rs.slice().reverse().map(r=>'<div class="card"><div class="row"><b class="sp">'+sdy(r.date)+'</b><span class="chip">'+RCR.reduce((a,[k])=>a+((r.sc||{})[k]||0),0)+'/30</span></div><div class="xs mute">by '+((own||r.by===me)?esc(r.byName||''):'a team mate')+'</div>'+(r.note?'<div class="sm" style="margin-top:4px">'+esc(r.note)+'</div>':'')+'</div>').join('')
   +'<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="closeM">Close</button></div></div>';$('#modal').classList.add('open')}
-function engRate(u){if(!isOwnerP()){toast('Only the project owner can rate');return}
- const m=roster().find(x=>x.uid===u)||{name:'Engineer'},def={};RCR.forEach(([k])=>def[k]='3 - Average');def.note='';
- form('Rate '+m.name,RCR.map(([k,l])=>({k,l,t:'select',o:RLB})).concat([{k:'note',l:'Comment (optional)',t:'textarea',rows:2}]),def,o=>{const sc={};RCR.forEach(([k])=>sc[k]=parseInt(o[k])||3);
-  S.ratings.push({id:uid(),uid:u,name:m.name,by:meUid(),byName:(PROF&&PROF.name)||(AU&&AU.email)||'Owner',date:today(),sc,note:o.note||''});save();render();toast('Rating saved')})}
-function engDoc(){const owner=isOwnerP(),me=meUid(),rows=roster().filter(m=>owner||m.uid===me).map(m=>{const st=engStats(m.uid),ap=autoPts(m.uid);return[m.name,m.role,st.n].concat(RCR.map(([k])=>st.n?+st.avg[k].toFixed(1):''),[st.n?+st.tot.toFixed(1):'',st.n?+st.stars.toFixed(1):'',ap.pts])});
- const B=[];blk(B,'Engineer ratings (points out of 5 per criterion)',['Engineer','Role','Ratings'].concat(RCR.map(x=>x[1]),['Total /30','Stars','Activity pts']),rows);
- B.push({h:'How points work',lines:['Stars: each criterion is rated 1 to 5 by the project owner. Total is out of 30.','Activity points: 2 per work activity, 3 per inspection, 1 per delivery, 1 per 2 photos.']});
- const hist=[];roster().filter(m=>owner||m.uid===me).forEach(m=>engStats(m.uid).rs.forEach(r=>hist.push([sd(r.date),m.name,RCR.reduce((a,[k])=>a+((r.sc||{})[k]||0),0),r.byName||'',r.note||''])));
+function engRate(u){const me=meUid();if(u===me){toast('You cannot rate yourself');return}if(!canRateP()){toast('Only team members who can edit this project can rate');return}
+ const m=roster().find(x=>x.uid===u)||{name:'Engineer'},id='r_'+me+'_'+u,old=S.ratings.find(r=>r.id===id),def={};RCR.forEach(([k])=>def[k]=old?RLB[5-((old.sc||{})[k]||3)]:'3 - Average');def.note=old?old.note||'':'';
+ form((old?'Update rating: ':'Rate ')+m.name,RCR.map(([k,l])=>({k,l,t:'select',o:RLB})).concat([{k:'note',l:'Comment (optional)',t:'textarea',rows:2}]),def,o=>{const sc={};RCR.forEach(([k])=>sc[k]=parseInt(o[k])||3);
+  const r={id,uid:u,name:m.name,by:me,byName:(PROF&&PROF.name)||(AU&&(AU.name||AU.email))||'Team mate',date:today(),sc,note:o.note||''};
+  const i=S.ratings.findIndex(x=>x.id===id);if(i>=0)S.ratings[i]=r;else S.ratings.push(r);save();render();toast('Rating saved')})}
+function engDoc(){const me=meUid(),own=isOwnerP(),rows=roster().map(m=>{const st=engStats(m.uid),sc=score100(m.uid);return[m.name,m.role,st.n].concat(RCR.map(([k])=>st.n?+st.avg[k].toFixed(1):''),[st.n?+st.tot.toFixed(1):'',st.n?+st.stars.toFixed(1):'',sc.pts,sc.tot])});
+ const B=[];blk(B,'Engineer ratings (points out of 5 per criterion)',['Engineer','Role','Ratings'].concat(RCR.map(x=>x[1]),['Total /30','Stars','Work pts','Score /100']),rows);
+ B.push({h:'How the score works',lines:['Score out of 100 = team rating (60) + app use (25) + work points (15).','Team mates rate 6 criteria, 1 to 5 each. Work points: 2 per activity, 3 per inspection, 1 per delivery, 1 per 2 photos.']});
+ const hist=[];roster().forEach(m=>engStats(m.uid).rs.forEach(r=>hist.push([sd(r.date),m.name,RCR.reduce((a,[k])=>a+((r.sc||{})[k]||0),0),(own||r.by===me)?(r.byName||''):'Team mate',r.note||''])));
  blk(B,'Rating history',['Date','Engineer','Total /30','Rated by','Comment'],hist);
  return{name:'Engineer-Ratings-'+today(),title:'Engineer Ratings',sub:S.project.name,blocks:B}}
-V.eng=[vEng,'Engineers and ratings'];V.rate=[vRate,'Rate this app'];V.upd=[vUpd,'App update'];TOP.eng=TOP.rate=TOP.upd='more';
+async function ratingCard(u){const m=roster().find(x=>x.uid===u)||{name:(PROF&&PROF.name)||'Engineer'},sc=score100(u),pt=myPts(),lv=lvlOf(u===meUid()?pt.pts:sc.pts),P=(u===meUid()&&PROF)||{};
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+ const gr=g.createLinearGradient(0,0,1080,1350);gr.addColorStop(0,'#0b2239');gr.addColorStop(1,'#17496f');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
+ g.fillStyle='#ffb020';g.fillRect(0,0,1080,14);g.fillRect(0,1336,1080,14);
+ g.fillStyle='#fff';g.textAlign='center';g.font='700 40px sans-serif';g.fillText('SITE ENGINEER PRO',540,100);g.fillStyle='#afc3d6';g.font='28px sans-serif';g.fillText('Engineer rating',540,145);
+ g.save();g.beginPath();g.arc(540,300,115,0,7);g.closePath();g.clip();g.fillStyle='#e8f0f7';g.fillRect(420,180,240,240);
+ let drew=false;if(P.pic&&P.pic[0]){try{const r=await getPhoto(P.pic[0]);if(r){const bm=await bitmapOf(r.full),W=bm.width||bm.naturalWidth,H=bm.height||bm.naturalHeight,k=Math.max(240/W,240/H);g.drawImage(bm,540-W*k/2,300-H*k/2,W*k,H*k);drew=true}}catch(e){}}
+ if(!drew){g.fillStyle='#17496f';g.font='700 120px sans-serif';g.fillText((m.name||'?').trim().charAt(0).toUpperCase(),540,345)}g.restore();
+ g.strokeStyle='#ffb020';g.lineWidth=8;g.beginPath();g.arc(540,300,119,0,7);g.stroke();
+ g.fillStyle='#fff';g.font='700 56px sans-serif';g.fillText(String(m.name||'').slice(0,26),540,505);
+ g.fillStyle='#afc3d6';g.font='30px sans-serif';g.fillText([P.designation,P.company].filter(Boolean).join(' · ')||'Site Engineer',540,552);
+ if(P.eid){g.fillStyle='#ffb020';g.font='700 34px sans-serif';g.fillText('Engineer ID: '+P.eid,540,608)}
+ g.fillStyle='#fff';g.font='700 150px sans-serif';g.fillText(String(sc.tot),540,800);g.font='36px sans-serif';g.fillStyle='#afc3d6';g.fillText('score out of 100'+(sc.prov?' (provisional)':''),540,850);
+ const f=Math.round(sc.st.stars);g.font='64px sans-serif';g.fillStyle='#ffb020';g.fillText('★'.repeat(f)+'☆'.repeat(5-f),540,935);
+ g.fillStyle='#fff';g.font='700 40px sans-serif';g.fillText('Level '+lv.L,540,1000);
+ const bars=[['Team rating',sc.team,60],['App use',sc.cons,25],['Work',sc.work,15]];bars.forEach((b,i)=>{const y=1060+i*62;g.textAlign='left';g.fillStyle='#dbe8f4';g.font='28px sans-serif';g.fillText(b[0],150,y);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(400,y-24,530,24);g.fillStyle='#ffb020';g.fillRect(400,y-24,530*b[1]/b[2],24)});
+ g.textAlign='center';g.fillStyle='#afc3d6';g.font='26px sans-serif';g.fillText('Rated by team mates · A project of HAITech Services',540,1290);
+ return new Promise(r=>c.toBlob(r,'image/png'))}
+function ratingText(u){const m=roster().find(x=>x.uid===u)||{name:(PROF&&PROF.name)||'Engineer'},sc=score100(u),P=(u===meUid()&&PROF)||{};
+ return m.name+(P.eid?' · Engineer ID '+P.eid:'')+'\nScore '+sc.tot+'/100 · '+sc.st.stars.toFixed(1)+' stars from team mates · '+sc.pts+' work points\nRated in Site Engineer Pro by HAITech Services.\nGet the app: https://github.com/'+REPO+'/releases/latest'}
+V.port=[vPort,'My portfolio'];TOP.port='more';DOCS.port=portDoc;V.eng=[vEng,'Engineers and ratings'];V.rate=[vRate,'Rate this app'];V.upd=[vUpd,'App update'];TOP.eng=TOP.rate=TOP.upd='more';
 Object.assign(A,{
  updCheck:()=>checkUpdate(true),
  updGo:()=>{if(!UPD||!UPD.url)return;try{window.open(UPD.url,'_system')}catch(e){location.href=UPD.url}},
@@ -1654,9 +1869,20 @@ Object.assign(A,{
   RV={stars,text:RT.text||'',t:Date.now(),ver:APP_VER,sent:false};try{localStorage.setItem('sep_review',JSON.stringify(RV))}catch(e){}
   render();if(AU&&cloudOn()){const ok=await sendReview();toast(ok?'Thank you for your review!':'Saved. It will be sent when you are online');render()}else toast('Saved. Sign in and it will be sent')},
  playRate:()=>{try{window.open(PLAY_URL,'_system')}catch(e){location.href=PLAY_URL}},
- engInfo:p=>engInfo(p),engRate:p=>engRate(p)
+ engInfo:p=>engInfo(p),engRate:p=>engRate(p),
+ shareRating:async p=>{try{toast('Preparing…');const bl=await ratingCard(p),by=new Uint8Array(await bl.arrayBuffer());await deliver('My-Engineer-Rating.png',by,'image/png','share')}catch(e){toast('Could not share: '+(e.message||e))}},
+ shareRatingTxt:p=>shareText(ratingText(p))
 });
 Object.assign(A,{
+ meetGo:()=>{const u=meetUrl();if(!u){toast('Ask the project owner to start the meeting first');return}try{window.open(u,'_system')}catch(e){location.href=u}},
+ meetShare:()=>{const u=meetUrl();if(!u){toast('Ask the project owner to start the meeting first');return}shareText('Join our site meeting for '+S.project.name+' (video call):\n'+u.split('#')[0])},
+ ntTog:p=>{PREF.nt=NT();PREF.nt[p]=PREF.nt[p]?0:1;prefSave();render();notifApply(true)},
+ idDo:async p=>{try{toast('Preparing…');await deliver('My-ID-Card.png',await c2bytes(await cardPair(engCardImg)),'image/png',p)}catch(e){toast('Could not create: '+(e.message||e))}},
+ idName:()=>form('ID card title',[{k:'cardName',l:'Name printed on the card',d:'ENGINEER ID CARD'}],{cardName:(PROF&&PROF.cardName)||'ENGINEER ID CARD'},o=>{if(!PROF){toast('Create your profile first');return}PROF.cardName=o.cardName||'ENGINEER ID CARD';PROF.t=Date.now();profSave();profPush();render()}),
+ wCard:id=>wCardOpen(id),
+ wcDo:async p=>{const[id,m]=p.split('|'),w=S.workers.find(x=>x.id===id);if(!w)return;try{toast('Preparing…');await deliver('ID-'+safe(w.code||w.name)+'.png',await c2bytes(await cardPair(s=>workerCardImg(w,s))),'image/png',m)}catch(e){toast('Could not create: '+(e.message||e))}},
+ rhTog:p=>{PREF.rhide=PREF.rhide||{};PREF.rhide[p]=!PREF.rhide[p];prefSave();render()},
+ exSec:p=>{if(EXP.off.has(p))EXP.off.delete(p);else EXP.off.add(p)},
  prefTog:p=>{PREF[p]=PREF[p]===0?1:0;prefSave();render()},
  qk:p=>qcKey(p),qtab:p=>{UI.qt=p==='cv'?'cv':'sci';render()},
  cvswap:()=>{const f=CV.from;CV.from=CV.to;CV.to=f;render()},
@@ -1672,7 +1898,7 @@ Object.assign(A,{
  asort:p=>{UI.asort=p;render()},
  matTog:p=>{const i=p.indexOf(':'),k=p.slice(0,i),v=p.slice(i+1);if(k==='id'){const m=mat(v);if(m)m.on=!onM(m)}else{const c=MCAT[+v];if(c)S.materials.push({id:uid(),name:c[0],unit:c[1],min:c[2],opening:0,on:true})}save();render()}
 });
-DOCS.eng=engDoc;useMark();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')useMark()});
+DOCS.eng=engDoc;applyLang();useMark();setTimeout(()=>notifApply(false),3500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')useMark()});
 (function(){const P=CAP();if(P&&P.App&&P.App.addListener){P.App.addListener('backButton',onBack)}
  else{try{history.pushState({s:1},'');window.addEventListener('popstate',()=>{history.pushState({s:1},'');onBack()})}catch(e){}}})();
 
@@ -1701,9 +1927,9 @@ document.addEventListener('change',e=>{if(e.target.classList.contains('ci'))calc
 function subForm(s){form(s?'Edit sub-contractor':'Add sub-contractor',[{k:'name',l:'Name / company',r:1},{k:'work',l:'Scope of work (e.g. Plumbing, Tiling)'},{k:'phone',l:'Mobile',t:'mob'},{k:'contract',l:'Lump-sum contract amount (optional if using unit rates)',t:'number'}],s,o=>{if(s)Object.assign(s,o);else S.subs.push({id:uid(),...o});save();render()},s&&(()=>{S.subs=S.subs.filter(x=>x.id!==s.id);S.subpay=S.subpay.filter(p=>p.sid!==s.id);S.meas=S.meas.filter(p=>p.sid!==s.id);save();go('sub')}))}
 function subPayForm(sid,p){form(p?'Edit payment':'Record payment',[{k:'date',l:'Date',t:'date',d:today()},{k:'type',l:'Payment type',t:'select',o:['Advance','Running bill','Final payment','Retention release','Other']},{k:'amt',l:'Amount',t:'number',r:1},{k:'mode',l:'Mode',t:'select',o:['Cash','Bank transfer','Cheque','Online']},{k:'ref',l:'Cheque / reference no.'},{k:'note',l:'Work covered / note'}],p,o=>{if(p)Object.assign(p,o);else S.subpay.push({id:uid(),sid,...o});save();toast('Payment recorded');render()},p&&(()=>{S.subpay=S.subpay.filter(x=>x.id!==p.id);save();render()}))}
 const nextCode=()=>{let m=0;S.workers.forEach(w=>{const r=/^W-(\d+)$/i.exec(w.code||'');if(r)m=Math.max(m,+r[1])});return 'W-'+String(m+1).padStart(3,'0')};
-function workerForm(w){form(w?'Edit worker':'Add worker',[{k:'code',l:'Worker ID (unique)',d:nextCode(),r:1},{k:'name',l:'Name',r:1},{k:'trade',l:'Trade (mason, helper, carpenter…)'},{k:'cnic',l:'CNIC / ID card no. (optional)',t:'cnic'},{k:'phone',l:'Mobile',t:'mob'},{k:'rate',l:'Daily rate',t:'number',r:1},{k:'pics',t:'photos',l:'Worker photo',max:1},{k:'idpics',t:'photos',l:'ID card photo (front / back)',max:2}],w,
- o=>{if(w)Object.assign(w,o);else S.workers.push({id:uid(),...o});save();render()},
- w&&(()=>{dropPics((w.pics||[]).concat(w.idpics||[]));S.workers=S.workers.filter(x=>x.id!==w.id);save();render()}),
+function workerForm(w){form(w?'Edit worker':'Add worker',[{k:'code',l:'Worker ID (unique)',d:nextCode(),r:1},{k:'name',l:'Name',r:1},{k:'trade',l:'Trade (mason, helper, carpenter…)'},{k:'cnic',l:'CNIC / ID card no. (optional)',t:'cnic'},{k:'phone',l:'Mobile',t:'mob'},{k:'rate',l:'Daily rate',t:'number',r:1},{k:'pics',t:'photos',l:'Worker photo',max:1},{k:'idpics',t:'photos',l:'ID card photo (front / back)',max:2},{k:'address',l:'Home address'},{k:'blood',l:'Blood group',t:'select',o:['','A+','A-','B+','B-','O+','O-','AB+','AB-']},{k:'emerg',l:'Emergency contact',t:'mob'},{k:'docsel',t:'checks',l:'Documents to keep (optional)',o:DOCT},{k:'d_police',t:'photos',l:'Police verification (photos)',max:4,if:'police'},{k:'d_cv',t:'photos',l:'CV / resume (photos)',max:4,if:'cv'},{k:'d_pec',t:'photos',l:'PEC card (photos)',max:2,if:'pec'},{k:'d_other',t:'photos',l:'Other cards / certificates (photos)',max:4,if:'other'}],WV(w),
+ o=>{o=wDocs(o,w);if(w)Object.assign(w,o);else S.workers.push({id:uid(),...o});save();render()},
+ w&&(()=>{dropPics((w.pics||[]).concat(w.idpics||[],...(w.docs||[]).map(d=>d.pics)));S.workers=S.workers.filter(x=>x.id!==w.id);save();render()}),
  o=>{const nm=x=>String(x||'').replace(/[\s-]/g,'').toLowerCase();
   for(const x of S.workers){if(w&&x.id===w.id)continue;if(nm(x.code)===nm(o.code))return 'Worker ID '+o.code+' is already used by '+x.name;if(o.cnic&&nm(x.cnic)===nm(o.cnic))return 'This CNIC / ID number is already registered to '+x.name}return ''})}
 function expForm(e){form(e?'Edit expense':'Add expense',[{k:'date',l:'Date',t:'date',d:today()},{k:'cat',l:'Category',t:'select',o:['Material purchase','Transport','Equipment rental','Fuel','Food and tea','Contractor payment','Safety items','Miscellaneous']},{k:'desc',l:'Description'},{k:'amt',l:'Amount',t:'number',r:1}],e,o=>{if(e)Object.assign(e,o);else S.expenses.push({id:uid(),...o});save();render()},e&&(()=>{S.expenses=S.expenses.filter(x=>x.id!==e.id);save();render()}))}
