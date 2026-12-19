@@ -61,9 +61,18 @@ jobs:
               convert -size $sz xc:'#0b2239' \( icon.png -resize ${k}x${k} \) -gravity center -composite "$f"
             done
           fi
+      - name: Google sign-in and Firebase setup
+        run: |
+          if [ -f google-services.json ]; then cp google-services.json android/app/google-services.json; else echo "google-services.json not found: Google sign-in will not work"; fi
+          sed -i 's/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle
+          node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.plugins=Object.assign(c.plugins||{},{FirebaseAuthentication:{skipNativeAuth:true,providers:['google.com']}});require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
       - run: npx cap sync android
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Show the signing SHA-1 (add it in Firebase for Google sign-in)
+        run: |
+          keytool -list -v -keystore release-keystore/debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1|SHA256" | tee sha.txt
+          { echo "### Signing fingerprints for Firebase"; echo '```'; cat sha.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
       - name: Name the APK with its version
         id: v
         run: |
