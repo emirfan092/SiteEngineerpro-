@@ -3,6 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b2239">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
 <style>
 /* Layout: phone-first app shell. Header, scrolling content, bottom tab bar. Orange = construction safety. */
 :root{--bg:#f4f3ef;--card:#fff;--ink:#1c1b18;--mute:#6b675d;--line:#e2dfd6;--brand:#b8520a;--brand-ink:#fff;--soft:#f0ede4;
@@ -461,7 +462,7 @@ function vHome(){
  const pend=S.deliveries.filter(d=>d.status==='Pending').length;
  const todayAct=S.activities.filter(a=>a.date===t).length;
  const lab=payTotals(ws);
- let h=projPick()+'<div class="hero"><div class="hl"></div><span class="tag">'+DEV+'</span><button class="swp" data-a="go" data-p="proj">⇄ '+PV().length+' project'+(PV().length>1?'s':'')+'</button><h3>'+esc(S.project.name)+'</h3><p>'+esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(S.project.engineer?' · '+esc(S.project.engineer):'')+'</p><div class="pct"><div><b>'+q(presentOn(t))+' / '+n+'</b><span>Present today</span></div><div><b>'+todayAct+'</b><span>Activities today</span></div><div><b>'+pend+'</b><span>Deliveries pending</span></div></div></div>'
+ let h=projPick()+'<div class="hero"><div class="hl"></div><span class="tag">'+DEV+'</span><button class="swp" data-a="go" data-p="proj">⇄ '+PV().length+' project'+(PV().length>1?'s':'')+'</button><h3>'+(curP().ph?'No project yet':esc(S.project.name))+'</h3><p>'+esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(S.project.engineer?' · '+esc(S.project.engineer):'')+'</p><div class="pct"><div><b>'+q(presentOn(t))+' / '+n+'</b><span>Present today</span></div><div><b>'+todayAct+'</b><span>Activities today</span></div><div><b>'+pend+'</b><span>Deliveries pending</span></div></div></div>'
  +'<div class="grid">'
  +'<div class="stat" data-a="go" data-p="labour"><span>Present today</span><b>'+q(presentOn(t))+' / '+n+'</b></div>'
  +'<div class="stat" data-a="go" data-p="labour"><span>This week labour</span><b>'+money(lab.gross)+'</b></div>'
@@ -2013,7 +2014,7 @@ Object.assign(A,{wxGo:async()=>{toast('Getting weather…');await wxGet(true,tru
  aiKeyReset:()=>{PREF.aikey='';prefSave();render()},aiClear:()=>{CHAT=[];chSave();render()},aiQ:p=>aiAsk(p),
  aiSend:()=>{const i=$('#chin'),t=(i.value||'').trim();if(t){i.value='';aiAsk(t)}}});
 Object.assign(C,{pset:(p,t)=>{const v=t.value;PREF[p]=(p==='cc'||p==='cur'||p==='rper')?v:+v;if(p==='mute')PREF.mute=+v;prefSave();if(p==='fs')applyFs();if(p==='mute')notifApply(true);render()}});
-applyFs();setTimeout(()=>{try{navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')getPos(4000).then(()=>wxGet(false,false)).then(wxPaint)})}catch(e){}},2500);
+try{if(/^https?:/.test(location.protocol)&&location.hostname!=='localhost'&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}applyFs();setTimeout(()=>{try{navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')getPos(4000).then(()=>wxGet(false,false)).then(wxPaint)})}catch(e){}},2500);
 applyLang();useMark();setTimeout(()=>notifApply(false),3500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')useMark()});
 (function(){const P=CAP();if(P&&P.App&&P.App.addListener){P.App.addListener('backButton',onBack)}
  else{try{history.pushState({s:1},'');window.addEventListener('popstate',()=>{history.pushState({s:1},'');onBack()})}catch(e){}}})();
