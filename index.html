@@ -1789,7 +1789,7 @@ Object.assign(A,{
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='2.10.0',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='2.10.1',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
