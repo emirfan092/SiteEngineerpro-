@@ -1478,6 +1478,11 @@ function gotAuth(j,name){setAU({email:j.email||(AU&&AU.email)||'',uid:j.localId|
 async function signUp(email,pw,name){const c=cfg();const j=await post(c.auth+'/accounts:signUp?key='+c.apiKey,{email,password:pw,returnSecureToken:true});gotAuth(j,name);
  if(name){try{await post(c.auth+'/accounts:update?key='+c.apiKey,{idToken:AU.it,displayName:name,returnSecureToken:false})}catch(e){}}}
 async function signIn(email,pw){const c=cfg();const j=await post(c.auth+'/accounts:signInWithPassword?key='+c.apiKey,{email,password:pw,returnSecureToken:true});gotAuth(j)}
+const gAvail=()=>{const P=CAP();return !!(P&&P.FirebaseAuthentication)};
+async function googleSignIn(){const P=CAP(),pl=P&&P.FirebaseAuthentication;if(!pl)throw new Error('Google sign-in works in the installed Android app');
+ const r=await pl.signInWithGoogle({skipNativeAuth:true}),idt=r&&r.credential&&r.credential.idToken;if(!idt)throw new Error('Google did not give a sign-in token');
+ const c=cfg(),j=await post(c.auth+'/accounts:signInWithIdp?key='+c.apiKey,{postBody:'id_token='+encodeURIComponent(idt)+'&providerId=google.com',requestUri:'http://localhost',returnIdpCredential:true,returnSecureToken:true});
+ gotAuth(j,j.displayName||j.fullName||'');try{await pl.signOut()}catch(e){}return j}
 async function resetPw(email){const c=cfg();await post(c.auth+'/accounts:sendOobCode?key='+c.apiKey,{requestType:'PASSWORD_RESET',email})}
 async function tok(){if(!AU)throw new Error('LOGIN');
  if(Date.now()>AU.exp-60000){const c=cfg();let r;try{r=await fetch(c.token+'/token?key='+c.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(AU.rt)})}catch(e){throw e}
@@ -1653,7 +1658,7 @@ function vAcct(){const c=cloudOn();let h='';
  if(!c)h+='<div class="card"><b>Cloud is not set up</b><div class="sm mute" style="margin:4px 0 8px">Paste the two values from your Firebase project (Project settings → General → Your apps).</div><label class="f"><span>Web API key</span><input id="fb_key" autocomplete="off"></label><label class="f"><span>Project ID</span><input id="fb_pid" autocomplete="off"></label><button class="btn full" data-a="saveCfg">Save</button></div>';
  else if(!AU)h+='<div class="card"><div class="tabs"><button class="'+(UI.am!=='up'?'on':'')+'" data-a="amode" data-p="in">Sign in</button><button class="'+(UI.am==='up'?'on':'')+'" data-a="amode" data-p="up">Create account</button></div>'
   +(UI.am==='up'?'<label class="f"><span>Your name</span><input id="ac_name" autocomplete="name"></label>':'')+'<label class="f"><span>Email</span><input id="ac_email" type="email" autocomplete="email" inputmode="email"></label><label class="f"><span>Password</span><input id="ac_pw" type="password" autocomplete="'+(UI.am==='up'?'new-password':'current-password')+'"></label>'
-  +'<button class="btn full" data-a="doAuth">'+(UI.am==='up'?'Create account':'Sign in')+'</button>'+(UI.am==='up'?'':'<button class="btn ghost full" style="margin-top:8px" data-a="forgot">Forgot password</button>')+'</div>';
+  +'<button class="btn full" data-a="doAuth">'+(UI.am==='up'?'Create account':'Sign in')+'</button>'+(gAvail()?'<div class="xs mute" style="text-align:center;margin:10px 0">or</div><button class="btn ghost full" data-a="gAuth">🔵 Continue with Google</button>':'')+(UI.am==='up'?'':'<button class="btn ghost full" style="margin-top:8px" data-a="forgot">Forgot password</button>')+'</div>';
  else{const p=curP();h+='<div class="card"><b>'+esc(AU.name||AU.email)+'</b>'+loggedLine()+'<div class="row" style="margin-top:10px"><button class="btn sm ghost sp" data-a="go" data-p="proj">My projects</button><button class="btn sm ghost sp" data-a="go" data-p="prof">My profile</button><button class="btn sm bad sp" data-a="signOut">Sign out</button></div></div>'
   +'<div class="card"><b>Sync</b><div class="sm mute" style="margin:4px 0 8px">'+(p.cloud?'This project is in the cloud ('+esc(p.cloud.role)+'). '+esc(SY.msg||'Ready.'):'This project is only on this device. Upload it to back it up and share it.')+'</div>'+(p.cloud?'<button class="btn full" data-a="syncNow">Sync now</button>':'<button class="btn full" data-a="toCloud" data-p="'+p.id+'">☁ Upload this project to cloud</button>')+'</div>'}
  h+='<div class="card"><b>Backup of every project</b><div class="xs mute" style="margin:4px 0 8px">One file with all projects and photos. Restoring adds them as separate device-only projects.</div><div class="row"><button class="btn sm" data-a="bkAll" data-p="share">Share</button><button class="btn sm ghost" data-a="bkAll" data-p="save">Save</button></div></div>';
@@ -1784,7 +1789,7 @@ Object.assign(A,{
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='2.9.0',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='2.10.0',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
@@ -2007,7 +2012,7 @@ async function aiAsk(t){if(!t||CHB)return;CHAT.push({r:'u',t});CHB=true;chSave()
  catch(e){CHAT.push({r:'m',t:'Could not get an answer: '+(/Failed to fetch|NetworkError/i.test(String(e))?'no internet connection':String(e.message||e))})}
  CHB=false;chSave();render();setTimeout(()=>{const b=document.getElementById('main');if(b)b.scrollTop=b.scrollHeight;window.scrollTo(0,document.body.scrollHeight)},50)}
 {const r0=render;render=function(){r0.apply(this,arguments);try{wxPaint();permPaint()}catch(e){}}}
-Object.assign(A,{wxGo:async()=>{toast('Getting weather…');await wxGet(true,true);wxPaint();if(!WXC)toast('Allow location and internet to see weather')},
+Object.assign(A,{gAuth:async()=>{try{toast('Opening Google…');await googleSignIn();CL=null;toast('Signed in');await pullAccount();if(!PROF||PROF.uid!==AU.uid&&!PROF.uid){PROF=Object.assign({name:AU.name,email:AU.email},PROF||{},{eid:(PROF&&PROF.eid)||newEid(),uid:AU.uid,t:Date.now()});profSave();profPush()}sendReview();go('proj')}catch(e){const m=String(e&&e.message||e);toast(/cancel/i.test(m)?'Sign-in cancelled':/10|DEVELOPER/i.test(m)?'Google setup incomplete (SHA-1 missing in Firebase)':amsg(e))}},wxGo:async()=>{toast('Getting weather…');await wxGet(true,true);wxPaint();if(!WXC)toast('Allow location and internet to see weather')},
  visAdd:()=>visForm(),visEdit:id=>visForm((S.visits||[]).find(x=>x.id===id)),permAsk,
  prefReset:()=>ask('Reset all app settings to default? Your data stays.',()=>{PREF={};prefSave();applyLang();applyFs();notifApply(true);render();toast('Settings reset')},'Reset'),
  aiKey:()=>{const v=($('#aikey').value||'').trim();if(v.length<20){toast('Paste the full key');return}PREF.aikey=v;prefSave();render()},

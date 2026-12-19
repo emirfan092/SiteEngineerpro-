@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "608761950569",
+    "project_id": "site-engineerpro",
+    "storage_bucket": "site-engineerpro.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:608761950569:android:24671d84d22b7e40ae0df8",
+        "android_client_info": {
+          "package_name": "com.haitech.siteengineer"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "608761950569-l0dsuo6omva9ae8tqv9oauvcm7h3uaqo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOr1C3lq0tUQUXPEfXUlqExyO4Q4OFsv0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "608761950569-l0dsuo6omva9ae8tqv9oauvcm7h3uaqo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
