@@ -1789,7 +1789,7 @@ Object.assign(A,{
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='2.10.2',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='2.10.3',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
@@ -1893,7 +1893,7 @@ function ratingText(u){const m=roster().find(x=>x.uid===u)||{name:(PROF&&PROF.na
 V.port=[vPort,'My portfolio'];TOP.port='more';DOCS.port=portDoc;V.eng=[vEng,'Engineers and ratings'];V.rate=[vRate,'Rate this app'];V.upd=[vUpd,'App update'];TOP.eng=TOP.rate=TOP.upd='more';
 Object.assign(A,{
  updCheck:()=>checkUpdate(true),
- updGo:()=>{if(!UPD||!UPD.url)return;try{window.open(UPD.url,'_system')}catch(e){location.href=UPD.url}},
+ updGo:()=>updStart(),
  star:p=>{const t=$('#rv_text');if(t)RT.text=t.value;RT.stars=+p;render()},
  sendReview:async()=>{const t=$('#rv_text');if(t)RT.text=t.value;const stars=RT.stars||(RV&&RV.stars)||0;if(!stars){toast('Tap the stars first');return}
   RV={stars,text:RT.text||'',t:Date.now(),ver:APP_VER,sent:false};try{localStorage.setItem('sep_review',JSON.stringify(RV))}catch(e){}
@@ -1952,8 +1952,22 @@ async function wmDraw(bmp){const W=bmp.width||bmp.naturalWidth,H=bmp.height||bmp
  g.font=Math.round(19*k)+'px sans-serif';g.fillText('📍 '+(pos?pos.lat.toFixed(5)+', '+pos.lon.toFixed(5):'GPS not available')+'  ·  '+String(S.project.name||'').slice(0,26),16*k,H-bh+62*k);
  if(WXC&&WXC.cur){g.textAlign='right';g.font=Math.round(34*k)+'px sans-serif';g.fillText(WXI(WXC.cur.weather_code)+' '+Math.round(WXC.cur.temperature_2m)+'°',W-16*k,H-bh+50*k)}return c}
 function cardAlert(){if(PREF.alCard===0||!PROF||!PROF.cexp)return '';const dl=Math.round((parse(PROF.cexp)-parse(today()))/864e5);if(dl>30)return '';return '<div class="card" data-a="go" data-p="prof" style="border-left:4px solid var(--bad,#c62828)"><b>🪪 ID card '+(dl<0?'expired':'expires in '+dl+' days')+'</b><div class="xs mute">Valid until '+sdy(PROF.cexp)+'. Open profile → Edit card details to renew.</div></div>'}
-async function updPopup(){try{const k='sep_updshown',v=UPD.ver,t=JSON.parse(localStorage.getItem(k)||'{}');if(t.v===v&&Date.now()-t.t<864e5)return;localStorage.setItem(k,JSON.stringify({v,t:Date.now()}))}catch(e){}
- ask('New version v'+UPD.ver+' is ready. Download now? When the download finishes, open it and tap Install.',()=>{try{window.open(UPD.url,'_system')}catch(e){location.href=UPD.url}},'Download and install')}
+const _uh=(m,b)=>{$('#modal').innerHTML='<div class="sheet"><h3>'+esc(m)+'</h3><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'+b.map((x,i)=>'<button class="btn '+(x[2]==='p'?'':(x[2]||'ghost'))+' full" id="ub'+i+'">'+esc(x[0])+'</button>').join('')+'</div></div>';$('#modal').classList.add('open');b.forEach((x,i)=>{$('#ub'+i).onclick=()=>{closeM();if(x[1])x[1]()}})};
+function updOpen(){try{window.open(UPD.url,'_system')}catch(e){location.href=UPD.url}}
+async function updSyncAll(){persist();let ok=true;
+ if(AU&&cloudOn()){let g=0;while(syncing&&g++<20)await new Promise(r=>setTimeout(r,1000));syncing=true;SY={st:'sync',msg:'Saving before update…',at:SY.at};paintSY();
+  const a0=PR.active;
+  try{for(const p of PR.list.filter(x=>x.cloud)){persist();PR.active=p.id;prSave();load();await syncProject(p,true);persist()}try{await profPush()}catch(e){}}catch(e){ok=false}
+  PR.active=a0;prSave();load();syncing=false;SY=ok?{st:'ok',msg:'Synced '+hm(new Date()),at:Date.now()}:{st:'err',msg:'Sync failed',at:SY.at};paintSY();render()}
+ return ok}
+async function updStart(){if(!UPD||!UPD.url)return;
+ if(!(AU&&cloudOn())){_uh('You are not signed in, so your data is only on this phone. The update installs over the app and keeps your data. Save a backup file first to be extra safe?',[['Back up first, then update',async()=>{await A.bkAll();_uh('Backup saved. Continue with the update?',[['Continue update',updOpen,'p'],['Cancel',null]])},'p'],['Update without backup',updOpen],['Cancel',null]]);return}
+ toast('Saving your data to the cloud…');const ok=await updSyncAll();
+ if(ok){toast('Data saved');updOpen()}
+ else _uh('Could not save to the cloud (no internet?). Your data on the phone is kept. Update anyway?',[['Update anyway',updOpen,'bad'],['Cancel',null]])}
+async function updPopup(){let v=UPD.ver;try{if(localStorage.getItem('sep_updskip')===v)return;if(Date.now()<+(localStorage.getItem('sep_updlater')||0))return}catch(e){}
+ if(modalOpen())return;
+ _uh('New version v'+v+' is ready. Before updating, your data will be saved (synced). Update now?',[['Yes, update now',updStart,'p'],['Later (remind me in 6 hours)',()=>{try{localStorage.setItem('sep_updlater',String(Date.now()+216e5))}catch(e){}}],['No (skip this version)',()=>{try{localStorage.setItem('sep_updskip',v)}catch(e){}}]])}
 /* report periods */
 const mdays=ym=>{const a=[],d=parse(ym+'-01');while(ymd(d).slice(0,7)===ym){a.push(ymd(d));d.setDate(d.getDate()+1)}return a};
 function monthDoc(ym){const ds=mdays(ym),a=ds[0],z=ds[ds.length-1],C=' ('+cur()+')',B=[],inM=d=>d>=a&&d<=z;
