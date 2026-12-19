@@ -1750,7 +1750,7 @@ async function pullAccount(manual){if(!AU||!cloudOn()||RS)return 0;
  try{try{if(await profPull()&&UI.view==='prof')render()}catch(e){}
   const ms=(await fsList('users/'+AU.uid+'/memberships')).map(gf).filter(x=>x.pid);CL=ms;
   const have=new Set(PR.list.filter(x=>x.cloud).map(x=>x.cloud.pid)),fresh=ms.filter(m=>!have.has(m.pid));
-  if(fresh.length&&manual){persist();const startActive=PR.active,sp=curP(),guestEmpty=sp&&!sp.cloud&&isEmptyProj(),created=[];
+  if(fresh.length&&manual){persist();const startActive=PR.active,sp=curP(),guestEmpty=sp&&!sp.cloud&&!!sp.ph&&isEmptyProj(),created=[];
    for(const m of fresh){const id='p'+uid(),S0=seed();S0.materials=[];S0.templates=[];S0.project.name=m.name||'Project';
     try{localStorage.setItem('sep_proj_'+id,JSON.stringify(S0))}catch(e){}
     PR.list.push({id,name:m.name||'Project',cloud:{pid:m.pid,role:m.role||'viewer'}});smSave(id,{snap:{},lastPull:0,photos:{}});created.push(id)}
@@ -1789,7 +1789,7 @@ Object.assign(A,{
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='2.10.1',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='2.10.2',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
