@@ -269,8 +269,10 @@ const devFoot=()=>'<div class="devfoot"><b>'+DEV+'</b>Developed by '+DEV+' · Si
 const wkStart=s=>addDays(s,-((parse(s).getDay()+1)%7)); // weeks start Saturday
 const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
 const q=n=>Number((+n).toFixed(2)).toLocaleString();
-const sd=s=>parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-const sdy=s=>parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const dfm=(dt,short)=>{let o='',sep='/';try{o=PREF.df||'';sep=PREF.dsep||'/'}catch(e){}if(!o)return null;const dd=String(dt.getDate()).padStart(2,'0'),mm=String(dt.getMonth()+1).padStart(2,'0'),yy=dt.getFullYear();
+ if(short)return o==='mdy'||o==='ymd'?mm+sep+dd:dd+sep+mm;return o==='mdy'?mm+sep+dd+sep+yy:o==='ymd'?yy+sep+mm+sep+dd:dd+sep+mm+sep+yy};
+const sd=s=>dfm(parse(s),1)||parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const sdy=s=>{const x=dfm(parse(s));return x?parse(s).toLocaleDateString('en-GB',{weekday:'short'})+', '+x:parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
 const DN=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
 const KEY='site_engineer_pro_v1';
 
@@ -291,7 +293,7 @@ function seed(){return{project:{name:'My Construction Site',engineer:'',cur:(()=
 let S;
 function normalize(){const d=seed();(S.activities||[]).forEach(a=>{if((a.progress||0)>=100)a.status='Done';else if(a.status==='Done')a.progress=100});for(const k in d)if(!(k in S))S[k]=d[k];
  let m=0;S.workers.forEach(w=>{const r=/^W-(\d+)$/i.exec(w.code||'');if(r)m=Math.max(m,+r[1])});
- S.workers.forEach(w=>{if(!w.code)w.code='W-'+String(++m).padStart(3,'0')})}
+ S.workers.forEach(w=>{if(!w.code)w.code='W-'+String(++m).padStart(3,'0');if(w.phone)w.phone=normPh(w.phone);if(w.emerg)w.emerg=normPh(w.emerg)});(S.subs||[]).forEach(x=>{if(x.phone)x.phone=normPh(x.phone)});(S.suppliers||[]).forEach(x=>{if(x.phone)x.phone=normPh(x.phone)})}
 const PKEY='sep_projects_v2';let PR=null;
 const prSave=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PR))}catch(e){}};
 function prLoad(){try{PR=JSON.parse(localStorage.getItem(PKEY))}catch(e){PR=null}
@@ -336,10 +338,11 @@ function closeM(){if(curPF){Object.values(curPF).forEach(p=>dropPics(p.added.fil
 const CCS=[['+92','PK'],['+91','IN'],['+93','AF'],['+98','IR'],['+971','AE'],['+966','SA'],['+974','QA'],['+968','OM'],['+965','KW'],['+973','BH'],['+44','UK'],['+1','US/CA'],['+90','TR'],['+86','CN'],['+880','BD'],['+60','MY'],['+49','DE'],['+33','FR'],['+61','AU'],['+20','EG']];
 const dg=x=>String(x||'').replace(/\D/g,'');
 const fmtCnic=x=>{const d=dg(x).slice(0,13);return d.slice(0,5)+(d.length>5?'-'+d.slice(5,12):'')+(d.length>12?'-'+d.slice(12):'')};
-const fmtMobPK=x=>{let d=dg(x);if(d.slice(0,2)==='92'&&d.length>=12)d=d.slice(2);if(d[0]==='3')d='0'+d;d=d.slice(0,11);return d.slice(0,4)+(d.length>4?'-'+d.slice(4):'')};
+const fmtMobPK=x=>{let d=dg(x);if(d.slice(0,2)==='92'&&d.length>=12)d=d.slice(2);if(d[0]==='0')d=d.slice(1);d=d.slice(0,10);return d.slice(0,3)+(d.length>3?'-'+d.slice(3):'')};
 function mobSplit(v){v=String(v||'').trim();if(v[0]==='+'){const c=CCS.map(x=>x[0]).sort((a,b)=>b.length-a.length).find(c=>v.startsWith(c));if(c){const r=v.slice(c.length);return{cc:c,num:c==='+92'?fmtMobPK(r):r.trim()}}}const dc=(()=>{try{return PREF.cc||'+92'}catch(e){return '+92'}})();return{cc:dc,num:dc==='+92'?fmtMobPK(v):v}}
-function mobJoin(cc,n){const d=dg(n);if(!d)return '';if(!cc||cc==='+92')return fmtMobPK(d);return cc+' '+d}
-function mobOk(v){if(v[0]==='+'){const sp=mobSplit(v);const n=dg(sp.num);return n.length>=6&&n.length<=14}return /^03\d{9}$/.test(dg(v))}
+function mobJoin(cc,n){const d=dg(n);if(!d)return '';if(!cc||cc==='+92')return '+92 '+fmtMobPK(d);return cc+' '+d}
+function mobOk(v){if(v[0]==='+'){const sp=mobSplit(v);const n=dg(sp.num);if(sp.cc==='+92')return /^3\d{9}$/.test(n);return n.length>=6&&n.length<=14}return /^0?3\d{9}$/.test(dg(v))}
+function normPh(v){v=String(v||'').trim();if(!v||v[0]==='+')return v;let d=v.replace(/\D/g,'');if(d.slice(0,2)==='92'&&d.length>=12)d=d.slice(2);if(d[0]==='0')d=d.slice(1);if(/^3\d{9}$/.test(d))return '+92 '+d.slice(0,3)+'-'+d.slice(3);return v}
 const onM=m=>m.on!==false;
 const MCAT=[['Cement','bag',50],['Sand','cft',500],['Crush (aggregate)','cft',500],['Steel bars','kg',500],['Bricks','nos',1000],['Concrete blocks','nos',500],['Tiles','box',20],['Marble / granite','sqft',100],['Paint','bucket',5],['Putty','bag',10],['Water','tanker',2],['PVC pipes','nos',20],['Pipe fittings','nos',50],['Electric wire','coil',5],['Conduit pipe','nos',50],['Switches and sockets','nos',50],['Doors','nos',2],['Windows','nos',2],['Shuttering plates','nos',20],['Binding wire','kg',20],['Diesel','litre',50],['Bitumen','drum',2],['Gravel','cft',300],['Glass','sqft',50],['Waterproofing chemical','kg',20],['Admixture','litre',20],['Gypsum / POP','bag',20],['Timber','cft',50]];
 const THEMES=[['ocean', 'Ocean blue'], ['forest', 'Forest green'], ['sunset', 'Sunset'], ['royal', 'Royal purple'], ['rose', 'Rose pink'], ['slate', 'Slate grey'], ['desert', 'Desert sand'], ['midnight', 'Midnight (dark)'], ['amoled', 'Black AMOLED (dark)'], ['emerald', 'Emerald (dark)']];
@@ -352,13 +355,17 @@ function projExtra(P){const st=P.status||'In progress';
  +'<label class="f"><span>Location / site address</span><input value="'+esc(P.loc||'')+'" data-c="set" data-p="loc"></label>'
  +'<label class="f"><span>Client / owner</span><input value="'+esc(P.client||'')+'" data-c="set" data-p="client"></label>'
  +'<div class="row"><label class="f sp"><span>Start date</span><input type="date" value="'+esc(P.start||'')+'" data-c="set" data-p="start"></label><label class="f sp"><span>End date</span><input type="date" value="'+esc(P.end||'')+'" data-c="set" data-p="end"></label></div>'}
-function matCard(){const have=new Set(S.materials.map(m=>m.name.toLowerCase()));
- const row=(a,p,on,n,u)=>'<label class="row" style="padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-a="matTog" data-p="'+p+'" '+(on?'checked':'')+' style="width:22px;height:22px;flex:none"><span class="sp">'+esc(n)+' <span class="xs mute">('+esc(u)+')</span></span></label>';
- return '<div class="card"><b>Materials on the Stock screen</b><div class="xs mute" style="margin:4px 0 8px">Tick only what this site uses. Unticked materials are hidden (their records are kept).</div>'
- +S.materials.map(m=>row(0,'id:'+m.id,onM(m),m.name,m.unit)).join('')
- +'<div class="xs mute" style="margin:10px 0 4px"><b style="color:var(--ink)">More materials</b></div>'
- +MCAT.map((c,i)=>have.has(c[0].toLowerCase())?'':row(0,'cat:'+i,false,c[0],c[1])).join('')
+function matCard(){const on=S.materials.filter(onM);
+ return '<div class="card"><b>Materials on the Stock screen</b><div class="xs mute" style="margin:4px 0 8px">Tap the line below, pick a material and it is added. Tap ✕ on a chip to hide a material (its records are kept).</div>'
+ +'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+(on.length?on.map(m=>'<span class="chip">'+esc(m.name)+' <button style="all:unset;cursor:pointer;padding:0 4px" data-a="matTog" data-p="id:'+m.id+'">✕</button></span>').join(''):'<span class="xs mute">No material shown yet</span>')+'</div>'
+ +'<button class="btn ghost full" style="text-align:left" data-a="matPick">➕ Choose a material…</button>'
  +'<button class="btn sm ghost" style="margin-top:8px" data-a="addMat">+ Add my own material</button></div>'}
+const MP={q:''};
+function matPickList(){const k=MP.q.trim().toLowerCase(),have=new Set(S.materials.map(m=>m.name.toLowerCase()));
+ const own=S.materials.filter(m=>!onM(m)&&(!k||m.name.toLowerCase().includes(k))).map(m=>['id:'+m.id,m.name,m.unit,'hidden']);
+ const cat=MCAT.map((c,i)=>['cat:'+i,c[0],c[1],'']).filter(c=>!have.has(c[1].toLowerCase())&&(!k||c[1].toLowerCase().includes(k)));
+ const rows=own.concat(cat).slice(0,40);return rows.length?rows.map(r=>'<button class="row" style="all:unset;display:flex;width:100%;box-sizing:border-box;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer" data-a="matAdd" data-p="'+r[0]+'"><span class="sp">'+esc(r[1])+' <span class="xs mute">('+esc(r[2])+')</span></span>'+(r[3]?'<span class="chip">hidden</span>':'')+'</button>').join(''):'<div class="xs mute" style="padding:10px 0">Nothing found. Use “Add my own material”.</div>'}
+function matPickOpen(){MP.q='';$('#modal').innerHTML='<div class="sheet"><h3>Choose a material</h3><input id="mpq" placeholder="Type to search (cement, steel, sand…)" autocomplete="off"><div id="mplist" style="max-height:50vh;overflow:auto;margin-top:6px">'+matPickList()+'</div><div class="row" style="margin-top:8px"><button class="btn ghost" data-a="closeM">Done</button></div></div>';$('#modal').classList.add('open');$('#mpq').oninput=e=>{MP.q=e.target.value;$('#mplist').innerHTML=matPickList()}}
 function actNorm(o){o.progress=Math.min(100,Math.max(0,+o.progress||0));if(o.progress>=100)o.status='Done';else if(o.status==='Done')o.progress=100}
 
 /* ---- project picker, stock entry, consumption chart ---- */
@@ -427,7 +434,7 @@ function form(title,fields,vals,onSave,onDel,validate){window.__ft=title;
   if(f.t==='checks'){const cur=Array.isArray(v)?v:[];return '<div class="f"><span style="display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">'+f.l+'</span>'+f.o.map(a=>'<label class="row" style="padding:6px 0"><input type="checkbox" name="'+f.k+'" value="'+a[0]+'"'+(cur.includes(a[0])?' checked':'')+' style="width:22px;height:22px;flex:none"><span class="sp">'+a[1]+'</span></label>').join('')+'</div>'}
   if(f.t==='photos')return '<div class="f"'+(f.if?' data-if="'+f.if+'"':'')+'><span style="display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">'+f.l+'</span><div class="phs" id="pf_'+f.k+'"></div><div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" data-a="pfAdd" data-p="'+f.k+'|c">📷 Camera</button><button type="button" class="btn sm ghost" data-a="pfAdd" data-p="'+f.k+'|g">🖼 Gallery</button></div><input type="file" accept="image/*" capture="environment" hidden data-pf="'+f.k+'" id="pfc_'+f.k+'"><input type="file" accept="image/*" hidden '+(f.max>1?'multiple ':'')+'data-pf="'+f.k+'" id="pfg_'+f.k+'"></div>';
   if(f.t==='cnic')inp='<input name="'+f.k+'" inputmode="numeric" data-mask="cnic" maxlength="15" placeholder="xxxxx-xxxxxxx-x" value="'+esc(fmtCnic(v))+'">';
-  else if(f.t==='mob'){const m=mobSplit(v);inp='<div class="row" style="gap:6px;flex-wrap:nowrap"><select name="'+f.k+'__cc" data-ccsel style="max-width:120px">'+CCS.map(c=>'<option value="'+c[0]+'"'+(c[0]===m.cc?' selected':'')+'>'+c[1]+' '+c[0]+'</option>').join('')+'</select><input name="'+f.k+'" inputmode="tel" data-mask="mob" class="sp" placeholder="'+(m.cc==='+92'?'03xx-xxxxxxx':'phone number')+'" value="'+esc(m.num)+'"></div>'}
+  else if(f.t==='mob'){const m=mobSplit(v);inp='<div class="row" style="gap:6px;flex-wrap:nowrap"><select name="'+f.k+'__cc" data-ccsel style="max-width:120px">'+CCS.map(c=>'<option value="'+c[0]+'"'+(c[0]===m.cc?' selected':'')+'>'+c[1]+' '+c[0]+'</option>').join('')+'</select><input name="'+f.k+'" inputmode="tel" data-mask="mob" class="sp" placeholder="'+(m.cc==='+92'?'3xx-xxxxxxx':'phone number')+'" value="'+esc(m.num)+'">'+(navigator.contacts&&navigator.contacts.select?'<button type="button" class="btn sm ghost" data-a="pickContact" data-p="'+f.k+'" title="Pick from contacts">📇</button>':'')+'</div>'}
   else if(f.t==='select')inp='<select name="'+f.k+'">'+f.o.map(o=>{const a=Array.isArray(o)?o:[o,o];return '<option value="'+esc(a[0])+'"'+(String(a[0])===String(v)?' selected':'')+'>'+esc(a[1])+'</option>'}).join('')+'</select>';
   else if(f.t==='textarea')inp='<textarea name="'+f.k+'" rows="'+(f.rows||3)+'">'+esc(v)+'</textarea>';
   else inp='<input name="'+f.k+'" type="'+(f.t||'text')+'" value="'+esc(v)+'"'+(f.t==='number'?' step="any" inputmode="decimal"':'')+(f.list?' list="dl_'+f.k+'" autocomplete="off"':'')+'>'+(f.list?'<datalist id="dl_'+f.k+'">'+f.list.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>':'');
@@ -439,7 +446,7 @@ function form(title,fields,vals,onSave,onDel,validate){window.__ft=title;
   fields.forEach(f=>{if(f.t==='photos'){o[f.k]=pf[f.k].ids.slice();return}if(f.t==='checks'){o[f.k]=fd.getAll(f.k);return}let x=fd.get(f.k);o[f.k]=f.t==='number'?num(x):String(x||'').trim();if(f.t==='cnic')o[f.k]=fmtCnic(o[f.k]);if(f.t==='mob')o[f.k]=mobJoin(fd.get(f.k+'__cc'),o[f.k])});
   for(const f of fields){if(f.r&&(o[f.k]===''||(f.t==='number'&&!o[f.k]))){toast(f.l+' is required');return}}
   for(const f of fields){if(f.t==='cnic'&&o[f.k]&&dg(o[f.k]).length!==13){toast('CNIC must be exactly 13 digits: xxxxx-xxxxxxx-x');return}
-   if(f.t==='mob'&&o[f.k]&&!mobOk(o[f.k])){toast(f.l+': use 03xx-xxxxxxx (11 digits) for Pakistan, or pick the country code');return}}
+   if(f.t==='mob'&&o[f.k]&&!mobOk(o[f.k])){toast(f.l+': Pakistan number is 3xx-xxxxxxx (10 digits, no 0), or pick the country code');return}}
   const er=validate&&validate(o);if(er){toast(er);return}
   Object.values(pf).forEach(p=>dropPics(p.orig.filter(id=>!p.ids.includes(id))));curPF=null;
   closeM();onSave(o)};
@@ -462,7 +469,7 @@ function vHome(){
  const pend=S.deliveries.filter(d=>d.status==='Pending').length;
  const todayAct=S.activities.filter(a=>a.date===t).length;
  const lab=payTotals(ws);
- let h=projPick()+'<div class="hero"><div class="hl"></div><span class="tag">'+DEV+'</span><button class="swp" data-a="go" data-p="proj">⇄ '+PV().length+' project'+(PV().length>1?'s':'')+'</button><h3>'+(curP().ph?'No project yet':esc(S.project.name))+'</h3><p>'+esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(S.project.engineer?' · '+esc(S.project.engineer):'')+'</p><div class="pct"><div><b>'+q(presentOn(t))+' / '+n+'</b><span>Present today</span></div><div><b>'+todayAct+'</b><span>Activities today</span></div><div><b>'+pend+'</b><span>Deliveries pending</span></div></div></div>'
+ let h=projPick()+'<div class="hero"><div class="hl"></div><span class="tag">'+DEV+'</span><button class="swp" data-a="go" data-p="proj">⇄ '+PV().length+' project'+(PV().length>1?'s':'')+'</button><h3>'+(curP().ph?'No project yet':esc(S.project.name))+'</h3><p>'+esc(dfm(new Date())?new Date().toLocaleDateString('en-GB',{weekday:'long'})+', '+dfm(new Date()):new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(S.project.engineer?' · '+esc(S.project.engineer):'')+'</p><div class="pct"><div><b>'+q(presentOn(t))+' / '+n+'</b><span>Present today</span></div><div><b>'+todayAct+'</b><span>Activities today</span></div><div><b>'+pend+'</b><span>Deliveries pending</span></div></div></div>'
  +'<div class="grid">'
  +'<div class="stat" data-a="go" data-p="labour"><span>Present today</span><b>'+q(presentOn(t))+' / '+n+'</b></div>'
  +'<div class="stat" data-a="go" data-p="labour"><span>This week labour</span><b>'+money(lab.gross)+'</b></div>'
@@ -858,7 +865,7 @@ const addYear=d=>{const x=parse(d);x.setFullYear(x.getFullYear()+1);return ymd(x
 const CDOCS=[['pic','Photo'],['idc','ID card (CNIC)'],['mob','Mobile no.'],['email','Email'],['police','Police verification'],['permit','Work permit']];
 function cardDef(){if(!PROF)return;let ch=false;if(!PROF.cno){PROF.cno='EC-'+String(Date.now()).slice(-6);ch=true}if(!PROF.cissue){PROF.cissue=today();ch=true}if(!PROF.cexp){PROF.cexp=addYear(PROF.cissue);ch=true}if(ch)profSave()}
 function valLine(g,i,e,x,y){const ex=e&&e<today();g.fillStyle='#6b7a89';g.font='22px sans-serif';g.fillText('ISSUED',x,y);g.fillText('VALID UNTIL',x+250,y);g.fillStyle='#10202f';g.font='700 28px sans-serif';g.fillText(i?sdm(i):'-',x,y+32);g.fillStyle=ex?'#c62828':'#10202f';g.fillText((e?sdm(e):'-')+(ex?'  EXPIRED':''),x+250,y+32)}
-const sdm=s=>parse(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+const sdm=s=>dfm(parse(s))||parse(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
 async function engCardImg(side){cardDef();const P=PROF||{},CD=P.cdocs||['pic','mob','email'],{c,g}=cardBase(P.cardName||'Engineer ID card',P.company||DEV);g.textAlign='left';
  if(side==='f'){const px=CD.includes('pic')?330:40;if(CD.includes('pic'))await cardPhoto(g,(P.pic||[])[0],40,160,250,330,P.name);
   g.fillStyle='#10202f';g.font='700 44px sans-serif';let y=wrapT(g,P.name||'Engineer',px,200,CW-px-30,50,2);
@@ -933,7 +940,7 @@ const meetOn=()=>PREF.meet!==0;
 function meetRoom(){if(!S.project.room){if(isViewer())return '';S.project.room='sep-'+Array.from(crypto.getRandomValues(new Uint8Array(9))).map(b=>(b%36).toString(36)).join('');save()}return S.project.room}
 function meetUrl(){const r=meetRoom();return r?'https://meet.jit.si/'+r+'#userInfo.displayName='+encodeURIComponent('"'+((PROF&&PROF.name)||(AU&&AU.name)||engN()||'Engineer')+'"'):''}
 function meetCard(){if(!meetOn())return '';return '<div class="card"><b>📹 Team video meeting</b><div class="xs mute" style="margin:4px 0 8px">One tap opens a free video room for this project. Send the link to your team on WhatsApp so everyone joins the same room.</div><div class="row"><button class="btn sp" data-a="meetGo">Start / join meeting</button><button class="btn ghost sp" data-a="meetShare">Share invite</button></div></div>'}
-function meetSetCard(){return '<div class="card"><label class="f"><span>Team video meeting</span><select data-c="meetTog"><option value="1"'+(meetOn()?' selected':'')+'>On</option><option value="0"'+(meetOn()?'':' selected')+'>Off</option></select></label><div class="xs mute">Shows a meeting button on Home and Projects. Uses a free Jitsi Meet room (no account). Your phone may ask to open the Jitsi app or browser.</div></div>'}
+function meetSetCard(){const pv=PREF.mprov||'jitsi';return '<div class="card"><label class="f"><span>Meeting app (choose once)</span><select data-c="pset" data-p="mprov">'+[['jitsi','Jitsi Meet (free, no account)'],['gmeet','Google Meet'],['zoom','Zoom'],['teams','Microsoft Teams']].map(a=>'<option value="'+a[0]+'"'+(a[0]===pv?' selected':'')+'>'+a[1]+'</option>').join('')+'</select></label>'+(pv==='jitsi'?'':'<label class="f"><span>My '+(pv==='gmeet'?'Google Meet':pv==='zoom'?'Zoom':'Teams')+' meeting link</span><input data-c="mlink" placeholder="https://…" value="'+esc(PREF.mlink||'')+'"></label><div class="xs mute" style="margin-bottom:8px">'+(pv==='gmeet'?'Leave empty to open a new Google Meet each time, then copy its link here to share it with your team.':'Paste your own meeting link once. The Start button opens it and Share sends it to your team.')+'</div>')+'<label class="f"><span>Team video meeting</span><select data-c="meetTog"><option value="1"'+(meetOn()?' selected':'')+'>On</option><option value="0"'+(meetOn()?'':' selected')+'>Off</option></select></label><div class="xs mute">Shows a meeting button on Home and Projects. Jitsi needs no account. Google Meet, Zoom and Teams open in their own app with the link you saved.</div></div>'}
 const rowB=(a,p,ic,t,sub)=>'<button data-a="'+a+'" data-p="'+p+'"><i>'+ic+'</i><div><b>'+t+'</b><span>'+sub+'</span></div><em>›</em></button>';
 function useMark(){try{const a=JSON.parse(localStorage.getItem('sep_use')||'[]'),t=today();if(!a.includes(t)){a.push(t);localStorage.setItem('sep_use',JSON.stringify(a.slice(-400)))}}catch(e){}}
 const useDays=()=>{try{return JSON.parse(localStorage.getItem('sep_use')||'[]').length}catch(e){return 0}};
@@ -1545,7 +1552,7 @@ async function syncProject(p,manual){
  const E=ents(),applied=[];
  for(const id in byId){const f=byId[id];maxT=Math.max(maxT,f.t||0);
   const lh=E[id]?hs(E[id].j):null,sn=M.snap[id]?M.snap[id][0]:null;
-  if(lh!==sn&&role!=='viewer')continue;
+  if(lh!==sn&&role!=='viewer'&&!(f.c==='project'&&!M.lastPull))continue;
   if(f.d){if(E[id]){delEnt(f.c,f.k);changed=true}delete M.snap[id];continue}
   let v;try{v=JSON.parse(f.j)}catch(e){continue}
   const cur=E[id]?E[id].j:null,rj=JSON.stringify(f.c==='project'?projSync(v):v);
@@ -1572,7 +1579,9 @@ async function syncProject(p,manual){
  M.lastPull=maxT;smSave(p.id,M);return{changed}}
 
 /* --- cloud project actions --- */
-async function cloudUpload(){const p=curP();if(!AU){toast('Sign in first');go('acct');return}if(p.cloud){toast('Already in the cloud');return}
+let CUP=false;
+async function cloudUpload(){const p=curP();if(!AU){toast('Sign in first');go('acct');return}if(p.cloud){toast('Already in the cloud');return}if(CUP){return}CUP=true;try{await cloudUpload0(p)}finally{CUP=false}}
+async function cloudUpload0(p){
  const pid='c'+Date.now().toString(36)+uid();
  try{toast('Creating cloud project…');
   await fsCommit([wUp('projects/'+pid,{name:S.project.name,ownerUid:AU.uid,created:Date.now()})]);
@@ -1593,12 +1602,13 @@ async function loadCL(){if(!AU||!cloudOn()){CL=null;return}try{CL=(await fsList(
 async function openCloud(pid){try{const m=gf(await fsGet('projects/'+pid+'/members/'+AU.uid)),pr=gf(await fsGet('projects/'+pid));await addCloudLocal(pid,pr.name||'Project',m.role)}catch(e){toast(e.status===404||e.status===403?'You no longer have access to this project':amsg(e))}}
 const photoIdsOf=o=>{const out=[];(function w(x){if(Array.isArray(x)){x.forEach(w)}else if(x&&typeof x==='object'){for(const k in x){if((k==='pics'||k==='idpics')&&Array.isArray(x[k]))x[k].forEach(i=>typeof i==='string'&&out.push(i));else w(x[k])}}})(o);return out};
 function switchTo(id){if(id===PR.active){go('home');return}persist();PR.active=id;prSave();load();UI.view='home';UI.week=wkStart(today());render();syncNow()}
-const PFLD=[{k:'name',l:'Project name',r:1},{k:'pno',l:'Project number'},{k:'wono',l:'Work order no.'},{k:'client',l:'Client / owner'},{k:'contractor',l:'Contractor'},{k:'start',l:'Date of start',t:'date'},{k:'end',l:'Date of completion',t:'date'},{k:'loc',l:'Location / site address'},{k:'engineer',l:'Site engineer'}];
-function projSave(o){const P=S.project;PFLD.forEach(f=>{P[f.k]=(o[f.k]||'').toString().trim()});const pe=curP();pe.name=P.name;pe.pno=P.pno;delete pe.ph;prSave();save();portSync&&portSync()}
-function newProject(){const act=curP();form('New project',PFLD,{engineer:(PROF&&PROF.name)||''},o=>{persist();
- if(act&&act.ph&&!act.cloud){projSave(o);UI.view='home';render();toast('Project added');return}
- const id='p'+uid(),S0=seed();PFLD.forEach(f=>{S0.project[f.k]=(o[f.k]||'').trim()});
- try{localStorage.setItem('sep_proj_'+id,JSON.stringify(S0))}catch(e){}PR.list.push({id,name:o.name,pno:o.pno||'',cloud:null});PR.active=id;prSave();load();UI.view='home';render();toast('Project created')})}
+const PFLD=[{k:'name',l:'Project name',r:1},{k:'pid',l:'Project unique ID'},{k:'pno',l:'Project number'},{k:'wono',l:'Work order no.'},{k:'wodate',l:'Date of work order',t:'date'},{k:'client',l:'Client / owner'},{k:'contractor',l:'Contractor'},{k:'amount',l:'Amount of work order',t:'number'},{k:'start',l:'Date of work start',t:'date'},{k:'end',l:'Date of completion (planned)',t:'date'},{k:'loc',l:'Location / site address'},{k:'engineer',l:'Site engineer name'}];
+const genPid=()=>'PRJ-'+new Date().getFullYear().toString().slice(2)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+function projSave(o){const P=S.project;PFLD.forEach(f=>{P[f.k]=(o[f.k]==null?'':o[f.k]).toString().trim()});if(!P.pid)P.pid=genPid();const pe=curP();pe.name=P.name;pe.pno=P.pno;delete pe.ph;prSave();save();portSync&&portSync()}
+function newProject(){const act=curP();form('New project',PFLD,{engineer:(PROF&&PROF.name)||'',pid:genPid()},o=>{persist();
+ if(act&&act.ph&&!act.cloud){projSave(o);UI.view='home';render();toast('Project added');autoCloud(false);return}
+ const id='p'+uid(),S0=seed();PFLD.forEach(f=>{S0.project[f.k]=(o[f.k]==null?'':o[f.k]).toString().trim()});if(!S0.project.pid)S0.project.pid=genPid();
+ try{localStorage.setItem('sep_proj_'+id,JSON.stringify(S0))}catch(e){}PR.list.push({id,name:o.name,pno:o.pno||'',cloud:null});PR.active=id;prSave();load();UI.view='home';render();toast('Project created');autoCloud(false)})}
 function editProject(id){if(id!==PR.active){persist();PR.active=id;prSave();load()}const P=S.project;form('Edit project',PFLD,P,o=>{projSave(o);render();toast('Project saved')})}
 function deleteProject(id){const p=PR.list.find(x=>x.id===id);if(!p)return;
  ask('Remove "'+p.name+'" from this device?'+(p.cloud?' Its cloud copy stays safe and can be opened again.':' This cannot be undone.'),()=>{
@@ -1640,8 +1650,15 @@ async function netTest(){const c=cfg(),out=['Page: '+location.protocol+'//'+(loc
 const loggedLine=()=>AU?'<div class="xs mute">Signed in as <b style="color:var(--ink)">'+esc(AU.email)+'</b></div>':'<div class="xs mute">Not signed in</div>';
 function projDetails(){const P=S.project;if(curP().ph)return '<div class="card"><b>No project yet</b><div class="sm mute" style="margin:4px 0 8px">Add your project details to start. Nothing is created automatically.</div><button class="btn full" data-a="newProj">➕ Add new project</button></div>';
  const ln=(l,v)=>v?'<div class="row" style="padding:3px 0"><span class="mute xs" style="width:110px">'+l+'</span><b class="sm sp">'+esc(v)+'</b></div>':'';
- return '<div class="card"><div class="row"><b class="sp">Running project</b><button class="btn sm" data-a="editProj" data-p="'+PR.active+'">✏ Edit</button></div>'+ln('Name',P.name)+ln('Project no.',P.pno)+ln('Work order no.',P.wono)+ln('Client',P.client)+ln('Contractor',P.contractor)+ln('Start',P.start)+ln('Completion',P.end)+ln('Location',P.loc)+ln('Site engineer',P.engineer)
+ return '<div class="card"><div class="row"><b class="sp">Running project</b><button class="btn sm" data-a="editProj" data-p="'+PR.active+'">✏ Edit</button></div>'+ln('Name',P.name)+ln('Project ID',P.pid)+ln('Project no.',P.pno)+ln('Work order no.',P.wono)+ln('Work order date',P.wodate?sdm(P.wodate):'')+ln('Client',P.client)+ln('Contractor',P.contractor)+ln('Order amount',P.amount?((P.cur||'')+' '+Number(P.amount).toLocaleString()).trim():'')+ln('Work start',P.start?sdm(P.start):'')+ln('Completion (plan)',P.end?sdm(P.end):'')+ln('Location',P.loc)+ln('Site engineer',P.engineer)+pjMap(P)+pjFiles(P)
  +'<label class="f" style="margin-top:8px"><span>Project status</span><select data-c="set" data-p="status">'+PSTAT.map(x=>'<option'+(x===(P.status||'In progress')?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="f"><span>Currency label</span><input value="'+esc(P.cur||'')+'" data-c="set" data-p="cur"></label></div>'}
+const ATTX='.pdf,.xls,.xlsx,.csv,.doc,.docx,.ppt,.pptx,.txt';
+function pjMap(P){const pin=P.lat&&P.lng,q=pin?P.lat+','+P.lng:(P.loc||'');
+ return '<div style="margin-top:10px"><b class="sm">📍 Project location</b>'+(q?(navigator.onLine?'<iframe title="map" loading="lazy" style="width:100%;height:190px;border:0;border-radius:10px;margin-top:6px" src="https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=15&output=embed"></iframe>':'<div class="xs mute" style="margin:6px 0">Map needs internet.</div>'):'<div class="xs mute" style="margin:4px 0">No pin yet. Stand at the site and tap “Pin my location”, or paste a Google Maps link.</div>')
+ +'<div class="row" style="flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-a="pinGps">📍 Pin my location</button><button class="btn sm ghost" data-a="pinPaste">Paste map link</button>'+(q?'<a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)+'">Open in Google Maps</a>':'')+(pin?'<button class="btn sm ghost" data-a="pinClear">Remove pin</button>':'')+'</div></div>'}
+function pjFiles(P){const L=P.files||[];return '<div style="margin-top:10px"><b class="sm">📎 Attachments</b><div class="xs mute">PDF, Excel, Word, PowerPoint or text. Kept on this phone.</div>'
+ +L.map(f=>'<div class="row" style="padding:5px 0;border-top:1px solid var(--line)"><span class="sp sm">'+esc(f.name)+'<div class="xs mute">'+Math.max(1,Math.round((f.size||0)/1024))+' KB</div></span><button class="btn sm ghost" data-a="pjOpen" data-p="'+f.id+'">Open</button><button class="btn sm ghost" data-a="pjDel" data-p="'+f.id+'">✕</button></div>').join('')
+ +'<label class="btn sm ghost" style="display:inline-block;margin-top:6px">➕ Add file<input type="file" accept="'+ATTX+'" data-c="pjFile" style="display:none"></label></div>'}
 function vProj(){return projDetails()+meetCard()+vProj0()}
 function vProj0(){if(AU&&cloudOn()&&CL===null){CL=[];loadCL()}
  let h='<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><h2 class="sp" style="margin:0">My projects ('+PV().length+')</h2><button class="btn sm" data-a="newProj">+ New</button><button class="btn sm ghost" data-a="joinProj">Join with code</button>'+(AU?'<button class="btn sm ghost" data-a="pullAcc">↻ Restore mine</button>':'')+'</div>';
@@ -1689,7 +1706,7 @@ Object.assign(A,{
 });
 
 /* ================= engineer profile ================= */
-let PROF=null;try{PROF=JSON.parse(localStorage.getItem('sep_profile')||'null')}catch(e){}
+let PROF=null;try{PROF=JSON.parse(localStorage.getItem('sep_profile')||'null');if(PROF){if(PROF.phone)PROF.phone=normPh(PROF.phone);if(PROF.emerg)PROF.emerg=normPh(PROF.emerg)}}catch(e){}
 const profSave=()=>{try{if(PROF)localStorage.setItem('sep_profile',JSON.stringify(PROF));else localStorage.removeItem('sep_profile')}catch(e){toast('Phone storage is full')}};
 const engN=()=>S.project.engineer||(PROF&&PROF.name)||'';
 function newEid(){const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';crypto.getRandomValues(new Uint8Array(6)).forEach(b=>c+=al[b%al.length]);return 'SEP-'+c}
@@ -1734,7 +1751,7 @@ async function profPush(){if(!AU||!cloudOn()||!PROF)return;try{const ph=[],pids=
 async function profPull(){if(!AU||!cloudOn())return false;let d;
  try{d=gf(await fsGet('users/'+AU.uid+'/profile/me'))}catch(e){if(e.status===404){if(PROF&&PROF.name){PROF.uid=AU.uid;PROF.t=PROF.t||Date.now();profSave();profPush()}return false}throw e}
  let C;try{C=JSON.parse(d.j)}catch(e){return false}
- if(PROF&&PROF.uid===AU.uid&&(PROF.t||0)>(d.t||0)){profPush();return false}
+ if(PROF&&(PROF.uid===AU.uid||!PROF.uid)&&(PROF.t||0)>(d.t||0)){PROF.uid=AU.uid;profSave();profPush();return false}
  const old=PROF?[].concat(PROF.pic||[],PROF.idpics||[]):[];
  let ph=[];try{ph=JSON.parse(d.ph||'[]')}catch(e){}
  for(const x of ph){try{if(!(await getPhoto(x.id))){const blob=dataURLToBlob(x.d),bmp=await bitmapOf(blob),t=await scaled(bmp,240,.7);await putPhoto(x.id,{full:blob,thumb:t.blob,w:bmp.width||bmp.naturalWidth,h:bmp.height||bmp.naturalHeight,at:Date.now()})}}catch(e){}}
@@ -1742,7 +1759,18 @@ async function profPull(){if(!AU||!cloudOn())return false;let d;
  const keep=[].concat(PROF.pic||[],PROF.idpics||[]);dropPics(old.filter(id=>!keep.includes(id)));return true}
 
 /* ================= account = profile + all its projects ================= */
-let RS=false;
+let RS=false,AC=false;
+async function autoCloud(restore){if(AC||!AU||!cloudOn())return;AC=true;let a0=PR.active;
+ try{if(restore){toast('Restoring your projects and profile…');await pullAccount(true)}
+  a0=PR.active;persist();
+  for(const p of PR.list.slice()){if(p.cloud||p.ph)continue;let D=(p.id===PR.active)?S:null;if(!D){try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}}
+   if(!D||!D.project||!D.project.name)continue;
+   if(D.project.name==='My Construction Site'&&!['workers','expenses','activities','subs','subpay','meas','suppliers','stock','deliveries','checks'].some(k=>(D[k]||[]).length)&&!Object.keys(D.att||{}).length)continue;
+   persist();PR.active=p.id;prSave();load();await cloudUpload()}
+  PR.active=PR.list.some(x=>x.id===a0)?a0:PR.list[0].id;prSave();load();render()}
+ catch(e){try{PR.active=PR.list.some(x=>x.id===a0)?a0:PR.list[0].id;prSave();load()}catch(x){}}
+ finally{AC=false}}
+window.addEventListener('online',()=>{if(AU)autoCloud(false)});
 const isEmptyProj=()=>!['workers','expenses','activities','subs','subpay','meas','suppliers','stock','deliveries','checks'].some(k=>(S[k]||[]).length)&&!Object.keys(S.att||{}).length&&!Object.keys(S.wk||{}).length;
 async function pullAccount(manual){if(!AU||!cloudOn()||RS)return 0;
  let g=0;while(syncing&&g++<25)await new Promise(r=>setTimeout(r,1000));if(syncing)return 0;
@@ -1750,13 +1778,13 @@ async function pullAccount(manual){if(!AU||!cloudOn()||RS)return 0;
  try{try{if(await profPull()&&UI.view==='prof')render()}catch(e){}
   const ms=(await fsList('users/'+AU.uid+'/memberships')).map(gf).filter(x=>x.pid);CL=ms;
   const have=new Set(PR.list.filter(x=>x.cloud).map(x=>x.cloud.pid)),fresh=ms.filter(m=>!have.has(m.pid));
-  if(fresh.length&&manual){persist();const startActive=PR.active,sp=curP(),guestEmpty=sp&&!sp.cloud&&!!sp.ph&&isEmptyProj(),created=[];
+  if(fresh.length&&manual){persist();const startActive=PR.active,sp=curP(),guestEmpty=sp&&!sp.cloud&&!!sp.ph&&isEmptyProj(),wasEmpty=!!(sp&&!sp.cloud&&isEmptyProj()),created=[];
    for(const m of fresh){const id='p'+uid(),S0=seed();S0.materials=[];S0.templates=[];S0.project.name=m.name||'Project';
     try{localStorage.setItem('sep_proj_'+id,JSON.stringify(S0))}catch(e){}
     PR.list.push({id,name:m.name||'Project',cloud:{pid:m.pid,role:m.role||'viewer'}});smSave(id,{snap:{},lastPull:0,photos:{}});created.push(id)}
    prSave();
    for(const id of created){const p=PR.list.find(x=>x.id===id);try{persist();PR.active=id;prSave();load();SY={st:'sync',msg:'Restoring '+(p.name||'')+'…',at:SY.at};await syncProject(p,true);persist()}catch(e){window.__rsErr=String(e&&e.message||e);try{persist()}catch(x){}}}
-   PR.active=guestEmpty?created[0]:startActive;
+   PR.active=(guestEmpty||wasEmpty)?created[0]:startActive;
    if(guestEmpty){PR.list=PR.list.filter(x=>x.id!==startActive);try{localStorage.removeItem('sep_proj_'+startActive);localStorage.removeItem(smKey(startActive))}catch(e){}}
    prSave();load();added=created.length}
   SY={st:'ok',msg:'Synced '+hm(new Date()),at:Date.now()}}
@@ -1784,12 +1812,12 @@ Object.assign(A,{
  signOut:()=>ask('Sign out? Your projects and profile are backed up to the cloud first, then removed from this phone so the next person sees a clean app. Sign in again to get everything back.',()=>signOutFlow(),'Yes, sign out'),
  doAuth:async()=>{const em=$('#ac_email').value.trim(),pw=$('#ac_pw').value,up=UI.am==='up',nm=up?$('#ac_name').value.trim():'';if(!em||!pw){toast('Enter email and password');return}
   try{toast(up?'Creating account…':'Signing in…');
-   if(up){await signUp(em,pw,nm);PROF=Object.assign({name:nm,email:em},PROF||{},{eid:(PROF&&PROF.eid)||newEid(),uid:AU.uid,t:Date.now()});profSave();profPush();CL=null;toast('Account created. Complete your profile.');sendReview();go('prof');return}
-   await signIn(em,pw);CL=null;toast('Signed in');const n=await pullAccount();sendReview();go('proj')}catch(e){toast(amsg(e))}}
+   if(up){await signUp(em,pw,nm);PROF=Object.assign({name:nm,email:em},PROF||{},{eid:(PROF&&PROF.eid)||newEid(),uid:AU.uid,t:Date.now()});profSave();profPush();CL=null;toast('Account created. Complete your profile.');autoCloud(false);sendReview();go('prof');return}
+   await signIn(em,pw);CL=null;toast('Signed in');await autoCloud(true);sendReview();go('proj')}catch(e){toast(amsg(e))}}
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='2.10.3',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='2.11.0',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
@@ -1804,9 +1832,11 @@ async function checkUpdate(manual){UPD={st:'chk'};if(manual)render();
  catch(e){UPD={st:'err',msg:/Failed to fetch|NetworkError|Load failed/i.test(String(e))?'No internet connection':String(e&&e.message||e)}}
  try{localStorage.setItem('sep_updchk',String(Date.now()))}catch(e){}
  if(UI.view==='upd')render();else if(UPD.st==='new'&&!manual)updPopup()}
+function wnList(n){const L=String(n||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!L.length)return '';const li=[],tx=[];L.forEach(x=>{if(/^[-*•]\s*/.test(x))li.push(x.replace(/^[-*•]\s*/,''));else tx.push(x)});
+ return '<div style="margin:10px 0 4px"><b>What is new in this update</b></div>'+(tx.length?'<div class="xs mute" style="margin-bottom:4px">'+esc(tx.join(' '))+'</div>':'')+(li.length?'<ul class="sm" style="margin:0 0 10px 18px;padding:0">'+li.slice(0,40).map(x=>'<li style="margin:3px 0">'+esc(x)+'</li>').join('')+'</ul>':'')}
 function vUpd(){const u=UPD;let h='<div class="card" style="text-align:center"><div style="font-size:38px">⬆️</div><b>Site Engineer Pro</b><div class="sm mute" style="margin-top:4px">Installed version: <b style="color:var(--ink)">v'+APP_VER+'</b></div></div>';
  if(!u||u.st==='chk')h+='<div class="card"><div class="sm mute">Checking for updates…</div></div>';
- else if(u.st==='new')h+='<div class="card" style="border-color:var(--ok,#18a058)"><span class="chip ok">New version</span><h3 style="margin:8px 0 2px">v'+esc(u.ver)+' is ready</h3><div class="xs mute">'+(u.at?sdy(u.at.slice(0,10))+' · ':'')+(u.size?(u.size/1048576).toFixed(1)+' MB':'')+'</div>'+(u.notes?'<div class="sm" style="white-space:pre-wrap;margin:8px 0">'+esc(u.notes.slice(0,700))+'</div>':'')+'<button class="btn full" data-a="updGo">⬇ Download and install update</button><div class="xs mute" style="margin-top:8px">After the download finishes, open the file and tap Install. If Android asks, allow installs from this browser. Your data stays on the phone. Take a backup first to be safe.</div><button class="btn ghost full" style="margin-top:8px" data-a="bkAll">Back up everything first</button></div>';
+ else if(u.st==='new')h+='<div class="card" style="border-color:var(--ok,#18a058)"><span class="chip ok">New version</span><h3 style="margin:8px 0 2px">v'+esc(u.ver)+' is ready</h3><div class="xs mute">'+(u.at?sdy(u.at.slice(0,10))+' · ':'')+(u.size?(u.size/1048576).toFixed(1)+' MB':'')+'</div>'+wnList(u.notes)+'<button class="btn full" data-a="updGo">⬇ Download and install update</button><div class="xs mute" style="margin-top:8px">After the download finishes, open the file and tap Install. If Android asks, allow installs from this browser. Your data stays on the phone. Take a backup first to be safe.</div><button class="btn ghost full" style="margin-top:8px" data-a="bkAll">Back up everything first</button></div>';
  else if(u.st==='ok')h+='<div class="card" style="text-align:center"><span class="chip ok">Up to date</span><div class="sm mute" style="margin-top:6px">You have the latest version (v'+esc(u.ver)+').</div></div>';
  else if(u.st==='none')h+='<div class="card"><div class="sm">No update has been published yet.</div></div>';
  else h+='<div class="card"><div class="sm" style="color:var(--bad,#d33)">'+esc(u.msg||'Could not check')+'</div></div>';
@@ -1904,8 +1934,8 @@ Object.assign(A,{
  shareRatingTxt:p=>shareText(ratingText(p))
 });
 Object.assign(A,{
- meetGo:p=>{let u=meetUrl();if(u&&p==='a')u+='&config.startWithVideoMuted=true';if(!u){toast('Ask the project owner to start the meeting first');return}try{window.open(u,'_system')}catch(e){location.href=u}},
- meetShare:()=>{const u=meetUrl();if(!u){toast('Ask the project owner to start the meeting first');return}shareText('Join our site meeting for '+S.project.name+' (video call):\n'+u.split('#')[0])},
+ meetGo:p=>{const pv=PREF.mprov||'jitsi';if(pv!=='jitsi'){let l=PREF.mlink||'';if(!l&&pv==='gmeet')l='https://meet.google.com/new';if(!l){toast('Save your meeting link in Settings first');return}try{window.open(l,'_system')}catch(e){location.href=l}return}let u=meetUrl();if(u&&p==='a')u+='&config.startWithVideoMuted=true';if(!u){toast('Ask the project owner to start the meeting first');return}try{window.open(u,'_system')}catch(e){location.href=u}},
+ meetShare:()=>{const pv=PREF.mprov||'jitsi';if(pv!=='jitsi'){if(!PREF.mlink){toast('Save your meeting link in Settings first');return}shareText('Join our site meeting for '+S.project.name+':\n'+PREF.mlink);return}const u=meetUrl();if(!u){toast('Ask the project owner to start the meeting first');return}shareText('Join our site meeting for '+S.project.name+' (video call):\n'+u.split('#')[0])},
  ntTog:p=>{PREF.nt=NT();PREF.nt[p]=PREF.nt[p]?0:1;prefSave();render();notifApply(true)},
  idDo:async p=>{try{toast('Preparing…');await deliver('My-ID-Card.pdf',await cardsPdf(engCardImg),'application/pdf',p)}catch(e){toast('Could not create: '+(e.message||e))}},
  idImg:async p=>{try{toast('Preparing…');await deliver('My-ID-Card.png',await c2bytes(await cardPair(engCardImg)),'image/png',p)}catch(e){toast('Could not create: '+(e.message||e))}},
@@ -1929,6 +1959,13 @@ Object.assign(A,{
   if(b)b.classList.remove('spin');render();toast(AU&&cloudOn()?(SY.st==='err'?SY.msg:'Synced'):'Refreshed')},
  exitAsk:()=>ask('Exit Site Engineer Pro?',()=>exitApp(),'Exit'),
  asort:p=>{UI.asort=p;render()},
+ pjOpen:async id=>{try{const r=await getPhoto(id),f=(S.project.files||[]).find(x=>x.id===id);if(!r||!r.file){toast('File not found');return}const by=new Uint8Array(await r.file.arrayBuffer());await deliver(f?f.name:r.name,by,r.type||'application/octet-stream')}catch(e){toast('Could not open the file')}},
+ pjDel:id=>ask('Remove this attachment?',()=>{S.project.files=(S.project.files||[]).filter(x=>x.id!==id);dropPics([id]);save();render()},'Remove'),
+ pinGps:async()=>{toast('Getting your location…');const g=await getPos(9000,true);if(!g){toast('Location not available. Allow location for the app.');return}S.project.lat=+g.lat.toFixed(6);S.project.lng=+g.lon.toFixed(6);save();render();toast('Location pinned')},
+ pinPaste:()=>form('Paste map link or coordinates',[{k:'link',l:'Google Maps link, or  lat, lng  (e.g. 33.6844, 73.0479)',r:1}],{},o=>{const t=decodeURIComponent(o.link),m=/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(t)||/[?&](?:q|query|ll)=(-?\d+\.\d+)[, ]+(-?\d+\.\d+)/.exec(t)||/(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(t);if(!m){toast('No coordinates found in that text');return}S.project.lat=+m[1];S.project.lng=+m[2];save();render();toast('Location pinned')}),
+ pickContact:async k=>{try{const r=await navigator.contacts.select(['tel'],{multiple:false});if(!r||!r[0]||!(r[0].tel||[])[0])return;const v=String(r[0].tel[0]).replace(/[^\d+]/g,'');const i=document.querySelector('#mf [name="'+k+'"]'),c=document.querySelector('#mf [name="'+k+'__cc"]');if(!i)return;const sp=mobSplit(v[0]==='+'?v:(v.slice(0,2)==='92'?'+'+v:v));if(c)c.value=sp.cc;i.value=sp.num}catch(e){toast('Could not open contacts')}},
+ pinClear:()=>{delete S.project.lat;delete S.project.lng;save();render()},
+ matPick:()=>matPickOpen(),matAdd:p=>{const i=p.indexOf(':'),k=p.slice(0,i),v=p.slice(i+1);if(k==='id'){const m=mat(v);if(m)m.on=true}else{const c=MCAT[+v];if(c)S.materials.push({id:uid(),name:c[0],unit:c[1],min:c[2],opening:0,on:true})}save();render();matPickOpen();toast('Added')},
  matTog:p=>{const i=p.indexOf(':'),k=p.slice(0,i),v=p.slice(i+1);if(k==='id'){const m=mat(v);if(m)m.on=!onM(m)}else{const c=MCAT[+v];if(c)S.materials.push({id:uid(),name:c[0],unit:c[1],min:c[2],opening:0,on:true})}save();render()}
 });
 DOCS.eng=engDoc;
@@ -2003,14 +2040,19 @@ function setExtra(){const sel=(k,o,v)=>'<select data-c="pset" data-p="'+k+'">'+o
  f=(t,i)=>'<label class="f"><span>'+t+'</span>'+i+'</label>',oo=[[1,'On'],[0,'Off']];
  return '<div class="card"><b>🔔 Alerts</b>'+f('Mute all reminders and alerts',sel('mute',[[0,'No (use schedule above)'],[1,'Muted always']],PREF.mute?1:0))+f('Low / out-of-stock alerts on Home',sel('alLow',oo,PREF.alLow===0?0:1))+f('ID card expiry alert (30 days before)',sel('alCard',oo,PREF.alCard===0?0:1))+f('New version pop-up',sel('alUpd',oo,PREF.alUpd===0?0:1))+'</div>'
  +'<div class="card"><b>📊 Reports</b>'+f('Default progress report',sel('rper',[['day','Daily'],['week','Weekly'],['month','Monthly']],PREF.rper||'day'))+'<div class="xs mute">Daily, weekly and monthly reports are in More → Daily report. Auto-save of daily files is under Project settings below.</div></div>'
- +'<div class="card"><b>🌍 Region and display</b>'+f('Country code for new mobile numbers',sel('cc',CCS.map(c=>[c[0],c[1]+' '+c[0]]),PREF.cc||'+92'))+f('Default currency label for new projects',sel('cur',['PKR','USD','AED','SAR','INR','GBP','EUR','CNY','TRY','BDT','QAR','OMR','KWD'].map(x=>[x,x]),PREF.cur||'PKR'))+f('Text size',sel('fs',FSZ,PREF.fs||100))+f('Watermark on site photos (date, time, GPS, weather)',sel('wm',oo,PREF.wm===0?0:1))+'</div>'
+ +'<div class="card"><b>🌍 Region and display</b>'+f('Country code for new mobile numbers',sel('cc',CCS.map(c=>[c[0],c[1]+' '+c[0]]),PREF.cc||'+92'))+f('Default currency label for new projects',sel('cur',['PKR','USD','AED','SAR','INR','GBP','EUR','CNY','TRY','BDT','QAR','OMR','KWD'].map(x=>[x,x]),PREF.cur||'PKR'))+f('Date format',sel('df',[['','Default (Sat, 19 Dec 2026)'],['dmy','DD/MM/YYYY'],['mdy','MM/DD/YYYY'],['ymd','YYYY/MM/DD']],PREF.df||''))+f('Date separator',sel('dsep',[['/','/ (slash)'],['-','- (dash)'],['.','. (dot)']],PREF.dsep||'/'))+f('Text size',sel('fs',FSZ,PREF.fs||100))+f('Watermark on site photos (date, time, GPS, weather)',sel('wm',oo,PREF.wm===0?0:1))+'</div>'
  +'<div class="card"><b>🔒 Privacy and permissions</b><div class="xs mute" style="margin:2px 0 8px">What the app can use. Tap Allow to ask. To take a permission back, use your phone: Settings → Apps → Site Engineer Pro → Permissions.</div><div id="perm"></div></div>'
  +'<div class="card"><b>♻ App defaults</b><div class="xs mute" style="margin:2px 0 8px">Resets theme, language, reminders, alerts and the options above. Your projects and data are not touched.</div><button class="btn ghost full" data-a="prefReset">Reset settings to default</button></div>'}
 const PERMS=[['cam','📷','Camera','camera'],['mic','🎤','Microphone','microphone'],['loc','📍','Location','geolocation'],['notif','🔔','Notifications','notifications']];
 async function permPaint(){const el=document.getElementById('perm');if(!el)return;let h='';
  for(const [k,ic,l,pn] of PERMS){let st='ask on use';try{st=(await navigator.permissions.query({name:pn})).state}catch(e){}h+='<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="sp">'+ic+' <b>'+l+'</b><div class="xs mute">'+(st==='granted'?'Allowed':st==='denied'?'Blocked (change in phone settings)':'Not asked yet')+'</div></span>'+(st==='granted'?'<span class="chip ok">On</span>':'<button class="btn sm" data-a="permAsk" data-p="'+k+'">Allow</button>')+'</div>'}
- h+='<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="sp">💾 <b>Storage</b><div class="xs mute">Photos and files are kept inside the app; saved reports go to your Downloads / chosen folder.</div></span><button class="btn sm ghost" data-a="permAsk" data-p="store">Keep data</button></div>'
- +'<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="sp">👤 <b>Contacts and phone</b><div class="xs mute">Not used. The app never reads your contacts or call log. Call and WhatsApp buttons just open your phone app.</div></span><span class="chip">Not used</span></div>';el.innerHTML=h}
+ const info=(ic,t,d,chip)=>'<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="sp">'+ic+' <b>'+t+'</b><div class="xs mute">'+d+'</div></span>'+chip+'</div>';
+ h+=info('💾','Storage','Photos and files are kept inside the app; saved reports go to your Downloads / chosen folder.','<button class="btn sm ghost" data-a="permAsk" data-p="store">Keep data</button>')
+ +info('👤','Contacts','Used only when you tap 📇 to pick a number from your contacts (if your phone supports it). Nothing is read in the background.','<span class="chip">On request</span>')
+ +info('📞','Call logs','Not used. The app never reads your call history.','<span class="chip">Not used</span>')
+ +info('✉','SMS','Not used. Share buttons open WhatsApp or your messages app; you press send.','<span class="chip">Not used</span>')
+ +info('🎵','Music and audio','Not used. The microphone is only for team meetings.','<span class="chip">Not used</span>')
+ +info('📎','Additional: email and files','You choose each file or email yourself through your phone share sheet. The app gets no wider access.','<span class="chip">On request</span>');el.innerHTML=h}
 async function permAsk(k){try{if(k==='cam'||k==='mic'){const s=await navigator.mediaDevices.getUserMedia(k==='cam'?{video:true}:{audio:true});s.getTracks().forEach(t=>t.stop())}else if(k==='loc'){await getPos(8000,true)}else if(k==='notif'){const P=CAP();if(P&&P.LocalNotifications)await P.LocalNotifications.requestPermissions();else if(window.Notification)await Notification.requestPermission()}else if(k==='store'){const ok=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false;toast(ok?'Data will be kept':'Your phone decides when to clear; back up regularly')}}catch(e){toast('Permission was not given')}permPaint()}
 function applyFs(){try{document.body.style.zoom=((PREF.fs||100)/100)}catch(e){}}
 /* AI assistant (Google Gemini, user's own free key) */
@@ -2026,13 +2068,15 @@ async function aiAsk(t){if(!t||CHB)return;CHAT.push({r:'u',t});CHB=true;chSave()
  catch(e){CHAT.push({r:'m',t:'Could not get an answer: '+(/Failed to fetch|NetworkError/i.test(String(e))?'no internet connection':String(e.message||e))})}
  CHB=false;chSave();render();setTimeout(()=>{const b=document.getElementById('main');if(b)b.scrollTop=b.scrollHeight;window.scrollTo(0,document.body.scrollHeight)},50)}
 {const r0=render;render=function(){r0.apply(this,arguments);try{wxPaint();permPaint()}catch(e){}}}
-Object.assign(A,{gAuth:async()=>{try{toast('Opening Google…');await googleSignIn();CL=null;toast('Signed in');await pullAccount();if(!PROF||PROF.uid!==AU.uid&&!PROF.uid){PROF=Object.assign({name:AU.name,email:AU.email},PROF||{},{eid:(PROF&&PROF.eid)||newEid(),uid:AU.uid,t:Date.now()});profSave();profPush()}sendReview();go('proj')}catch(e){const m=String(e&&e.message||e);toast(/cancel/i.test(m)?'Sign-in cancelled':/10|DEVELOPER/i.test(m)?'Google setup incomplete (SHA-1 missing in Firebase)':amsg(e))}},wxGo:async()=>{toast('Getting weather…');await wxGet(true,true);wxPaint();if(!WXC)toast('Allow location and internet to see weather')},
+Object.assign(A,{gAuth:async()=>{try{toast('Opening Google…');await googleSignIn();CL=null;toast('Signed in');await autoCloud(true);if(!PROF||PROF.uid!==AU.uid&&!PROF.uid){PROF=Object.assign({name:AU.name,email:AU.email},PROF||{},{eid:(PROF&&PROF.eid)||newEid(),uid:AU.uid,t:Date.now()});profSave();profPush()}sendReview();go('proj')}catch(e){const m=String(e&&e.message||e);toast(/cancel/i.test(m)?'Sign-in cancelled':/10|DEVELOPER/i.test(m)?'Google setup incomplete (SHA-1 missing in Firebase)':amsg(e))}},wxGo:async()=>{toast('Getting weather…');await wxGet(true,true);wxPaint();if(!WXC)toast('Allow location and internet to see weather')},
  visAdd:()=>visForm(),visEdit:id=>visForm((S.visits||[]).find(x=>x.id===id)),permAsk,
  prefReset:()=>ask('Reset all app settings to default? Your data stays.',()=>{PREF={};prefSave();applyLang();applyFs();notifApply(true);render();toast('Settings reset')},'Reset'),
  aiKey:()=>{const v=($('#aikey').value||'').trim();if(v.length<20){toast('Paste the full key');return}PREF.aikey=v;prefSave();render()},
  aiKeyReset:()=>{PREF.aikey='';prefSave();render()},aiClear:()=>{CHAT=[];chSave();render()},aiQ:p=>aiAsk(p),
  aiSend:()=>{const i=$('#chin'),t=(i.value||'').trim();if(t){i.value='';aiAsk(t)}}});
-Object.assign(C,{pset:(p,t)=>{const v=t.value;PREF[p]=(p==='cc'||p==='cur'||p==='rper')?v:+v;if(p==='mute')PREF.mute=+v;prefSave();if(p==='fs')applyFs();if(p==='mute')notifApply(true);render()}});
+Object.assign(C,{pjFile:async(p,t)=>{const f=t.files&&t.files[0];if(!f)return;if(f.size>15*1048576){toast('File is larger than 15 MB');return}try{const id='f'+uid()+Date.now().toString(36);await putPhoto(id,{file:f,name:f.name,type:f.type||'application/octet-stream',size:f.size});(S.project.files=S.project.files||[]).push({id,name:f.name,size:f.size,type:f.type||''});save();render();toast('File added')}catch(e){toast('Could not save the file')}},
+ mlink:(p,t)=>{PREF.mlink=t.value.trim();prefSave();toast('Meeting link saved')}});
+Object.assign(C,{pset:(p,t)=>{const v=t.value;PREF[p]=(p==='cc'||p==='cur'||p==='rper'||p==='df'||p==='dsep'||p==='mprov')?v:+v;if(p==='mute')PREF.mute=+v;prefSave();if(p==='fs')applyFs();if(p==='mute')notifApply(true);render()}});
 try{if(/^https?:/.test(location.protocol)&&location.hostname!=='localhost'&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}applyFs();setTimeout(()=>{try{navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')getPos(4000).then(()=>wxGet(false,false)).then(wxPaint)})}catch(e){}},2500);
 applyLang();useMark();setTimeout(()=>notifApply(false),3500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')useMark()});
 (function(){const P=CAP();if(P&&P.App&&P.App.addListener){P.App.addListener('backButton',onBack)}
@@ -2041,7 +2085,7 @@ applyLang();useMark();setTimeout(()=>notifApply(false),3500);document.addEventLi
 setTimeout(()=>{try{const t=+localStorage.getItem('sep_updchk')||0;if(Date.now()-t>36e5)checkUpdate(false)}catch(e){}},9000);
 setTimeout(()=>{if(RV&&!RV.sent&&AU&&cloudOn())sendReview()},7000);
 setTimeout(()=>{if(AU&&cloudOn())syncNow()},2500);
-setTimeout(()=>{if(AU&&cloudOn())pullAccount()},6000);
+setTimeout(()=>{if(AU&&cloudOn()){pullAccount().then(()=>autoCloud(false))}},6000);
 setInterval(()=>{if(document.visibilityState==='visible')syncNow()},90000);
 window.addEventListener('online',()=>syncNow());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
@@ -2049,7 +2093,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 document.addEventListener('input',e=>{const t=e.target,m=t.dataset&&t.dataset.mask;if(!m)return;
  if(m==='cnic'){t.value=fmtCnic(t.value);return}
  const cc=t.form&&t.form.elements[t.name+'__cc'];if(!cc||cc.value==='+92')t.value=fmtMobPK(t.value);else t.value=t.value.replace(/[^\d ]/g,'')});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&'ccsel' in t.dataset){const i=t.parentNode.querySelector('input');if(t.value==='+92')i.value=fmtMobPK(i.value);i.placeholder=t.value==='+92'?'03xx-xxxxxxx':'phone number'}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&'ccsel' in t.dataset){const i=t.parentNode.querySelector('input');if(t.value==='+92')i.value=fmtMobPK(i.value);i.placeholder=t.value==='+92'?'3xx-xxxxxxx':'phone number'}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('se'))return;
  if(t.id==='se_q'){SE.q=t.value;SE.mid=null;SE.cat=null;seList();seSum();return}
  if(t.id==='se_u')SE.unit=t.value;seSum()});

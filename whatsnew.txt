@@ -1,0 +1,13 @@
+- Date format: choose DD/MM/YYYY, MM/DD/YYYY or YYYY/MM/DD and the separator (/ - .) in Settings
+- Phone numbers now show the country code with 3xx-xxxxxxx (no leading 0)
+- Pick a phone number from your contacts with the 📇 button (where your phone supports it)
+- Materials: one tap line to choose a material instead of a long checkbox list
+- Project details: unique project ID, work order date and amount, site engineer name
+- Project attachments (PDF, Excel, Word, PowerPoint, text) and a map with a location pin
+- Meeting app setting: choose Jitsi, Google Meet, Zoom or Teams once
+- Permissions list extended (contacts, storage, call logs, SMS, audio, files)
+- What is new list shown here when an update is ready
+- Safer updates: data is saved before installing; Yes, Later or No
+- Projects and profile now sync to your account automatically after you sign in or create a project
+- Signing in on a new phone brings back your projects, details and profile without typing again
+- Updates install over the old app; no uninstall needed
