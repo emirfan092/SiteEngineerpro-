@@ -5,8 +5,12 @@ on:
     branches: [main, master]
     paths-ignore:
       - 'release-keystore/**'
+      - 'version.json'
 permissions:
   contents: write
+concurrency:
+  group: apk-build
+  cancel-in-progress: true
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -41,7 +45,9 @@ jobs:
       - name: Version code and name (so every new APK installs over the old one)
         run: |
           VER=$(node -p "require('./package.json').version")
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$VER\"/" android/app/build.gradle
+          G=android/app/build.gradle
+          sed -i -E "s/versionCode[ =]+[0-9]+/versionCode ${{ github.run_number }}/; s/versionName[ =]+\"[^\"]*\"/versionName \"$VER\"/" $G
+          grep -q "versionCode ${{ github.run_number }}" $G && echo "versionCode set to ${{ github.run_number }}" || echo "WARNING: versionCode was not changed"
           grep -n "versionCode\|versionName" android/app/build.gradle
       - name: Allow camera and saving files
         run: |
@@ -94,11 +100,26 @@ jobs:
         with:
           name: SiteEngineerPro-APK
           path: SiteEngineerPro-v${{ steps.v.outputs.ver }}.apk
+      - name: Release notes file
+        run: |
+          [ -f whatsnew.txt ] || echo "- Improvements and fixes" > whatsnew.txt
       - name: Publish release (the app checks this for updates)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.v.outputs.ver }}
           name: Site Engineer Pro v${{ steps.v.outputs.ver }}
-          body: "Site Engineer Pro v${{ steps.v.outputs.ver }} by HAITech Services. Open the app: More, App update."
+          body_path: whatsnew.txt
           files: SiteEngineerPro-v${{ steps.v.outputs.ver }}.apk
           make_latest: true
+      - name: Update check file (used when GitHub API is busy)
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          SZ=$(stat -c%s SiteEngineerPro-v$VER.apk)
+          NOTES=$(cat whatsnew.txt | node -e "let t='';process.stdin.on('data',d=>t+=d).on('end',()=>console.log(JSON.stringify(t)))")
+          printf '{"version":"%s","url":"https://github.com/${{ github.repository }}/releases/download/v%s/SiteEngineerPro-v%s.apk","size":%s,"at":"%s","notes":%s}\n' "$VER" "$VER" "$VER" "$SZ" "$(date -u +%FT%TZ)" "$NOTES" > version.json
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add version.json
+          git commit -m "Update check file v$VER" || true
+          git pull --rebase origin ${{ github.ref_name }} || true
+          git push origin HEAD:${{ github.ref_name }} || true
