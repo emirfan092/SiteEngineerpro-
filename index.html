@@ -494,11 +494,25 @@ function vLabour(){
  if(s==='pay')return h+vPay();
  return h+vSpend()}
 
+const wcFilter=()=>'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">'+[['','All']].concat(WCATS).map(a=>'<button class="chip'+((UI.wcat||'')===a[0]?' ok':'')+'" style="border:0;cursor:pointer" data-a="wcat" data-p="'+a[0]+'">'+a[1]+' ('+S.workers.filter(w=>!a[0]||wcat(w)===a[0]).length+')</button>').join('')+'</div>';
+const wList=()=>S.workers.filter(w=>!UI.wcat||wcat(w)===UI.wcat);
+let SCN={stream:null,timer:null,log:[]};
+function scanStop(){try{clearInterval(SCN.timer);SCN.timer=null;if(SCN.stream)SCN.stream.getTracks().forEach(t=>t.stop());SCN.stream=null}catch(e){}}
+function scanMark(raw){const k=String(raw||'').trim().toLowerCase();if(!k)return;const w=S.workers.find(x=>String(x.code||'').toLowerCase()===k);const t=today();
+ if(!w){SCN.log.unshift('❌ '+k+': no worker with this ID');toast('No worker with ID '+raw)}
+ else{const had=S.att[aKey(t,w.id)]==='P';S.att[aKey(t,w.id)]='P';save();SCN.log.unshift((had?'↺ ':'✅ ')+w.name+' · '+(w.code||'')+(had?' (already present)':' marked present'));toast(w.name+' marked present')}
+ const l=document.getElementById('scn_log');if(l)l.innerHTML=SCN.log.slice(0,8).map(x=>'<div class="sm" style="padding:3px 0;border-top:1px solid var(--line)">'+esc(x)+'</div>').join('');const i=document.getElementById('scn_in');if(i){i.value='';i.focus()}}
+async function scanOpen(){SCN.log=[];const can='BarcodeDetector' in window;
+ $('#modal').innerHTML='<div class="sheet"><h3>Scan attendance</h3><div class="xs mute" style="margin-bottom:6px">Today: scanning an ID marks that person present. Works with the camera (if your phone supports it), a Bluetooth or USB scanner, or by typing the ID.</div>'+(can?'<video id="scn_v" playsinline muted style="width:100%;border-radius:12px;background:#000;max-height:34vh"></video>':'<div class="xs" style="padding:8px;border-radius:10px;background:var(--card2,#eef3f8)">Camera scanning is not supported on this phone. Use a scanner or type the ID below.</div>')
+ +'<div class="row" style="margin-top:8px"><input id="scn_in" class="sp" placeholder="Scan or type the ID, then Enter" autocomplete="off" autocapitalize="characters"><button class="btn" id="scn_go">Mark</button></div><div id="scn_log" style="margin-top:6px"></div><div class="row" style="margin-top:8px"><button class="btn ghost" data-a="scanStop">Done</button></div></div>';
+ $('#modal').classList.add('open');const inp=$('#scn_in');inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();scanMark(inp.value)}};$('#scn_go').onclick=()=>scanMark(inp.value);setTimeout(()=>inp.focus(),200);
+ if(can){try{const det=new BarcodeDetector({formats:['code_39','code_128','qr_code']});SCN.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#scn_v');v.srcObject=SCN.stream;await v.play();let last='',lt=0;
+  SCN.timer=setInterval(async()=>{try{const r=await det.detect(v);if(r&&r[0]){const val=r[0].rawValue;if(val!==last||Date.now()-lt>4000){last=val;lt=Date.now();scanMark(val)}}}catch(e){}},500)}catch(e){toast('Camera not available. Use the box below.')}}}
 function vAtt(){
  const days=weekDays(UI.week),t=today();
- let h='<div class="xs mute" style="margin-bottom:6px">Tap a box: P present, H half day, A absent. Tap a day name to mark everyone present.</div><div class="tw"><table class="att"><thead><tr><th class="nm">Worker</th>'
+ let h=wcFilter()+'<div class="row" style="margin-bottom:8px"><button class="btn sm sp" data-a="scanOpen">📷 Scan ID / barcode</button></div><div class="xs mute" style="margin-bottom:6px">Tap a box: P present, H half day, A absent. Tap a day name to mark everyone present.</div><div class="tw"><table class="att"><thead><tr><th class="nm">Worker</th>'
  +days.map((d,i)=>'<th class="'+(d===t?'tod ':'')+(i===6?'fri':'')+' clickable" data-a="markAll" data-p="'+d+'">'+DN[i]+'<small>'+parse(d).getDate()+'</small></th>').join('')+'<th>Days</th></tr></thead><tbody>';
- S.workers.forEach(w=>{h+='<tr><td class="nm"><b>'+esc(w.name)+'</b><div class="xs mute">'+esc(w.trade||'')+(w.code?' · '+esc(w.code):'')+'</div></td>'+days.map(d=>{const s=stt(d,w.id);return '<td><button class="cell cell'+s+'" data-a="cyc" data-p="'+d+'|'+w.id+'">'+(s||'·')+'</button></td>'}).join('')+'<td><b>'+q(wkDays(w.id,UI.week))+'</b></td></tr>'});
+ wList().forEach(w=>{h+='<tr><td class="nm"><b>'+esc(w.name)+'</b><div class="xs mute">'+esc(w.trade||'')+(wcat(w)!=='labour'?' · '+esc(wcatL(w)):'')+(w.code?' · '+esc(w.code):'')+'</div></td>'+days.map(d=>{const s=stt(d,w.id);return '<td><button class="cell cell'+s+'" data-a="cyc" data-p="'+d+'|'+w.id+'">'+(s||'·')+'</button></td>'}).join('')+'<td><b>'+q(wkDays(w.id,UI.week))+'</b></td></tr>'});
  h+='<tr class="tot"><td class="nm">Present</td>'+days.map(d=>'<td>'+q(presentOn(d))+'</td>').join('')+'<td>'+q(days.reduce((a,d)=>a+presentOn(d),0))+'</td></tr></tbody></table></div>';
  return h}
 
@@ -521,7 +535,7 @@ function vSpend(){
 function vWorkers(){
  let h='<div class="row" style="margin-bottom:10px"><h2 class="sp" style="margin:0">Workers ('+S.workers.length+')</h2><button class="btn sm ghost" data-a="xsheet" data-p="labour|">Register</button><button class="btn sm" data-a="addWorker">+ Add</button></div>';
  if(!S.workers.length)return h+empty('No workers','Add name, unique ID, trade, daily rate and photo.');
- return h+'<input id="sq" placeholder="Search name, ID, CNIC or trade" style="margin-bottom:10px">'+S.workers.map(w=>'<div class="card row clickable" data-s="'+esc((w.name+' '+w.code+' '+(w.cnic||'')+' '+(w.trade||'')).toLowerCase())+'" data-a="editWorker" data-p="'+w.id+'">'+avatar(w)+'<div class="sp"><b>'+esc(w.name)+'</b><div class="xs mute">'+esc(w.code||'')+' · '+esc(w.trade||'Labour')+(w.cnic?' · '+esc(w.cnic):'')+(w.idpics&&w.idpics.length?' · ID photo':'')+((w.docs||[]).length?' · 📎 '+w.docs.length+' doc'+(w.docs.length>1?'s':''):'')+'</div></div><div class="b">'+money(w.rate)+'<span class="xs mute"> /day</span><br><button class="btn sm ghost" style="margin-top:4px" data-a="wCard" data-p="'+w.id+'">🪪 ID card</button></div></div>').join('')}
+ return h+wcFilter()+'<input id="sq" placeholder="Search name, ID, CNIC or trade" style="margin-bottom:10px">'+wList().map(w=>'<div class="card row clickable" data-s="'+esc((w.name+' '+w.code+' '+(w.cnic||'')+' '+(w.trade||'')).toLowerCase())+'" data-a="editWorker" data-p="'+w.id+'">'+avatar(w)+'<div class="sp"><b>'+esc(w.name)+'</b><div class="xs mute">'+esc(w.code||'')+' · '+esc(w.trade||'Labour')+' · '+esc(wcatL(w))+(w.cnic?' · '+esc(w.cnic):'')+(w.idpics&&w.idpics.length?' · ID photo':'')+((w.docs||[]).length?' · 📎 '+w.docs.length+' doc'+(w.docs.length>1?'s':''):'')+'</div></div><div class="b">'+money(w.rate)+'<span class="xs mute"> /day</span><br><button class="btn sm ghost" style="margin-top:4px" data-a="wCard" data-p="'+w.id+'">🪪 ID card</button></div></div>').join('')}
 
 function vStock(){
  let h=tabs('stock',[['today','Daily stock'],['ledger','Ledger'],['items','Materials']]);
@@ -853,7 +867,11 @@ async function cardPhoto(g,id,x,y,w,h,ini){g.save();rrect(g,x,y,w,h,22);g.clip()
  if(!ok){g.fillStyle='#8ea6bd';g.font='700 '+Math.round(h*.45)+'px sans-serif';g.textAlign='center';g.fillText((ini||'?').charAt(0).toUpperCase(),x+w/2,y+h*.68)}
  g.restore();g.strokeStyle='#0b2239';g.lineWidth=4;rrect(g,x,y,w,h,22);g.stroke()}
 function wrapT(g,t,x,y,mw,lh,mx){const ws=String(t||'').split(/\s+/);let l='',n=0;for(const w of ws){const tt=l?l+' '+w:w;if(g.measureText(tt).width>mw&&l){g.fillText(l,x,y);y+=lh;l=w;if(++n>=mx-1)break}else l=tt}if(l&&n<mx)g.fillText(l,x,y);return y+lh}
-function bars(g,t,x,y,w,h){let seed=0;for(const c of t)seed=(seed*31+c.charCodeAt(0))>>>0;g.fillStyle='#0b2239';let px=x;while(px<x+w){seed=(seed*1103515245+12345)>>>0;const bw=2+(seed>>>16)%5;g.fillRect(px,y,bw,h);px+=bw+2+(seed>>>8)%4}}
+const C39={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn','U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','*':'nwnnwnwnn'};
+const c39txt=t=>String(t||'').toUpperCase().replace(/[^0-9A-Z\-\. ]/g,'-');
+function c39units(t){return (c39txt(t).length+2)*16-1}
+function bars(g,t,x,y,w,h){const txt='*'+c39txt(t)+'*',u=w/c39units(t),nar=Math.max(1,u),wide=nar*3;let px=x;g.fillStyle='#fff';g.fillRect(x-8,y-4,w+16,h+8);g.fillStyle='#0b2239';
+ for(const ch of txt){const p=C39[ch]||C39['-'];for(let k=0;k<9;k++){const bw=p[k]==='w'?wide:nar;if(k%2===0)g.fillRect(px,y,bw,h);px+=bw}px+=nar}}
 function cardBase(title,sub){const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');
  g.fillStyle='#fff';rrect(g,0,0,CW,CH,34);g.fill();g.save();rrect(g,0,0,CW,CH,34);g.clip();
  const gr=g.createLinearGradient(0,0,CW,0);gr.addColorStop(0,'#0b2239');gr.addColorStop(1,'#17496f');g.fillStyle=gr;g.fillRect(0,0,CW,120);g.fillStyle='#ffb020';g.fillRect(0,120,CW,8);g.fillRect(0,CH-26,CW,26);
@@ -873,7 +891,7 @@ async function engCardImg(side){cardDef();const P=PROF||{},CD=P.cdocs||['pic','m
   g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText('ENGINEER ID',px,y+42);g.fillText('CARD NO.',px+300,y+42);g.fillStyle='#e8650a';g.font='700 38px sans-serif';g.fillText(P.eid||'-',px,y+82);g.fillStyle='#10202f';g.font='700 32px sans-serif';g.fillText(P.cno||'-',px+300,y+82);
   valLine(g,P.cissue,P.cexp,px,y+122);let yy=y+196;g.font='700 26px sans-serif';g.fillStyle='#10202f';
   if(CD.includes('mob')&&P.phone){g.fillText('📞 '+P.phone,px,yy);yy+=36}if(CD.includes('email')&&P.email)g.fillText('✉ '+String(P.email).slice(0,34),px,yy);
-  bars(g,P.cno||'x',40,520,330,60);g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText(P.cno||'',40,600)}
+  bars(g,P.cno||'x',40,510,560,70);g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText(P.cno||'',40,600)}
  else{let y=185;const L=40,M=450;
   y=rowT(g,'ADDRESS',[P.address,P.city].filter(Boolean).join(', '),L,y,CW-80);
   const col=(l,v,x,yy)=>rowT(g,l,v,x,yy,M-20);let a=y+8;
@@ -889,7 +907,7 @@ async function workerCardImg(w,side){wDef(w);const{c,g}=cardBase('Employee ID ca
   g.fillStyle='#17496f';g.font='600 28px sans-serif';g.fillText(w.trade||'Labour',330,y+2);
   g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText('EMPLOYEE ID',330,y+42);g.fillStyle='#e8650a';g.font='700 46px sans-serif';g.fillText(w.code||'-',330,y+90);
   valLine(g,w.cissue,w.cexp,330,y+130);g.fillStyle='#10202f';g.font='700 28px sans-serif';g.fillText(w.phone||'',330,y+210);
-  bars(g,w.code||'x',40,520,330,60);g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText(w.code||'',40,600)}
+  bars(g,w.code||'x',40,510,560,70);g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText(w.code||'',40,600)}
  else{const L=40,M=450;let y=185;
   y=rowT(g,'SITE / PROJECT',[w.cproj||S.project.name,S.project.loc].filter(Boolean).join(' · '),L,y,CW-80);let a=y+8;
   const col=(l,v,x,yy)=>rowT(g,l,v,x,yy,M-20);
@@ -915,7 +933,7 @@ async function wCardOpen(id){const w=S.workers.find(x=>x.id===id);if(!w)return;
  $('#modal').classList.add('open');hydrate();
  try{const f=await workerCardImg(w,'f'),b=await workerCardImg(w,'b');const F=$('#wc_f'),B=$('#wc_b');if(F)F.src=f.toDataURL();if(B)B.src=b.toDataURL()}catch(e){}}
 function wDocs(o,w){const sel=o.docsel||[],docs=[];DOCT.forEach(([t])=>{const pics=o['d_'+t]||[];if(sel.includes(t))docs.push({t,pics});else if(pics.length)dropPics(pics);delete o['d_'+t]});delete o.docsel;o.docs=docs;return o}
-const WV=w=>{if(!w)return w;const v=Object.assign({},w,{docsel:(w.docs||[]).map(d=>d.t)});(w.docs||[]).forEach(d=>v['d_'+d.t]=d.pics);return v};
+const WV=w=>{if(!w)return {cat:UI.wcat||'labour'};const v=Object.assign({},w,{docsel:(w.docs||[]).map(d=>d.t)});(w.docs||[]).forEach(d=>v['d_'+d.t]=d.pics);return v};
 function formIf(){document.querySelectorAll('#mf [data-if]').forEach(e=>{const c=document.querySelector('#mf input[name=docsel][value="'+e.dataset.if+'"]');e.style.display=c&&c.checked?'':'none'})}
 document.addEventListener('change',e=>{if(e.target.name==='docsel')formIf()});
 
@@ -1045,13 +1063,13 @@ async function addPhotos(k,files){const cur=curPF,p=cur&&cur[k];if(!p||!files||!
   renderPF(k)}
  toast('Photo added')}
 const blobToDataURL=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(b)});
-const dataURLToBlob=u=>{const bin=atob(u.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})};
+const dataURLToBlob=(u,ty)=>{const bin=atob(u.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:ty||'image/jpeg'})};
 async function backupBytes(){const ids=await idbS('photos','readonly',s=>s.getAllKeys()),photos={};
- for(const id of ids){const r=await getPhoto(id);if(r)photos[id]={d:await blobToDataURL(r.full),w:r.w,h:r.h}}
+ for(const id of ids){try{const r=await getPhoto(id);if(!r)continue;if(r.file)photos[id]={a:await blobToDataURL(r.file),name:r.name,type:r.type,size:r.size};else if(r.full)photos[id]={d:await blobToDataURL(r.full),w:r.w,h:r.h}}catch(e){}}
  return new TextEncoder().encode(JSON.stringify({v:2,data:S,photos}))}
 async function restoreBackup(txt){const d=JSON.parse(txt);if(d.v===3&&Array.isArray(d.projects)){await restoreAll(d);return}const data=d.data||d;if(!data||!data.project)throw new Error('Not a backup');
  await idbS('photos','readwrite',s=>s.clear());urlCache.clear();imgCache.clear();
- if(d.photos)for(const id in d.photos){const x=d.photos[id],blob=dataURLToBlob(x.d),bmp=await bitmapOf(blob),t=await scaled(bmp,240,.7);await putPhoto(id,{full:blob,thumb:t.blob,w:x.w,h:x.h,at:Date.now()})}
+ if(d.photos)for(const id in d.photos){const x=d.photos[id];if(x.a){try{await putPhoto(id,{file:dataURLToBlob(x.a,x.type||'application/octet-stream'),name:x.name,type:x.type,size:x.size})}catch(e){}continue}const blob=dataURLToBlob(x.d),bmp=await bitmapOf(blob),t=await scaled(bmp,240,.7);await putPhoto(id,{full:blob,thumb:t.blob,w:x.w,h:x.h,at:Date.now()})}
  S=data;normalize();persist()}
 function doRestore(t){try{const d=JSON.parse(t),all=d.v===3&&Array.isArray(d.projects);if(!all&&!(d.data||d).project)throw 0;ask(all?'Add all '+d.projects.length+' projects from this backup?':'Replace all current data and photos with this backup?',async()=>{try{await restoreBackup(t);toast('Backup restored');go('home')}catch(e){toast('Restore failed')}},'Yes, restore')}catch(e){toast('That is not a valid backup')}}
 try{idb('readonly',s=>s.get('dir')).then(h=>{if(h)dirHandle=h}).catch(()=>{})}catch(e){}
@@ -1221,7 +1239,7 @@ function actDoc(d){
  return{name:'Work-Progress-'+(d||'all'),title:'Work Progress Report',sub:d?sdy(d):'All activities',blocks:B}}
 function labourDoc(){
  const B=[{h:'Summary',lines:['Workers registered: '+S.workers.length]}];
- blk(B,'Labour register',['ID','Name','Trade','CNIC / ID no.','Phone','Daily rate ('+cur()+')'],S.workers.map(w=>[w.code||'',w.name,w.trade||'',w.cnic||'',w.phone||'',w.rate]));
+ blk(B,'Labour register',['ID','Name','Category','Trade','CNIC / ID no.','Phone','Daily rate ('+cur()+')'],S.workers.map(w=>[w.code||'',w.name,wcatL(w),w.trade||'',w.cnic||'',w.phone||'',w.rate]));
  const ph=[];S.workers.forEach(w=>{(w.pics||[]).forEach(id=>ph.push({id,cap:w.name+' · '+(w.code||'')}));(w.idpics||[]).forEach(id=>ph.push({id,cap:'ID card · '+w.name+' · '+(w.code||'')}))});
  if(ph.length)B.push({h:'Photos and ID cards',photos:ph});
  return{name:'Labour-Register',title:'Labour Register',sub:S.workers.length+' workers',blocks:B}}
@@ -1415,6 +1433,7 @@ const A={
  cyc:p=>{const a=p.split('|'),k=aKey(a[0],a[1]),o=['','P','H','A'],c=S.att[k]||'',n=o[(o.indexOf(c)+1)%4];if(n)S.att[k]=n;else delete S.att[k];save();render()},
  markAll:d=>{const all=S.workers.every(w=>stt(d,w.id)==='P');S.workers.forEach(w=>{const k=aKey(d,w.id);if(all)delete S.att[k];else S.att[k]='P'});save();render()},
  paid:k=>{const r=S.wk[k]||{adv:0,ded:0,paid:false};r.paid=!r.paid;S.wk[k]=r;save();render()},
+ wcat:p=>{UI.wcat=p;render()},scanOpen:()=>scanOpen(),scanStop:()=>{scanStop();closeM()},
  addWorker:()=>workerForm(),editWorker:id=>workerForm(S.workers.find(w=>w.id===id)),
  addExp:()=>expForm(),editExp:id=>expForm(S.expenses.find(e=>e.id===id)),
  addMat:()=>matForm(),editMat:id=>matForm(mat(id)),
@@ -1539,6 +1558,7 @@ async function syncNow(manual){const p=curP();if(!p||!p.cloud||!AU||!cloudOn()||
  catch(e){SY={st:'err',msg:amsg(e)==='No internet connection.'||/Failed to fetch/.test(String(e.message))?'Offline: will sync when online':amsg(e),at:SY.at};if(manual)toast(SY.msg)}
  syncing=false;paintSY();if(manual&&SY.st==='ok')toast('Synced')}
 
+function pjBlank(j){try{const v=typeof j==='string'?JSON.parse(j):j;if(!v)return true;const n=String(v.name||'').trim();if(n&&!/^my construction site$/i.test(n))return false;return !['pno','wono','client','contractor','amount','start','end','loc','wodate','lat','lng'].some(k=>v[k])&&!(v.files&&v.files.length)}catch(e){return false}}
 async function syncProject(p,manual){
  const pid=p.cloud.pid,role=p.cloud.role,M=smeta(p.id);let changed=false;
  if(AU&&role!=='viewer')stampBy(true);
@@ -1552,7 +1572,7 @@ async function syncProject(p,manual){
  const E=ents(),applied=[];
  for(const id in byId){const f=byId[id];maxT=Math.max(maxT,f.t||0);
   const lh=E[id]?hs(E[id].j):null,sn=M.snap[id]?M.snap[id][0]:null;
-  if(lh!==sn&&role!=='viewer'&&!(f.c==='project'&&!M.lastPull))continue;
+  if(lh!==sn&&role!=='viewer'&&!(f.c==='project'&&(!M.lastPull||(E[id]&&pjBlank(E[id].j)&&!pjBlank(f.j)))))continue;
   if(f.d){if(E[id]){delEnt(f.c,f.k);changed=true}delete M.snap[id];continue}
   let v;try{v=JSON.parse(f.j)}catch(e){continue}
   const cur=E[id]?E[id].j:null,rj=JSON.stringify(f.c==='project'?projSync(v):v);
@@ -1560,7 +1580,7 @@ async function syncProject(p,manual){
  if(applied.length){const E1=ents();applied.forEach(a=>{if(E1[a[0]])M.snap[a[0]]=[hs(E1[a[0]].j),a[1]]})}
  /* push */
  if(role!=='viewer'){const E2=ents(),w=[],meta={},dels=[];let tt=Date.now();
-  for(const id in E2){const h=hs(E2[id].j);if(!M.snap[id]||M.snap[id][0]!==h){w.push(wUp('projects/'+pid+'/data/'+id,{c:E2[id].c,k:String(E2[id].k),j:E2[id].j,t:tt++,d:false}));meta[id]=[h,String(E2[id].k)]}}
+  for(const id in E2){const h=hs(E2[id].j);if(E2[id].c==='project'&&byId[id]&&!byId[id].d&&pjBlank(E2[id].j)&&!pjBlank(byId[id].j))continue;if(!M.snap[id]||M.snap[id][0]!==h){w.push(wUp('projects/'+pid+'/data/'+id,{c:E2[id].c,k:String(E2[id].k),j:E2[id].j,t:tt++,d:false}));meta[id]=[h,String(E2[id].k)]}}
   for(const id in M.snap){if(!E2[id]){dels.push(id);w.push(wUp('projects/'+pid+'/data/'+id,{c:id.split('__')[0],k:M.snap[id][1],j:'',t:tt++,d:true}))}}
   for(let i=0;i<w.length;i+=100)await fsCommit(w.slice(i,i+100));
   Object.assign(M.snap,meta);dels.forEach(id=>delete M.snap[id]);if(w.length)maxT=Math.max(maxT,tt)}
@@ -1611,11 +1631,15 @@ function newProject(){const act=curP();form('New project',PFLD,{engineer:(PROF&&
  try{localStorage.setItem('sep_proj_'+id,JSON.stringify(S0))}catch(e){}PR.list.push({id,name:o.name,pno:o.pno||'',cloud:null});PR.active=id;prSave();load();UI.view='home';render();toast('Project created');autoCloud(false)})}
 function editProject(id){if(id!==PR.active){persist();PR.active=id;prSave();load()}const P=S.project;form('Edit project',PFLD,P,o=>{projSave(o);render();toast('Project saved')})}
 function deleteProject(id){const p=PR.list.find(x=>x.id===id);if(!p)return;
- ask('Remove "'+p.name+'" from this device?'+(p.cloud?' Its cloud copy stays safe and can be opened again.':' This cannot be undone.'),()=>{
-  let D=null;try{D=JSON.parse(localStorage.getItem('sep_proj_'+id))}catch(e){}if(!p.cloud&&D)dropPics(photoIdsOf(D));
+ if(p.cloud&&p.cloud.role==='owner'&&AU){_uh('Remove "'+p.name+'"?\n\nThis phone only: it stays in your cloud and comes back when you restore.\nPhone and cloud list: it is also removed from your cloud list so it never comes back (use this for blank duplicates).',[['This phone only',()=>deleteProject1(id),'ghost'],['Phone and cloud list',async()=>{try{await fsCommit([wDel('users/'+AU.uid+'/memberships/'+p.cloud.pid)]);CL=(CL||[]).filter(c=>c.pid!==p.cloud.pid)}catch(e){toast(amsg(e));return}deleteProject1(id,1)},'bad'],['Cancel',()=>{},'ghost']]);return}
+ deleteProject1(id)}
+function doDel(id,p){let D=null;try{D=JSON.parse(localStorage.getItem('sep_proj_'+id))}catch(e){}if(!p.cloud&&D)dropPics(photoIdsOf(D));
   try{localStorage.removeItem('sep_proj_'+id);localStorage.removeItem(smKey(id))}catch(e){}
   PR.list=PR.list.filter(x=>x.id!==id);if(!PR.list.length)PR.list.push({id:'p'+uid(),name:'My Construction Site',cloud:null,ph:1});
-  if(PR.active===id)PR.active=PR.list[0].id;prSave();load();UI.view='proj';render();toast('Removed')},'Yes, remove')}
+  if(PR.active===id)PR.active=PR.list[0].id;prSave();load();UI.view='proj';render();toast('Removed')}
+function deleteProject1(id,skipAsk){const p=PR.list.find(x=>x.id===id);if(!p)return;
+ if(skipAsk){doDel(id,p);return}
+ ask('Remove "'+p.name+'" from this device?'+(p.cloud?' Its cloud copy stays safe and can be opened again.':' This cannot be undone.'),()=>doDel(id,p),'Yes, remove')}
 async function mkCode(role){const p=curP(),al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';crypto.getRandomValues(new Uint8Array(8)).forEach(b=>code+=al[b%al.length]);
  await fsCommit([wUp('joinCodes/'+code,{pid:p.cloud.pid,role,exp:Date.now()+7*864e5,pname:S.project.name,by:AU.uid})]);return code}
 let TM=null;
@@ -1635,10 +1659,10 @@ function deleteProject2(id){PR.list=PR.list.filter(x=>x.id!==id);try{localStorag
 
 /* --- backup of ALL projects --- */
 async function backupAllBytes(){persist();const ids=await idbS('photos','readonly',s=>s.getAllKeys()),photos={};
- for(const id of ids){const r=await getPhoto(id);if(r)photos[id]={d:await blobToDataURL(r.full),w:r.w,h:r.h}}
+ for(const id of ids){try{const r=await getPhoto(id);if(!r)continue;if(r.file)photos[id]={a:await blobToDataURL(r.file),name:r.name,type:r.type,size:r.size};else if(r.full)photos[id]={d:await blobToDataURL(r.full),w:r.w,h:r.h}}catch(e){}}
  const projects=PR.list.map(p=>{let D=null;try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}return{id:p.id,name:p.name,data:D}}).filter(x=>x.data);
  return new TextEncoder().encode(JSON.stringify({v:3,projects,photos}))}
-async function restoreAll(d){if(d.photos)for(const id in d.photos){const x=d.photos[id],blob=dataURLToBlob(x.d),bmp=await bitmapOf(blob),t=await scaled(bmp,240,.7);await putPhoto(id,{full:blob,thumb:t.blob,w:x.w,h:x.h,at:Date.now()})}
+async function restoreAll(d){if(d.photos)for(const id in d.photos){const x=d.photos[id];if(x.a){try{await putPhoto(id,{file:dataURLToBlob(x.a,x.type||'application/octet-stream'),name:x.name,type:x.type,size:x.size})}catch(e){}continue}const blob=dataURLToBlob(x.d),bmp=await bitmapOf(blob),t=await scaled(bmp,240,.7);await putPhoto(id,{full:blob,thumb:t.blob,w:x.w,h:x.h,at:Date.now()})}
  for(const pr of d.projects){const id='p'+uid();try{localStorage.setItem('sep_proj_'+id,JSON.stringify(pr.data))}catch(e){}PR.list.push({id,name:pr.name||(pr.data.project&&pr.data.project.name)||'Project',cloud:null})}
  prSave();load()}
 
@@ -1665,10 +1689,10 @@ function vProj0(){if(AU&&cloudOn()&&CL===null){CL=[];loadCL()}
  if(!PV().length)h+='<div class="card"><b>No project yet</b><div class="sm mute" style="margin:4px 0 8px">Projects are never added automatically. Tap + New and enter the project details.</div></div>';
  h+=PV().map(p=>{const on=p.id===PR.active,r=p.cloud?p.cloud.role:'';
   return '<div class="card pj'+(on?' on':'')+'"><div class="row"><div class="sp" data-a="openProj" data-p="'+p.id+'"><b>'+esc(p.name)+'</b>'+stChip(p.status)+'<div class="xs mute">'+(p.pno?'No. '+esc(p.pno)+' · ':'')+(p.cloud?'☁ Cloud · '+r:'📱 This device only')+(on?' · open now':'')+'</div></div>'+(on?'<span class="chip ok">Open</span>':'<button class="btn sm" data-a="openProj" data-p="'+p.id+'">Open</button>')+'</div>'
-  +'<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm ghost" data-a="editProj" data-p="'+p.id+'">✏ Edit</button>'+(p.cloud?(r==='owner'?'<button class="btn sm ghost" data-a="team" data-p="'+p.id+'">👥 Team and invite</button>':'<button class="btn sm ghost" data-a="team" data-p="'+p.id+'">👥 Team</button>'):'<button class="btn sm ghost" data-a="toCloud" data-p="'+p.id+'">☁ Upload to cloud</button>')
+  +'<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm ghost" data-a="editProj" data-p="'+p.id+'">✏ Edit</button>'+(p.cloud?(r==='owner'?'<button class="btn sm ghost" data-a="team" data-p="'+p.id+'">👥 Team and invite</button><button class="btn sm ghost" data-a="repairProj" data-p="'+p.id+'">⟳ Repair from cloud</button>':'<button class="btn sm ghost" data-a="team" data-p="'+p.id+'">👥 Team</button>'):'<button class="btn sm ghost" data-a="toCloud" data-p="'+p.id+'">☁ Upload to cloud</button>')
   +'<button class="btn sm ghost" data-a="'+(p.cloud&&r!=='owner'?'leaveProj':'delProj')+'" data-p="'+p.id+'">'+(p.cloud&&r!=='owner'?'Leave':'Remove')+'</button></div></div>'}).join('');
  const more=(CL||[]).filter(c=>!PR.list.some(p=>p.cloud&&p.cloud.pid===c.pid));
- if(more.length)h+='<h2>In your cloud, not on this device</h2>'+more.map(c=>'<div class="card row"><div class="sp"><b>'+esc(c.name)+'</b><div class="xs mute">☁ '+esc(c.role)+'</div></div><button class="btn sm" data-a="openCloud" data-p="'+c.pid+'">Open here</button></div>').join('');
+ if(more.length){const dups=more.filter(c=>/^my construction site$/i.test((c.name||'').trim()));h+='<h2>In your cloud, not on this device</h2>'+(dups.length?'<div class="card"><div class="sm">'+dups.length+' blank old "My Construction Site" '+(dups.length>1?'entries are':'entry is')+' in your cloud.</div><button class="btn sm bad" style="margin-top:6px" data-a="forgetDups">🧹 Clean them up</button></div>':'')+more.map(c=>'<div class="card row"><div class="sp"><b>'+esc(c.name)+'</b><div class="xs mute">☁ '+esc(c.role)+'</div></div><button class="btn sm" data-a="openCloud" data-p="'+c.pid+'">Open here</button><button class="btn sm ghost" data-a="forgetCloud" data-p="'+c.pid+'">✕</button></div>').join('')}
  if(!AU)h+='<div class="card" style="margin-top:10px"><b>Use on all your phones and share with a team</b><div class="sm mute" style="margin:4px 0 8px">Sign in to back up each project in the cloud, open it from anywhere and invite site staff.</div><button class="btn sm" data-a="go" data-p="acct">Sign in or create account</button></div>';
  return h+devFoot()}
 function vAcct(){const c=cloudOn();let h='';
@@ -1692,7 +1716,10 @@ Object.assign(A,{
  sharecode:c=>shareText(joinMsg(c)),copycode:c=>copy(joinMsg(c)),
  mrole:async p=>{const a=p.split('|'),m=TM.ms.find(x=>x.uid===a[0]);if(!m)return;try{await fsCommit([wUp('projects/'+TM.pid+'/members/'+a[0],Object.assign({},m,{role:a[1]}))]);m.role=a[1];drawTeam()}catch(e){toast(amsg(e))}},
  mrem:p=>ask('Remove this person from the project?',async()=>{try{await fsCommit([wDel('projects/'+TM.pid+'/members/'+p)]);TM.ms=TM.ms.filter(x=>x.uid!==p);drawTeam()}catch(e){toast(amsg(e));drawTeam()}},'Yes, remove'),
+ repairProj:id=>{const p=PR.list.find(x=>x.id===id);if(!p||!p.cloud)return;ask('Download this project again from your cloud copy? Nothing in the cloud is changed or deleted.',async()=>{try{toast('Downloading…');if(id!==PR.active){persist();PR.active=id;prSave();load()}smSave(id,{snap:{},lastPull:0,photos:{}});await syncProject(p,true);persist();load();render();toast('Done')}catch(e){toast(amsg(e))}},'Yes, download')},
  openCloud:p=>openCloud(p),
+ forgetCloud:p=>ask('Remove this entry from your cloud list? Nothing on this phone is touched.',async()=>{try{await fsCommit([wDel('users/'+AU.uid+'/memberships/'+p)]);CL=(CL||[]).filter(c=>c.pid!==p);toast('Removed');render()}catch(e){toast(amsg(e))}},'Yes, remove'),
+ forgetDups:()=>{const d=(CL||[]).filter(c=>!PR.list.some(p=>p.cloud&&p.cloud.pid===c.pid)&&/^my construction site$/i.test((c.name||'').trim()));ask('Remove '+d.length+' blank "My Construction Site" entries from your cloud list? Your real projects are not touched.',async()=>{try{await fsCommit(d.map(c=>wDel('users/'+AU.uid+'/memberships/'+c.pid)));CL=(CL||[]).filter(c=>!d.some(x=>x.pid===c.pid));toast('Cleaned');render()}catch(e){toast(amsg(e))}},'Yes, clean')},
  amode:p=>{UI.am=p;render()},
  saveCfg:()=>{const k=$('#fb_key').value.trim(),i=$('#fb_pid').value.trim();if(!k||!i){toast('Enter both values');return}try{localStorage.setItem('sep_fbcfg',JSON.stringify({apiKey:k,projectId:i}))}catch(e){}render()},
  clearCfg:()=>ask('Change the Firebase project? You will be signed out.',()=>{setAU(null);try{localStorage.removeItem('sep_fbcfg')}catch(e){}CL=null;render()},'Yes, change'),
@@ -1701,7 +1728,7 @@ Object.assign(A,{
  forgot:async()=>{const em=$('#ac_email').value.trim();if(!em){toast('Type your email first');return}try{await resetPw(em);toast('Password reset email sent')}catch(e){toast(amsg(e))}},
  signOut:()=>ask('Sign out? Cloud projects stay on this device and will sync after you sign in again.',()=>{setAU(null);CL=null;render()},'Yes, sign out'),
  syncNow:()=>syncNow(true),netTest:()=>{UI.diag='Testing…';render();netTest()},
- bkAll:async p=>{toast('Preparing backup…');try{const by=await backupAllBytes();await deliver('SiteEngineerPro-ALL-projects-'+today()+'.json',by,'application/json',p)}catch(e){toast('Backup failed')}},
+ bkAll:async p=>{toast('Preparing backup…');try{const by=await backupAllBytes();await deliver('SiteEngineerPro-ALL-projects-'+today()+'.json',by,'application/json',p)}catch(e){toast('Backup failed: '+((e&&e.message)||e))}},
  wipeAll:()=>ask('Erase EVERYTHING on this device (all projects, photos, sign-in)? Cloud copies are not touched.',()=>{idbS('photos','readwrite',s=>s.clear()).catch(()=>{});urlCache.clear();imgCache.clear();try{Object.keys(localStorage).filter(k=>/^sep_|^site_engineer/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}AU=null;CL=null;prLoad();load();toast('Everything erased');go('home')})
 });
 
@@ -1817,7 +1844,7 @@ Object.assign(A,{
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='2.11.1',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='2.11.2',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
@@ -1961,7 +1988,7 @@ Object.assign(A,{
   if(b)b.classList.remove('spin');render();toast(AU&&cloudOn()?(SY.st==='err'?SY.msg:'Synced'):'Refreshed')},
  exitAsk:()=>ask('Exit Site Engineer Pro?',()=>exitApp(),'Exit'),
  asort:p=>{UI.asort=p;render()},
- pjOpen:async id=>{try{const r=await getPhoto(id),f=(S.project.files||[]).find(x=>x.id===id);if(!r||!r.file){toast('File not found');return}const by=new Uint8Array(await r.file.arrayBuffer());await deliver(f?f.name:r.name,by,r.type||'application/octet-stream')}catch(e){toast('Could not open the file')}},
+ pjOpen:async id=>{try{const r=await getPhoto(id),f=(S.project.files||[]).find(x=>x.id===id);if(!r||!r.file){toast('File not found');return}const nm=f?f.name:r.name;if(CAP()){const by=new Uint8Array(await r.file.arrayBuffer());await deliver(nm,by,r.type||'application/octet-stream','share')}else{const u=URL.createObjectURL(r.file);openUrl(u);setTimeout(()=>URL.revokeObjectURL(u),60000)}}catch(e){toast('Could not open the file')}},
  pjDel:id=>ask('Remove this attachment?',()=>{S.project.files=(S.project.files||[]).filter(x=>x.id!==id);dropPics([id]);save();render()},'Remove'),
  pinGps:async()=>{toast('Getting your location…');const g=await getPos(9000,true);if(!g){toast('Location not available. Allow location for the app.');return}S.project.lat=+g.lat.toFixed(6);S.project.lng=+g.lon.toFixed(6);save();render();toast('Location pinned')},
  pinPaste:()=>form('Paste map link or coordinates',[{k:'link',l:'Google Maps link, or  lat, lng  (e.g. 33.6844, 73.0479)',r:1}],{},o=>{const t=decodeURIComponent(o.link),m=/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(t)||/[?&](?:q|query|ll)=(-?\d+\.\d+)[, ]+(-?\d+\.\d+)/.exec(t)||/(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(t);if(!m){toast('No coordinates found in that text');return}S.project.lat=+m[1];S.project.lng=+m[2];save();render();toast('Location pinned')}),
@@ -2055,7 +2082,7 @@ async function permPaint(){const el=document.getElementById('perm');if(!el)retur
  +info('✉','SMS','Not used. Share buttons open WhatsApp or your messages app; you press send.','<span class="chip">Not used</span>')
  +info('🎵','Music and audio','Not used. The microphone is only for team meetings.','<span class="chip">Not used</span>')
  +info('📎','Additional: email and files','You choose each file or email yourself through your phone share sheet. The app gets no wider access.','<span class="chip">On request</span>');el.innerHTML=h}
-async function permAsk(k){try{if(k==='cam'||k==='mic'){const s=await navigator.mediaDevices.getUserMedia(k==='cam'?{video:true}:{audio:true});s.getTracks().forEach(t=>t.stop())}else if(k==='loc'){await getPos(8000,true)}else if(k==='notif'){const P=CAP();if(P&&P.LocalNotifications)await P.LocalNotifications.requestPermissions();else if(window.Notification)await Notification.requestPermission()}else if(k==='store'){const ok=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false;toast(ok?'Data will be kept':'Your phone decides when to clear; back up regularly')}}catch(e){toast('Permission was not given')}permPaint()}
+async function permAsk(k){try{const pn={cam:'camera',mic:'microphone',loc:'geolocation',notif:'notifications'}[k];if(pn){let st='';try{st=(await navigator.permissions.query({name:pn})).state}catch(e){}if(st==='denied'){toast('Blocked. Open phone Settings → Apps → Site Engineer Pro → Permissions and turn it on');return}}if(k==='cam'||k==='mic'){const s=await navigator.mediaDevices.getUserMedia(k==='cam'?{video:true}:{audio:true});s.getTracks().forEach(t=>t.stop())}else if(k==='loc'){await getPos(8000,true)}else if(k==='notif'){const P=CAP();if(P&&P.LocalNotifications)await P.LocalNotifications.requestPermissions();else if(window.Notification)await Notification.requestPermission()}else if(k==='store'){const ok=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false;toast(ok?'Data will be kept':'Your phone decides when to clear; back up regularly')}}catch(e){toast('Permission was not given')}permPaint()}
 function applyFs(){try{document.body.style.zoom=((PREF.fs||100)/100)}catch(e){}}
 /* AI assistant (Google Gemini, user's own free key) */
 let CHAT=[];try{CHAT=JSON.parse(localStorage.getItem('sep_chat')||'[]')}catch(e){}let CHB=false;
@@ -2100,19 +2127,27 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.class
  if(t.id==='se_q'){SE.q=t.value;SE.mid=null;SE.cat=null;seList();seSum();return}
  if(t.id==='se_u')SE.unit=t.value;seSum()});
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('cvi')){CV.v=e.target.value;cvRun()}});
-document.addEventListener('click',e=>{if(e.target.id==='modal'){closeM();return}const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.p,t)});
-document.addEventListener('change',e=>{const t=e.target.closest('[data-c]');if(t&&C[t.dataset.c])C[t.dataset.c](t.dataset.p,t)});
+document.addEventListener('click',e=>{if(e.target.id==='modal'){closeM();return}const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a]){try{const r=A[t.dataset.a](t.dataset.p,t);if(r&&r.catch)r.catch(er=>toast('Error: '+((er&&er.message)||er)))}catch(er){toast('Error: '+((er&&er.message)||er))}}});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-c]');if(t&&C[t.dataset.c]){try{const r=C[t.dataset.c](t.dataset.p,t);if(r&&r.catch)r.catch(er=>toast('Error: '+((er&&er.message)||er)))}catch(er){toast('Error: '+((er&&er.message)||er))}}});
 document.addEventListener('input',e=>{if(e.target.classList.contains('ci'))calcRun();if(e.target.id==='sq'){const v=e.target.value.toLowerCase();document.querySelectorAll('[data-s]').forEach(c=>c.style.display=c.dataset.s.includes(v)?'':'none')}});
 document.addEventListener('change',e=>{if(e.target.classList.contains('ci'))calcRun();const k=e.target.dataset&&e.target.dataset.pf;if(k){addPhotos(k,e.target.files)}});
 
 /* ---------- forms ---------- */
 function subForm(s){form(s?'Edit sub-contractor':'Add sub-contractor',[{k:'name',l:'Name / company',r:1},{k:'work',l:'Scope of work (e.g. Plumbing, Tiling)'},{k:'phone',l:'Mobile',t:'mob'},{k:'contract',l:'Lump-sum contract amount (optional if using unit rates)',t:'number'}],s,o=>{if(s)Object.assign(s,o);else S.subs.push({id:uid(),...o});save();render()},s&&(()=>{S.subs=S.subs.filter(x=>x.id!==s.id);S.subpay=S.subpay.filter(p=>p.sid!==s.id);S.meas=S.meas.filter(p=>p.sid!==s.id);save();go('sub')}))}
 function subPayForm(sid,p){form(p?'Edit payment':'Record payment',[{k:'date',l:'Date',t:'date',d:today()},{k:'type',l:'Payment type',t:'select',o:['Advance','Running bill','Final payment','Retention release','Other']},{k:'amt',l:'Amount',t:'number',r:1},{k:'mode',l:'Mode',t:'select',o:['Cash','Bank transfer','Cheque','Online']},{k:'ref',l:'Cheque / reference no.'},{k:'note',l:'Work covered / note'}],p,o=>{if(p)Object.assign(p,o);else S.subpay.push({id:uid(),sid,...o});save();toast('Payment recorded');render()},p&&(()=>{S.subpay=S.subpay.filter(x=>x.id!==p.id);save();render()}))}
+const WCATS=[['labour','Labour'],['staff','Staff'],['skilled','Skilled worker'],['subc','Sub-contractor labour']],CATC={labour:'L',staff:'S',skilled:'K',subc:'C'};
+const wcat=w=>WCATS.some(x=>x[0]===w.cat)?w.cat:'labour',wcatL=w=>(WCATS.find(x=>x[0]===wcat(w))||[0,'Labour'])[1];
+function buildId(o,w){const P=S.project,pp=((P.pid||'').replace(/[^A-Za-z0-9]/g,'').slice(-4)||'0000').toUpperCase(),
+ si=o.sid?String(Math.max(0,(S.subs||[]).findIndex(x=>x.id===o.sid))+1).padStart(2,'0'):'00',
+ tr=(String(o.trade||'').replace(/[^A-Za-z]/g,'').slice(0,2)||'XX').toUpperCase(),
+ ph=dg(o.phone).slice(-2).padStart(2,'0'),cn=dg(o.cnic).slice(-2).padStart(2,'0'),bl=String(o.blood||'').replace('+','P').replace('-','N')||'X',
+ pre=(CATC[o.cat]||'L')+pp+'-'+si+tr,used=new Set(S.workers.filter(x=>!w||x.id!==w.id).map(x=>String(x.code||'').toLowerCase()));let n=1,id;
+ do{id=pre+'-'+String(n++).padStart(3,'0')+'-'+ph+cn+bl}while(used.has(id.toLowerCase()));return id}
 const nextCode=()=>{let m=0;S.workers.forEach(w=>{const r=/^W-(\d+)$/i.exec(w.code||'');if(r)m=Math.max(m,+r[1])});return 'W-'+String(m+1).padStart(3,'0')};
-function workerForm(w){form(w?'Edit worker':'Add worker',[{k:'code',l:'Worker ID (unique)',d:nextCode(),r:1},{k:'name',l:'Name',r:1},{k:'trade',l:'Trade (mason, helper, carpenter…)'},{k:'cnic',l:'CNIC / ID card no. (optional)',t:'cnic'},{k:'phone',l:'Mobile',t:'mob'},{k:'rate',l:'Daily rate',t:'number',r:1},{k:'pics',t:'photos',l:'Worker photo',max:1},{k:'idpics',t:'photos',l:'ID card photo (front / back)',max:2},{k:'address',l:'Home address'},{k:'blood',l:'Blood group',t:'select',o:['','A+','A-','B+','B-','O+','O-','AB+','AB-']},{k:'emerg',l:'Emergency contact',t:'mob'},{k:'docsel',t:'checks',l:'Documents to keep (optional)',o:DOCT},{k:'d_police',t:'photos',l:'Police verification (photos)',max:4,if:'police'},{k:'d_cv',t:'photos',l:'CV / resume (photos)',max:4,if:'cv'},{k:'d_pec',t:'photos',l:'PEC card (photos)',max:2,if:'pec'},{k:'d_other',t:'photos',l:'Other cards / certificates (photos)',max:4,if:'other'}],WV(w),
+function workerForm(w){form(w?'Edit worker':'Add worker',[{k:'cat',l:'Category',t:'select',o:WCATS},{k:'sid',l:'Sub-contractor (for sub-contractor labour)',t:'select',o:[['','None']].concat((S.subs||[]).map(x=>[x.id,x.name]))},{k:'name',l:'Name',r:1},{k:'trade',l:'Designation / trade (mason, helper, engineer…)'},{k:'code',l:'Unique ID (leave empty to build it automatically from category, project, trade, phone, CNIC, blood group)',d:''},{k:'cnic',l:'CNIC / ID card no. (optional)',t:'cnic'},{k:'phone',l:'Mobile',t:'mob'},{k:'rate',l:'Daily rate',t:'number',r:1},{k:'pics',t:'photos',l:'Worker photo',max:1},{k:'idpics',t:'photos',l:'ID card photo (front / back)',max:2},{k:'address',l:'Home address'},{k:'blood',l:'Blood group',t:'select',o:['','A+','A-','B+','B-','O+','O-','AB+','AB-']},{k:'emerg',l:'Emergency contact',t:'mob'},{k:'docsel',t:'checks',l:'Documents to keep (optional)',o:DOCT},{k:'d_police',t:'photos',l:'Police verification (photos)',max:4,if:'police'},{k:'d_cv',t:'photos',l:'CV / resume (photos)',max:4,if:'cv'},{k:'d_pec',t:'photos',l:'PEC card (photos)',max:2,if:'pec'},{k:'d_other',t:'photos',l:'Other cards / certificates (photos)',max:4,if:'other'}],WV(w),
  o=>{o=wDocs(o,w);if(w)Object.assign(w,o);else S.workers.push({id:uid(),...o});save();render()},
  w&&(()=>{dropPics((w.pics||[]).concat(w.idpics||[],...(w.docs||[]).map(d=>d.pics)));S.workers=S.workers.filter(x=>x.id!==w.id);save();render()}),
- o=>{const nm=x=>String(x||'').replace(/[\s-]/g,'').toLowerCase();
+ o=>{const nm=x=>String(x||'').replace(/[\s-]/g,'').toLowerCase();if(!String(o.code||'').trim())o.code=buildId(o,w);
   for(const x of S.workers){if(w&&x.id===w.id)continue;if(nm(x.code)===nm(o.code))return 'Worker ID '+o.code+' is already used by '+x.name;if(o.cnic&&nm(x.cnic)===nm(o.cnic))return 'This CNIC / ID number is already registered to '+x.name}return ''})}
 function expForm(e){form(e?'Edit expense':'Add expense',[{k:'date',l:'Date',t:'date',d:today()},{k:'cat',l:'Category',t:'select',o:['Material purchase','Transport','Equipment rental','Fuel','Food and tea','Contractor payment','Safety items','Miscellaneous']},{k:'desc',l:'Description'},{k:'amt',l:'Amount',t:'number',r:1}],e,o=>{if(e)Object.assign(e,o);else S.expenses.push({id:uid(),...o});save();render()},e&&(()=>{S.expenses=S.expenses.filter(x=>x.id!==e.id);save();render()}))}
 function matForm(m){form(m?'Edit material':'Add material',[{k:'name',l:'Material name',r:1},{k:'unit',l:'Unit (bag, cft, kg, nos, m³)',r:1},{k:'min',l:'Minimum stock level (low alert)',t:'number'},{k:'opening',l:'Opening stock',t:'number'},{k:'pics',t:'photos',l:'Material photo',max:3}],m,o=>{if(m)Object.assign(m,o);else S.materials.push({id:uid(),on:true,...o});save();render()},m&&(()=>{dropPics(m.pics);S.stock.filter(t=>t.mid===m.id).forEach(t=>dropPics(t.pics));S.materials=S.materials.filter(x=>x.id!==m.id);S.stock=S.stock.filter(t=>t.mid!==m.id);save();render()}))}

@@ -1,14 +1,9 @@
-- Date format: choose DD/MM/YYYY, MM/DD/YYYY or YYYY/MM/DD and the separator (/ - .) in Settings
-- Phone numbers now show the country code with 3xx-xxxxxxx (no leading 0)
-- Pick a phone number from your contacts with the 📇 button (where your phone supports it)
-- Materials: one tap line to choose a material instead of a long checkbox list
-- Project details: unique project ID, work order date and amount, site engineer name
-- Project attachments (PDF, Excel, Word, PowerPoint, text) and a map with a location pin
-- Meeting app setting: choose Jitsi, Google Meet, Zoom or Teams once
-- Permissions list extended (contacts, storage, call logs, SMS, audio, files)
-- What is new list shown here when an update is ready
-- Safer updates: data is saved before installing; Yes, Later or No
-- Projects and profile now sync to your account automatically after you sign in or create a project
-- Signing in on a new phone brings back your projects, details and profile without typing again
-- Updates install over the old app; no uninstall needed
-- Update check works even when GitHub is busy (error 403)
+Site Engineer Pro v2.11.2 (fixes)
+- Safer cloud sync: a blank project can no longer overwrite the details saved in your cloud. Details come back automatically.
+- New button "Repair from cloud" on every cloud project (downloads it again, changes nothing in the cloud).
+- Remove a project from the phone only, or from the phone and your cloud list (use for blank duplicates). "Clean them up" removes old blank copies.
+- Backup now works when a project has attached files; restore brings the files back.
+- Attachment Open now opens the share sheet. Blocked permissions explain how to turn them on.
+- If any button fails, the app shows the error instead of doing nothing.
+- New: labour, staff, skilled and sub-contractor categories, unique worker ID with a real barcode, and attendance by scanning the ID.
+- Includes v2.11.1: date format, phone format, project map pin, attachments, meeting provider, auto cloud sync, safer updates.
