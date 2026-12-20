@@ -11,3 +11,4 @@
 - Projects and profile now sync to your account automatically after you sign in or create a project
 - Signing in on a new phone brings back your projects, details and profile without typing again
 - Updates install over the old app; no uninstall needed
+- Update check works even when GitHub is busy (error 403)

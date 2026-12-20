@@ -1817,7 +1817,7 @@ Object.assign(A,{
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='2.11.0',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='2.11.1',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
@@ -1825,10 +1825,12 @@ function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},m
 let UPD=null;
 const vcmp=(a,b)=>{const x=String(a).replace(/^v/,'').split('.').map(Number),y=String(b).replace(/^v/,'').split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0};
 async function checkUpdate(manual){UPD={st:'chk'};if(manual)render();
- try{const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
-  if(r.status===404)UPD={st:'none'};else if(!r.ok)throw new Error('GitHub answered '+r.status);
-  else{const j=await r.json(),ap=(j.assets||[]).find(a=>/\.apk$/i.test(a.name||''));
-   UPD={st:vcmp(j.tag_name,APP_VER)>0?'new':'ok',ver:String(j.tag_name||'').replace(/^v/,''),url:ap?ap.browser_download_url:j.html_url,notes:j.body||'',at:j.published_at||'',size:ap?ap.size:0}}}
+ try{let R=null;
+  try{const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+   if(r.status===404)R={none:1};else if(!r.ok)throw new Error(r.status===403||r.status===429?'GitHub is busy right now (too many checks from this network). Please try again in a while.':'GitHub answered '+r.status);
+   else{const j=await r.json(),ap=(j.assets||[]).find(a=>/\.apk$/i.test(a.name||''));R={ver:String(j.tag_name||'').replace(/^v/,''),url:ap?ap.browser_download_url:j.html_url,notes:j.body||'',at:j.published_at||'',size:ap?ap.size:0}}}
+  catch(e1){let ok=false;try{const r2=await fetch('https://raw.githubusercontent.com/'+REPO+'/main/version.json?t='+Date.now());if(r2.ok){const j=await r2.json();if(j&&j.version&&j.url){R={ver:String(j.version).replace(/^v/,''),url:j.url,notes:j.notes||'',at:j.at||'',size:j.size||0};ok=true}}}catch(e2){}if(!ok)throw e1}
+  if(R.none)UPD={st:'none'};else UPD={st:vcmp(R.ver,APP_VER)>0?'new':'ok',ver:R.ver,url:R.url,notes:R.notes,at:R.at,size:R.size}}
  catch(e){UPD={st:'err',msg:/Failed to fetch|NetworkError|Load failed/i.test(String(e))?'No internet connection':String(e&&e.message||e)}}
  try{localStorage.setItem('sep_updchk',String(Date.now()))}catch(e){}
  if(UI.view==='upd')render();else if(UPD.st==='new'&&!manual)updPopup()}
