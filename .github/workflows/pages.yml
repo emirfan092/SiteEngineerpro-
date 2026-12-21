@@ -2,7 +2,7 @@ name: Publish web version
 on:
   push:
     branches: [main, master]
-    paths: ['index.html', 'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', '.github/workflows/pages.yml']
+    paths: ['index.html', 'get.html', 'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir _site
-          for f in index.html manifest.webmanifest sw.js icon-192.png icon-512.png; do
+          for f in index.html get.html manifest.webmanifest sw.js icon-192.png icon-512.png; do
             if [ -f "$f" ]; then cp "$f" _site/; else echo "Missing file: $f"; fi
           done
           touch _site/.nojekyll
