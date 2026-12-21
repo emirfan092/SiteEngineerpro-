@@ -30,6 +30,19 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid == uid;
     }
 
+    // unique usernames: anyone signed in can check a name; only the owner can claim or release it
+    match /usernames/{name} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // user counter: each signed-in phone writes only its own heartbeat; signed-in users can read the counts
+    match /presence/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
     // invite codes (8 random characters, valid 7 days)
     match /joinCodes/{code} {
       allow get: if signedIn();

@@ -1006,7 +1006,7 @@ function vSettings(){const P=S.project;
  +rowB('go','upd','⬆️','App update',(UPD&&UPD.st==='new')?'New version v'+UPD.ver+' is available':'Check for a new version')
  +rowB('go','contact','📞','Contact us','WhatsApp, call, email')
  +rowB('go','rate','⭐','Feedback and rating','Give stars and write a review')+'</div>'
- +'<div class="card"><b>About</b><div class="sm mute" style="margin-top:4px">Site Engineer Pro v'+APP_VER+'<br>Developer: <b style="color:var(--ink)">'+DEV+'</b></div></div>'
+ +'<div class="card"><b>About</b><div class="sm mute" style="margin-top:4px">Site Engineer Pro v'+APP_VER+'<br>Developer: <b style="color:var(--ink)">'+DEV+'</b></div></div>'+statsCard()
   
  +devFoot()}
 const V={home:[vHome,'Dashboard'],labour:[vLabour,'Labour'],stock:[vStock,'Material stock'],site:[vSite,'Site activities'],more:[vMore,'More'],deliv:[vDeliv,'Deliveries'],check:[vCheck,'Checklists'],insp:[vInsp,'Inspection'],calc:[vCalc,'Material calculator'],report:[vReport,'Daily report'],settings:[vSettings,'Settings'],sub:[vSub,'Sub-contractors'],subd:[vSubD,'Sub-contractor'],supp:[vSupp,'Suppliers'],days:[vDays,'Daily folder'],dayd:[vDayD,'Day files']};
@@ -1663,7 +1663,7 @@ async function backupAllBytes(){persist();const ids=await idbS('photos','readonl
  const projects=PR.list.map(p=>{let D=null;try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}return{id:p.id,name:p.name,data:D}}).filter(x=>x.data);
  return new TextEncoder().encode(JSON.stringify({v:3,projects,photos}))}
 async function restoreAll(d){if(d.photos)for(const id in d.photos){const x=d.photos[id];if(x.a){try{await putPhoto(id,{file:dataURLToBlob(x.a,x.type||'application/octet-stream'),name:x.name,type:x.type,size:x.size})}catch(e){}continue}const blob=dataURLToBlob(x.d),bmp=await bitmapOf(blob),t=await scaled(bmp,240,.7);await putPhoto(id,{full:blob,thumb:t.blob,w:x.w,h:x.h,at:Date.now()})}
- for(const pr of d.projects){const id='p'+uid();try{localStorage.setItem('sep_proj_'+id,JSON.stringify(pr.data))}catch(e){}PR.list.push({id,name:pr.name||(pr.data.project&&pr.data.project.name)||'Project',cloud:null})}
+ for(const pr of d.projects){const id='p'+uid();try{localStorage.setItem('sep_proj_'+id,JSON.stringify(pr.data))}catch(e){}PR.list.push({id,name:pr.name||(pr.data.project&&pr.data.project.name)||'Project',cloud:null,local:1})}
  prSave();load()}
 
 async function netTest(){const c=cfg(),out=['Page: '+location.protocol+'//'+(location.host||'(local file)')+' · online='+navigator.onLine];
@@ -1685,7 +1685,7 @@ function pjFiles(P){const L=P.files||[];return '<div style="margin-top:10px"><b 
  +'<label class="btn sm ghost" style="display:inline-block;margin-top:6px">➕ Add file<input type="file" accept="'+ATTX+'" data-c="pjFile" style="display:none"></label></div>'}
 function vProj(){return projDetails()+meetCard()+vProj0()}
 function vProj0(){if(AU&&cloudOn()&&CL===null){CL=[];loadCL()}
- let h='<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><h2 class="sp" style="margin:0">My projects ('+PV().length+')</h2><button class="btn sm" data-a="newProj">+ New</button><button class="btn sm ghost" data-a="joinProj">Join with code</button>'+(AU?'<button class="btn sm ghost" data-a="pullAcc">↻ Restore mine</button>':'')+'</div>';
+ let h='<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><h2 class="sp" style="margin:0">My projects ('+PV().length+')</h2><button class="btn sm" data-a="newProj">+ New</button><button class="btn sm ghost" data-a="joinProj">Join with code</button>'+(PV().length>1||((CL||[]).length>PV().filter(p=>p.cloud).length)?'<button class="btn sm ghost" data-a="tidyOpen">🧹 Tidy</button>':'')+''+(AU?'<button class="btn sm ghost" data-a="pullAcc">↻ Restore mine</button>':'')+'</div>';
  if(!PV().length)h+='<div class="card"><b>No project yet</b><div class="sm mute" style="margin:4px 0 8px">Projects are never added automatically. Tap + New and enter the project details.</div></div>';
  h+=PV().map(p=>{const on=p.id===PR.active,r=p.cloud?p.cloud.role:'';
   return '<div class="card pj'+(on?' on':'')+'"><div class="row"><div class="sp" data-a="openProj" data-p="'+p.id+'"><b>'+esc(p.name)+'</b>'+stChip(p.status)+'<div class="xs mute">'+(p.pno?'No. '+esc(p.pno)+' · ':'')+(p.cloud?'☁ Cloud · '+r:'📱 This device only')+(on?' · open now':'')+'</div></div>'+(on?'<span class="chip ok">Open</span>':'<button class="btn sm" data-a="openProj" data-p="'+p.id+'">Open</button>')+'</div>'
@@ -1703,6 +1703,7 @@ function vAcct(){const c=cloudOn();let h='';
  else{const p=curP();h+='<div class="card"><b>'+esc(AU.name||AU.email)+'</b>'+loggedLine()+'<div class="row" style="margin-top:10px"><button class="btn sm ghost sp" data-a="go" data-p="proj">My projects</button><button class="btn sm ghost sp" data-a="go" data-p="prof">My profile</button><button class="btn sm bad sp" data-a="signOut">Sign out</button></div></div>'
   +'<div class="card"><b>Sync</b><div class="sm mute" style="margin:4px 0 8px">'+(p.cloud?'This project is in the cloud ('+esc(p.cloud.role)+'). '+esc(SY.msg||'Ready.'):'This project is only on this device. Upload it to back it up and share it.')+'</div>'+(p.cloud?'<button class="btn full" data-a="syncNow">Sync now</button>':'<button class="btn full" data-a="toCloud" data-p="'+p.id+'">☁ Upload this project to cloud</button>')+'</div>'}
  h+='<div class="card"><b>Backup of every project</b><div class="xs mute" style="margin:4px 0 8px">One file with all projects and photos. Restoring adds them as separate device-only projects.</div><div class="row"><button class="btn sm" data-a="bkAll" data-p="share">Share</button><button class="btn sm ghost" data-a="bkAll" data-p="save">Save</button></div></div>';
+ h+='<div class="card"><b>Automatic backup (always on)</b><div class="xs mute" style="margin:4px 0 8px">Every day the app saves all your projects to your phone (Documents/SiteEngineerPro/AutoBackup, last 7 days) and to your cloud account (last 3 days). '+(PREF.ablast?'Last backup: '+sd(ymd(new Date(PREF.ablast)))+' '+hm(new Date(PREF.ablast))+' ('+esc(PREF.abinfo||'')+').':'No backup yet.')+'</div><div class="row"><button class="btn sm" data-a="abNow">Back up now</button><button class="btn sm ghost" data-a="rpOpen">Restore points</button></div></div>';
  if(c)h+='<div class="card"><b>Connection check</b><div class="xs mute" style="margin:4px 0 8px">If sign-in says "No internet", tap this and send me the result.</div><button class="btn sm ghost" data-a="netTest">Test connection</button>'+(UI.diag?'<pre class="rep" style="margin-top:8px;white-space:pre-wrap">'+esc(UI.diag)+'</pre>':'')+'</div>';
  if(c)h+='<div class="card"><div class="xs mute">Cloud: <b>'+esc(cfg().projectId)+'</b>'+(CFG0.apiKey?'':' · <a href="#" data-a="clearCfg">change</a>')+'</div></div>';
  return h+devFoot()}
@@ -1717,6 +1718,8 @@ Object.assign(A,{
  mrole:async p=>{const a=p.split('|'),m=TM.ms.find(x=>x.uid===a[0]);if(!m)return;try{await fsCommit([wUp('projects/'+TM.pid+'/members/'+a[0],Object.assign({},m,{role:a[1]}))]);m.role=a[1];drawTeam()}catch(e){toast(amsg(e))}},
  mrem:p=>ask('Remove this person from the project?',async()=>{try{await fsCommit([wDel('projects/'+TM.pid+'/members/'+p)]);TM.ms=TM.ms.filter(x=>x.uid!==p);drawTeam()}catch(e){toast(amsg(e));drawTeam()}},'Yes, remove'),
  repairProj:id=>{const p=PR.list.find(x=>x.id===id);if(!p||!p.cloud)return;ask('Download this project again from your cloud copy? Nothing in the cloud is changed or deleted.',async()=>{try{toast('Downloading…');if(id!==PR.active){persist();PR.active=id;prSave();load()}smSave(id,{snap:{},lastPull:0,photos:{}});await syncProject(p,true);persist();load();render();toast('Done')}catch(e){toast(amsg(e))}},'Yes, download')},
+ abNow:async()=>{toast('Backing up…');await autoBackup(true);toast(PREF.abinfo?'Backed up: '+PREF.abinfo:'Backup could not be saved')},rpOpen:()=>rpList(),rpRestore:d=>rpRestore(d),
+ tidyOpen:()=>tidyOpen(),tidyGo:()=>tidyGo(),statsGo:()=>loadStats(),
  openCloud:p=>openCloud(p),
  forgetCloud:p=>ask('Remove this entry from your cloud list? Nothing on this phone is touched.',async()=>{try{await fsCommit([wDel('users/'+AU.uid+'/memberships/'+p)]);CL=(CL||[]).filter(c=>c.pid!==p);toast('Removed');render()}catch(e){toast(amsg(e))}},'Yes, remove'),
  forgetDups:()=>{const d=(CL||[]).filter(c=>!PR.list.some(p=>p.cloud&&p.cloud.pid===c.pid)&&/^my construction site$/i.test((c.name||'').trim()));ask('Remove '+d.length+' blank "My Construction Site" entries from your cloud list? Your real projects are not touched.',async()=>{try{await fsCommit(d.map(c=>wDel('users/'+AU.uid+'/memberships/'+c.pid)));CL=(CL||[]).filter(c=>!d.some(x=>x.pid===c.pid));toast('Cleaned');render()}catch(e){toast(amsg(e))}},'Yes, clean')},
@@ -1739,14 +1742,15 @@ const engN=()=>S.project.engineer||(PROF&&PROF.name)||'';
 function newEid(){const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';crypto.getRandomValues(new Uint8Array(6)).forEach(b=>c+=al[b%al.length]);return 'SEP-'+c}
 const ageOf=s=>{const b=parse(s),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
 const PFIELDS=[['designation','Designation'],['company','Company'],['dob','Date of birth'],['email','Email'],['phone','Phone / WhatsApp'],['cnic','CNIC / ID no.'],['pec','PEC reg. no.'],['qual','Qualification'],['exp','Experience (years)'],['blood','Blood group'],['city','City'],['address','Address'],['emerg','Emergency contact']];
+const unSlug=t=>String(t||'').toLowerCase().replace(/[^a-z0-9._]/g,'').slice(0,20);
 function profForm(){const P0=PROF||{};
- form(PROF?'Edit profile':'Create your profile',[{k:'pic',t:'photos',l:'Profile photo',max:1},{k:'name',l:'Full name',r:1},{k:'cardName',l:'ID card title (printed on the card)',d:'ENGINEER ID CARD'},{k:'designation',l:'Designation (Site Engineer, Project Manager…)'},{k:'company',l:'Company / employer'},{k:'dob',l:'Date of birth',t:'date'},{k:'email',l:'Email',t:'email'},{k:'phone',l:'Mobile / WhatsApp',t:'mob'},{k:'cnic',l:'CNIC / ID card no.',t:'cnic'},{k:'pec',l:'PEC registration no. (optional)'},{k:'qual',l:'Qualification (e.g. BSc Civil Engineering)'},{k:'exp',l:'Experience (years)',t:'number'},{k:'blood',l:'Blood group',t:'select',o:['','A+','A-','B+','B-','O+','O-','AB+','AB-']},{k:'city',l:'City'},{k:'address',l:'Address',t:'textarea',rows:2},{k:'emerg',l:'Emergency contact (name and phone)'},{k:'idpics',t:'photos',l:'CNIC / ID card photos (front, back)',max:2}],
-  Object.assign({email:AU?AU.email:''},P0),o=>{PROF=Object.assign({},P0,o,{eid:P0.eid||newEid(),t:Date.now(),uid:AU?AU.uid:(P0.uid||'')});profSave();profPush();render();toast('Profile saved')})}
+ form(PROF?'Edit profile':'Create your profile',[{k:'pic',t:'photos',l:'Profile photo',max:1},{k:'name',l:'Full name',r:1},{k:'uname',l:'Username (unique: small letters, numbers, . and _ only, 3 to 20)'},{k:'cardName',l:'ID card title (printed on the card)',d:'ENGINEER ID CARD'},{k:'designation',l:'Designation (Site Engineer, Project Manager…)'},{k:'company',l:'Company / employer'},{k:'dob',l:'Date of birth',t:'date'},{k:'email',l:'Email',t:'email'},{k:'phone',l:'Mobile / WhatsApp',t:'mob'},{k:'cnic',l:'CNIC / ID card no.',t:'cnic'},{k:'pec',l:'PEC registration no. (optional)'},{k:'qual',l:'Qualification (e.g. BSc Civil Engineering)'},{k:'exp',l:'Experience (years)',t:'number'},{k:'blood',l:'Blood group',t:'select',o:['','A+','A-','B+','B-','O+','O-','AB+','AB-']},{k:'city',l:'City'},{k:'address',l:'Address',t:'textarea',rows:2},{k:'emerg',l:'Emergency contact (name and phone)'},{k:'idpics',t:'photos',l:'CNIC / ID card photos (front, back)',max:2}],
+  Object.assign({email:AU?AU.email:'',uname:unSlug((P0.name||'').split(' ')[0])},P0),o=>{o.uname=unSlug(o.uname);if(o.uname&&o.uname.length<3){toast('Username needs at least 3 characters');o.uname=P0.uname||''}PROF=Object.assign({},P0,o,{eid:P0.eid||newEid(),t:Date.now(),uid:AU?AU.uid:(P0.uid||'')});profSave();profPush();render();toast('Profile saved')})}
 function vProf(){const P=PROF;
  if(!P)return '<div class="card" style="text-align:center"><div style="font-size:40px">👤</div><b>Create your engineer profile</b><div class="sm mute" style="margin:6px 0 12px">Photo, engineer ID, date of birth, email and more. Sign in to keep it in the cloud and use it on any phone.</div><button class="btn full" data-a="profEdit">Create profile</button></div>'+engCard()+devFoot();
  const av=P.pic&&P.pic[0]?'<img alt="" class="avatar" style="width:104px;height:104px;margin:0 auto;display:block" data-ph="'+P.pic[0]+'" data-a="viewPh" data-p="'+P.pic[0]+'|0">':'<div class="avatar ini" style="width:104px;height:104px;font-size:40px;margin:0 auto">'+esc((P.name||'?').trim().charAt(0).toUpperCase())+'</div>';
  const R=(l,v)=>v?'<div class="row" style="padding:8px 0;border-top:1px solid var(--line);align-items:flex-start"><span class="xs mute" style="min-width:112px">'+l+'</span><span class="sp" style="font-weight:600;word-break:break-word">'+esc(v)+'</span></div>':'';
- return '<div class="card" style="text-align:center">'+av+'<div style="margin:10px 0 2px;font-weight:800;font-size:20px">'+esc(P.name)+'</div><div class="sm mute">'+esc([P.designation,P.company].filter(Boolean).join(' · '))+'</div><div style="margin-top:8px"><span class="chip ok" style="font-size:13px">Engineer ID: '+esc(P.eid)+'</span></div></div>'
+ return '<div class="card" style="text-align:center">'+av+'<div style="margin:10px 0 2px;font-weight:800;font-size:20px">'+esc(P.name)+'</div>'+(P.uname?'<div class="sm" style="color:var(--mute,#667)">@'+esc(P.uname)+'</div>':'')+'<div class="sm mute">'+esc([P.designation,P.company].filter(Boolean).join(' · '))+'</div><div style="margin-top:8px"><span class="chip ok" style="font-size:13px">Engineer ID: '+esc(P.eid)+'</span></div></div>'
  +'<div class="card">'+R('Date of birth',P.dob?sdy(P.dob):'')+R('Age',P.dob?ageOf(P.dob)+' years':'')+R('Email',P.email)+R('Phone',P.phone)+R('CNIC / ID no.',P.cnic)+R('PEC reg. no.',P.pec)+R('Qualification',P.qual)+R('Experience',P.exp?P.exp+' years':'')+R('Blood group',P.blood)+R('City',P.city)+R('Address',P.address)+R('Emergency',P.emerg)+'</div>'
  +(()=>{const st=engStats(meUid());return st.n?'<div class="card"><div class="row"><b class="sp">My rating in this project</b><span class="chip ok">'+st.tot.toFixed(1)+'/30</span></div><div style="margin-top:4px">'+starS(st.stars)+' <b>'+st.stars.toFixed(1)+'</b> <span class="xs mute">('+st.n+' rating'+(st.n>1?'s':'')+')</span></div></div>':''})()
  +((P.idpics||[]).length?'<div class="card"><b>ID card photos</b><div class="xs mute">Private: never included when you share the ID card.</div>'+thumbs(P.idpics,2)+'</div>':'')
@@ -1774,7 +1778,10 @@ function profDoc(){const P=PROF||{},B=[];
 const PFS={err:''};
 async function profPush(){if(!AU||!cloudOn()||!PROF)return;try{const ph=[],pids=[].concat((PROF.pic||[]).slice(0,1),(PROF.idpics||[]).slice(0,2));
   for(const id of pids){const r=await getPhoto(id);if(!r)continue;const b=await bitmapOf(r.full),f=await scaled(b,id===(PROF.pic||[])[0]?360:760,.6);ph.push({id,d:await blobToDataURL(f.blob)})}
-  await fsCommit([wUp('users/'+AU.uid+'/profile/me',{j:JSON.stringify(PROF),t:PROF.t||Date.now(),ph:JSON.stringify(ph)})]);PFS.err=''}catch(e){PFS.err=amsg(e)}}
+  await fsCommit([wUp('users/'+AU.uid+'/profile/me',{j:JSON.stringify(PROF),t:PROF.t||Date.now(),ph:JSON.stringify(ph)})]);PFS.err='';await claimUname()}catch(e){PFS.err=amsg(e)}}
+async function claimUname(){const u=PROF&&PROF.uname;if(!AU||!cloudOn()||!u||PROF.unameOk===u)return;
+ try{let own=false;try{const d=gf(await fsGet('usernames/'+u));own=d.uid===AU.uid;if(!own){toast('Username "'+u+'" is already taken. Choose another.');PROF.uname='';PROF.unameOk='';profSave();if(UI.view==='prof')render();return}}catch(e){if(e.status!==404)throw e}
+  const wr=[];if(!own)wr.push(wUp('usernames/'+u,{uid:AU.uid,t:Date.now()}));if(PROF.unameOk&&PROF.unameOk!==u)wr.push(wDel('usernames/'+PROF.unameOk));if(wr.length)await fsCommit(wr);PROF.unameOk=u;profSave()}catch(e){}}
 async function profPull(){if(!AU||!cloudOn())return false;let d;
  try{d=gf(await fsGet('users/'+AU.uid+'/profile/me'))}catch(e){if(e.status===404){if(PROF&&PROF.name){PROF.uid=AU.uid;PROF.t=PROF.t||Date.now();profSave();profPush()}return false}throw e}
  let C;try{C=JSON.parse(d.j)}catch(e){return false}
@@ -1787,14 +1794,73 @@ async function profPull(){if(!AU||!cloudOn())return false;let d;
 
 /* ================= account = profile + all its projects ================= */
 let RS=false,AC=false;
+/* ---- automatic backups: phone storage (7 days) + your cloud account (3 days) ---- */
+let ABRUN=false;
+function backupDataJson(){const projects=PR.list.filter(p=>!p.ph).map(p=>{let D=null;if(p.id===PR.active){try{D=JSON.parse(JSON.stringify(S))}catch(e){}}else{try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}}return{id:p.id,name:p.name,data:D}}).filter(x=>x.data);return JSON.stringify({v:3,auto:1,at:Date.now(),projects,photos:{}})}
+async function autoBackup(force){
+ if(ABRUN||!PV().length)return;const last=+PREF.ablast||0;if(!force&&Date.now()-last<20*36e5)return;
+ ABRUN=true;let phone=0,cloud=0;
+ try{const txt=backupDataJson();
+  if(!force&&Date.now()-last<3*864e5&&PREF.ablen&&txt.length<0.5*PREF.ablen){return}
+  const day=today(),P=CAP();
+  if(P&&P.Filesystem){try{if(!permAsked){permAsked=true;try{await P.Filesystem.requestPermissions()}catch(e){}}
+   await P.Filesystem.writeFile({path:'SiteEngineerPro/AutoBackup/SiteEngineerPro-auto-'+day+'.json',data:b64(new TextEncoder().encode(txt)),directory:'DOCUMENTS',recursive:true});phone=1;
+   try{const r=await P.Filesystem.readdir({path:'SiteEngineerPro/AutoBackup',directory:'DOCUMENTS'});const f=(r.files||[]).map(x=>x.name||x).filter(n=>/^SiteEngineerPro-auto-/.test(n)).sort();while(f.length>7)await P.Filesystem.deleteFile({path:'SiteEngineerPro/AutoBackup/'+f.shift(),directory:'DOCUMENTS'})}catch(e){}}catch(e){}}
+  if(AU&&cloudOn()&&txt.length<8e6){try{const parts=[];for(let i=0;i<txt.length;i+=300000)parts.push(txt.slice(i,i+300000));
+   for(let i=0;i<parts.length;i+=20)await fsCommit(parts.slice(i,i+20).map((d,k)=>wUp('users/'+AU.uid+'/backups/'+day+'_'+String(i+k).padStart(3,'0'),{day,i:i+k,n:parts.length,t:Date.now(),d})));
+   cloud=1;
+   try{const all=(await fsList('users/'+AU.uid+'/backups')).map(x=>({id:idOf(x),day:(gf(x).day||'')}));const days=[...new Set(all.map(x=>x.day))].sort().reverse();const keep=new Set(days.slice(0,3));const del=all.filter(x=>x.day&&!keep.has(x.day));for(let i=0;i<del.length;i+=100)await fsCommit(del.slice(i,i+100).map(x=>wDel('users/'+AU.uid+'/backups/'+x.id)))}catch(e){}}catch(e){}}
+  if(phone||cloud){PREF.ablast=Date.now();PREF.ablen=txt.length;PREF.abinfo=(phone?'phone ':'')+(cloud?'cloud':'');try{prefSave()}catch(e){}if(UI.view==='acct'&&!modalOpen())render()}
+ }catch(e){}finally{ABRUN=false}}
+async function rpList(){if(!AU||!cloudOn()){toast('Sign in first');return}
+ $('#modal').innerHTML='<div class="sheet"><h3>Restore points</h3><div class="sm mute">Loading…</div></div>';$('#modal').classList.add('open');
+ try{const all=(await fsList('users/'+AU.uid+'/backups')).map(x=>gf(x));const byDay={};all.forEach(f=>{if(!f.day)return;const b=byDay[f.day]||(byDay[f.day]={n:f.n,c:0,t:0});b.c++;b.t=Math.max(b.t,f.t||0)});
+  const days=Object.keys(byDay).sort().reverse();
+  $('#modal').innerHTML='<div class="sheet"><h3>Restore points</h3><div class="xs mute" style="margin-bottom:8px">Automatic copies of all your projects (data only). Restoring adds them as separate projects on this phone; nothing is deleted.</div>'+(days.length?days.map(d=>'<div class="card row"><div class="sp"><b>'+esc(sd(d))+'</b><div class="xs mute">'+(byDay[d].c===byDay[d].n?'saved '+hm(new Date(byDay[d].t)):'incomplete')+'</div></div>'+(byDay[d].c===byDay[d].n?'<button class="btn sm" data-a="rpRestore" data-p="'+d+'">Restore</button>':'')+'</div>').join(''):'<div class="sm">No automatic backup in the cloud yet. Tap "Back up now".</div>')+'<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="closeM">Close</button></div></div>'}
+ catch(e){$('#modal').innerHTML='<div class="sheet"><h3>Restore points</h3><div class="sm">'+esc(amsg(e))+'</div><div class="row"><button class="btn ghost" data-a="closeM">Close</button></div></div>'}}
+async function rpOffer(){try{const all=(await fsList('users/'+AU.uid+'/backups')).map(x=>gf(x));if(!all.length)return;const day=all.map(f=>f.day).sort().pop();_uh('Your account has an automatic backup from '+sd(day)+'. Restore your projects from it?',[['Yes, restore',()=>rpRestore(day),'p'],['No',null]])}catch(e){}}
+async function rpRestore(day){try{toast('Restoring…');const docs=(await fsList('users/'+AU.uid+'/backups')).map(x=>gf(x)).filter(f=>f.day===day).sort((a,b)=>a.i-b.i);if(!docs.length||docs.length!==docs[0].n){toast('This restore point is incomplete');return}
+  const d=JSON.parse(docs.map(f=>f.d).join(''));const lab=' (restored '+sd(day)+')';d.projects.forEach(p=>{p.name=(p.name||'Project')+lab;if(p.data&&p.data.project)p.data.project.name=p.name});
+  await restoreAll(d);closeM();UI.view='proj';render();toast(d.projects.length+' project'+(d.projects.length>1?'s':'')+' restored')}catch(e){toast('Restore failed: '+((e&&e.message)||e))}}
+function projWeight(id){let D=null;try{D=id===PR.active?S:JSON.parse(localStorage.getItem('sep_proj_'+id))}catch(e){}if(!D)return 0;return ['workers','expenses','activities','subs','subpay','meas','suppliers','stock','deliveries','checks','visits'].reduce((n,k)=>n+(D[k]||[]).length,0)+Object.keys(D.att||{}).length}
+let TD=[];
+function tidyOpen(){const loc=PV().map(p=>({k:'l:'+p.id,id:p.id,name:p.name,info:(p.cloud?'☁ cloud':'📱 phone only')+' · '+projWeight(p.id)+' items'}));
+ const more=(CL||[]).filter(c=>!PR.list.some(p=>p.cloud&&p.cloud.pid===c.pid)).map(c=>({k:'c:'+c.pid,pid:c.pid,name:c.name,info:'☁ cloud only (not on this phone)'}));TD=loc.concat(more);
+ $('#modal').innerHTML='<div class="sheet"><h3>Tidy up projects</h3><div class="xs mute" style="margin-bottom:8px">Tick the projects you want to KEEP. All the others are removed from this phone and from your cloud list. The number shows how much data each has: keep the one with the most.</div>'
+  +TD.map((x,i)=>'<label class="card row" style="gap:10px"><input type="checkbox" data-tk="'+i+'" style="width:22px;height:22px"><span class="sp"><b>'+esc(x.name)+'</b><div class="xs mute">'+esc(x.info)+'</div></span></label>').join('')
+  +'<div class="row" style="margin-top:10px"><button class="btn bad sp" data-a="tidyGo">Remove the unticked</button><button class="btn ghost" data-a="closeM">Cancel</button></div></div>';$('#modal').classList.add('open')}
+function tidyGo(){const keep=new Set([...document.querySelectorAll('#modal input[data-tk]:checked')].map(e=>+e.dataset.tk)),drop=TD.filter((x,i)=>!keep.has(i));
+ if(!keep.size){toast('Tick at least one project to keep');return}if(!drop.length){closeM();return}
+ closeM();ask('Remove '+drop.length+' project'+(drop.length>1?'s':'')+' from this phone and your cloud list? Your ticked projects are not touched.',async()=>{
+  for(const x of drop){try{if(x.pid){await fsCommit([wDel('users/'+AU.uid+'/memberships/'+x.pid)]);CL=(CL||[]).filter(c=>c.pid!==x.pid)}
+   else{const p=PR.list.find(q=>q.id===x.id);if(!p)continue;if(p.cloud&&AU){try{await fsCommit([wDel('users/'+AU.uid+'/memberships/'+p.cloud.pid)]);CL=(CL||[]).filter(c=>c.pid!==p.cloud.pid)}catch(e){}}
+    let D=null;try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}if(!p.cloud&&D)dropPics(photoIdsOf(D));try{localStorage.removeItem('sep_proj_'+p.id);localStorage.removeItem(smKey(p.id))}catch(e){}PR.list=PR.list.filter(q=>q.id!==p.id)}}catch(e){}}
+  if(!PR.list.length)PR.list.push({id:'p'+uid(),name:'My Construction Site',cloud:null,ph:1});if(!PR.list.some(q=>q.id===PR.active))PR.active=(PV()[0]||PR.list[0]).id;prSave();load();UI.view='proj';render();toast('Done')},'Yes, remove')}
+/* ---- users counter (signed-in phones report a heartbeat) ---- */
+let STATS=null,STL=false;
+async function presenceBeat(){if(!AU||!cloudOn()||document.hidden)return;try{await fsCommit([wUp('presence/'+AU.uid,{t:Date.now(),ver:APP_VER})])}catch(e){}}
+async function loadStats(){if(STL)return;STL=true;const o={};
+ if(AU&&cloudOn()){try{await presenceBeat();const ds=await fsList('presence','t'),now=Date.now(),ts=ds.map(d=>+(gf(d).t||0));o.total=ts.length;o.online=ts.filter(t=>now-t<5*6e4).length;o.active=ts.filter(t=>now-t<7*864e5).length}catch(e){o.err=amsg(e)}}
+ try{const r=await fetch('https://api.github.com/repos/'+REPO+'/releases?per_page=100');if(r.ok){const j=await r.json();o.dl=j.reduce((n,x)=>n+(x.assets||[]).filter(a=>/\.apk$/i.test(a.name||'')).reduce((m,a)=>m+(a.download_count||0),0),0)}}catch(e){}
+ o.at=Date.now();STATS=o;STL=false;if(UI.view==='settings'&&!modalOpen())render()}
+function statsCard(){if(!STATS&&!STL)setTimeout(loadStats,50);const o=STATS||{};
+ const row=(l,v)=>'<div class="row" style="padding:5px 0;border-top:1px solid var(--line)"><span class="sp">'+l+'</span><b>'+v+'</b></div>';
+ let b='';
+ if(!(AU&&cloudOn()))b='<div class="xs mute">Sign in to see how many people use the app.</div>';
+ else if(!STATS)b='<div class="xs mute">Loading…</div>';
+ else if(o.err)b='<div class="xs mute">'+esc(o.err)+'</div>';
+ else b=row('Registered users (signed in)',o.total)+row('🟢 Online now (last 5 min)',o.online)+row('⚪ Offline',Math.max(0,o.total-o.online))+row('Active (last 7 days)',o.active)+row('Inactive (not seen for 7 days)',Math.max(0,o.total-o.active));
+ if(STATS&&o.dl!=null)b+=row('⬇ Downloads of the APK (GitHub)',o.dl)+(AU&&cloudOn()&&o.total!=null?row('Downloaded but not signed in yet (about)',Math.max(0,o.dl-o.total)):'');
+ return '<div class="card"><div class="row"><b class="sp">Users of the app</b><button class="btn sm ghost" data-a="statsGo">↻</button></div><div style="margin-top:6px">'+b+'</div><div class="xs mute" style="margin-top:6px">Only people who signed in are counted. Downloads are counted by GitHub and include updates.</div></div>'}
+setInterval(presenceBeat,120000);setTimeout(presenceBeat,8000);
 async function autoCloud(restore){if(AC||!AU||!cloudOn())return;AC=true;let a0=PR.active;
  try{if(restore){toast('Restoring your projects and profile…');await pullAccount(true)}
   a0=PR.active;persist();
-  for(const p of PR.list.slice()){if(p.cloud||p.ph)continue;let D=(p.id===PR.active)?S:null;if(!D){try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}}
+  for(const p of PR.list.slice()){if(p.cloud||p.ph||p.local)continue;let D=(p.id===PR.active)?S:null;if(!D){try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}}
    if(!D||!D.project||!D.project.name)continue;
    if(D.project.name==='My Construction Site'&&!['workers','expenses','activities','subs','subpay','meas','suppliers','stock','deliveries','checks'].some(k=>(D[k]||[]).length)&&!Object.keys(D.att||{}).length)continue;
    persist();PR.active=p.id;prSave();load();await cloudUpload()}
-  PR.active=PR.list.some(x=>x.id===a0)?a0:PR.list[0].id;prSave();load();render()}
+  PR.active=PR.list.some(x=>x.id===a0)?a0:PR.list[0].id;prSave();load();render();if(restore&&!PV().length)setTimeout(()=>{if(!PV().length&&!modalOpen())rpOffer()},800)}
  catch(e){try{PR.active=PR.list.some(x=>x.id===a0)?a0:PR.list[0].id;prSave();load()}catch(x){}}
  finally{AC=false}}
 window.addEventListener('online',()=>{if(AU)autoCloud(false)});
@@ -1804,16 +1870,19 @@ async function pullAccount(manual){if(!AU||!cloudOn()||RS)return 0;
  RS=true;syncing=true;SY={st:'sync',msg:'Restoring…',at:SY.at};paintSY();let added=0;
  try{try{if(await profPull()&&UI.view==='prof')render()}catch(e){}
   const ms=(await fsList('users/'+AU.uid+'/memberships')).map(gf).filter(x=>x.pid);CL=ms;
-  const have=new Set(PR.list.filter(x=>x.cloud).map(x=>x.cloud.pid)),fresh=ms.filter(m=>!have.has(m.pid));
+  const have=new Set(PR.list.filter(x=>x.cloud).map(x=>x.cloud.pid)),fresh=ms.filter(m=>!have.has(m.pid)&&!(PREF.bp||[]).includes(m.pid));
   if(fresh.length&&manual){persist();const startActive=PR.active,sp=curP(),guestEmpty=sp&&!sp.cloud&&!!sp.ph&&isEmptyProj(),wasEmpty=!!(sp&&!sp.cloud&&isEmptyProj()),created=[];
+   fresh.sort((a,b)=>(b.t||0)-(a.t||0));const RPn=fresh.length;$('#modal').innerHTML='<div class="sheet"><h3>Restoring your data</h3><div id="rpbar" class="sm">Starting…</div><div class="xs mute" style="margin-top:8px">'+RPn+' project'+(RPn>1?'s':'')+' in your account. Please wait; this closes by itself.</div></div>';$('#modal').classList.add('open');
    for(const m of fresh){const id='p'+uid(),S0=seed();S0.materials=[];S0.templates=[];S0.project.name=m.name||'Project';
     try{localStorage.setItem('sep_proj_'+id,JSON.stringify(S0))}catch(e){}
     PR.list.push({id,name:m.name||'Project',cloud:{pid:m.pid,role:m.role||'viewer'}});smSave(id,{snap:{},lastPull:0,photos:{}});created.push(id)}
    prSave();
-   for(const id of created){const p=PR.list.find(x=>x.id===id);try{persist();PR.active=id;prSave();load();SY={st:'sync',msg:'Restoring '+(p.name||'')+'…',at:SY.at};await syncProject(p,true);persist()}catch(e){window.__rsErr=String(e&&e.message||e);try{persist()}catch(x){}}}
-   PR.active=(guestEmpty||wasEmpty)?created[0]:startActive;
-   if(guestEmpty){PR.list=PR.list.filter(x=>x.id!==startActive);try{localStorage.removeItem('sep_proj_'+startActive);localStorage.removeItem(smKey(startActive))}catch(e){}}
-   prSave();load();added=created.length}
+   const BLK=new Set();let RPi=0;for(const id of created){const p=PR.list.find(x=>x.id===id);const rb=document.getElementById('rpbar');if(rb)rb.textContent='Project '+(++RPi)+' of '+RPn+': '+(p&&p.name||'');try{persist();PR.active=id;prSave();load();SY={st:'sync',msg:'Restoring '+(p.name||'')+'…',at:SY.at};await syncProject(p,true);persist();if(S&&S.project&&pjBlank(S.project)&&isEmptyProj())BLK.add(id)}catch(e){window.__rsErr=String(e&&e.message||e);try{persist()}catch(x){}}}
+   {const bp=PREF.bp||[];for(const id of BLK){const p=PR.list.find(x=>x.id===id);if(p&&p.cloud&&!bp.includes(p.cloud.pid))bp.push(p.cloud.pid);try{localStorage.removeItem('sep_proj_'+id);localStorage.removeItem(smKey(id))}catch(e){}PR.list=PR.list.filter(x=>x.id!==id)}if(BLK.size){PREF.bp=bp.slice(-200);prefSave()}}
+   const good=created.filter(id=>!BLK.has(id));
+   PR.active=(guestEmpty||wasEmpty)?(good[0]||startActive):startActive;if(!PR.list.some(x=>x.id===PR.active))PR.active=(good[0]||PR.list[0].id);if(document.getElementById('rpbar'))closeM();
+   if(guestEmpty&&good.length){PR.list=PR.list.filter(x=>x.id!==startActive);try{localStorage.removeItem('sep_proj_'+startActive);localStorage.removeItem(smKey(startActive))}catch(e){}}
+   prSave();load();added=good.length}
   SY={st:'ok',msg:'Synced '+hm(new Date()),at:Date.now()}}
  catch(e){SY={st:'err',msg:amsg(e),at:SY.at};if(manual)toast(SY.msg)}
  RS=false;syncing=false;paintSY();
@@ -1844,7 +1913,7 @@ Object.assign(A,{
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='2.11.2',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='2.11.3',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
@@ -1855,9 +1924,9 @@ async function checkUpdate(manual){UPD={st:'chk'};if(manual)render();
  try{let R=null;
   try{const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
    if(r.status===404)R={none:1};else if(!r.ok)throw new Error(r.status===403||r.status===429?'GitHub is busy right now (too many checks from this network). Please try again in a while.':'GitHub answered '+r.status);
-   else{const j=await r.json(),ap=(j.assets||[]).find(a=>/\.apk$/i.test(a.name||''));R={ver:String(j.tag_name||'').replace(/^v/,''),url:ap?ap.browser_download_url:j.html_url,notes:j.body||'',at:j.published_at||'',size:ap?ap.size:0}}}
+   else{const j=await r.json(),ap=(j.assets||[]).find(a=>/\.apk$/i.test(a.name||''));R={page:j.html_url,ver:String(j.tag_name||'').replace(/^v/,''),url:ap?ap.browser_download_url:j.html_url,notes:j.body||'',at:j.published_at||'',size:ap?ap.size:0}}}
   catch(e1){let ok=false;try{const r2=await fetch('https://raw.githubusercontent.com/'+REPO+'/main/version.json?t='+Date.now());if(r2.ok){const j=await r2.json();if(j&&j.version&&j.url){R={ver:String(j.version).replace(/^v/,''),url:j.url,notes:j.notes||'',at:j.at||'',size:j.size||0};ok=true}}}catch(e2){}if(!ok)throw e1}
-  if(R.none)UPD={st:'none'};else UPD={st:vcmp(R.ver,APP_VER)>0?'new':'ok',ver:R.ver,url:R.url,notes:R.notes,at:R.at,size:R.size}}
+  if(R.none)UPD={st:'none'};else UPD={st:vcmp(R.ver,APP_VER)>0?'new':'ok',ver:R.ver,url:R.url,page:R.page||('https://github.com/'+REPO+'/releases/tag/v'+R.ver),notes:R.notes,at:R.at,size:R.size}}
  catch(e){UPD={st:'err',msg:/Failed to fetch|NetworkError|Load failed/i.test(String(e))?'No internet connection':String(e&&e.message||e)}}
  try{localStorage.setItem('sep_updchk',String(Date.now()))}catch(e){}
  if(UI.view==='upd')render();else if(UPD.st==='new'&&!manual)updPopup()}
@@ -2019,7 +2088,7 @@ async function wmDraw(bmp){const W=bmp.width||bmp.naturalWidth,H=bmp.height||bmp
  if(WXC&&WXC.cur){g.textAlign='right';g.font=Math.round(34*k)+'px sans-serif';g.fillText(WXI(WXC.cur.weather_code)+' '+Math.round(WXC.cur.temperature_2m)+'°',W-16*k,H-bh+50*k)}return c}
 function cardAlert(){if(PREF.alCard===0||!PROF||!PROF.cexp)return '';const dl=Math.round((parse(PROF.cexp)-parse(today()))/864e5);if(dl>30)return '';return '<div class="card" data-a="go" data-p="prof" style="border-left:4px solid var(--bad,#c62828)"><b>🪪 ID card '+(dl<0?'expired':'expires in '+dl+' days')+'</b><div class="xs mute">Valid until '+sdy(PROF.cexp)+'. Open profile → Edit card details to renew.</div></div>'}
 const _uh=(m,b)=>{$('#modal').innerHTML='<div class="sheet"><h3>'+esc(m)+'</h3><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'+b.map((x,i)=>'<button class="btn '+(x[2]==='p'?'':(x[2]||'ghost'))+' full" id="ub'+i+'">'+esc(x[0])+'</button>').join('')+'</div></div>';$('#modal').classList.add('open');b.forEach((x,i)=>{$('#ub'+i).onclick=()=>{closeM();if(x[1])x[1]()}})};
-function updOpen(){try{window.open(UPD.url,'_system')}catch(e){location.href=UPD.url}}
+function updOpen(){const u=(CAP()&&UPD.page)?UPD.page:UPD.url;try{window.open(u,'_system')}catch(e){location.href=u}}
 async function updSyncAll(){persist();let ok=true;
  if(AU&&cloudOn()){let g=0;while(syncing&&g++<20)await new Promise(r=>setTimeout(r,1000));syncing=true;SY={st:'sync',msg:'Saving before update…',at:SY.at};paintSY();
   const a0=PR.active;
@@ -2074,7 +2143,7 @@ function setExtra(){const sel=(k,o,v)=>'<select data-c="pset" data-p="'+k+'">'+o
  +'<div class="card"><b>♻ App defaults</b><div class="xs mute" style="margin:2px 0 8px">Resets theme, language, reminders, alerts and the options above. Your projects and data are not touched.</div><button class="btn ghost full" data-a="prefReset">Reset settings to default</button></div>'}
 const PERMS=[['cam','📷','Camera','camera'],['mic','🎤','Microphone','microphone'],['loc','📍','Location','geolocation'],['notif','🔔','Notifications','notifications']];
 async function permPaint(){const el=document.getElementById('perm');if(!el)return;let h='';
- for(const [k,ic,l,pn] of PERMS){let st='ask on use';try{st=(await navigator.permissions.query({name:pn})).state}catch(e){}h+='<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="sp">'+ic+' <b>'+l+'</b><div class="xs mute">'+(st==='granted'?'Allowed':st==='denied'?'Blocked (change in phone settings)':'Not asked yet')+'</div></span>'+(st==='granted'?'<span class="chip ok">On</span>':'<button class="btn sm" data-a="permAsk" data-p="'+k+'">Allow</button>')+'</div>'}
+ for(const [k,ic,l,pn] of PERMS){const st=await permState(k,pn);h+='<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="sp">'+ic+' <b>'+l+'</b><div class="xs mute">'+(st==='granted'?'Allowed':st==='denied'?'Blocked (change in phone settings)':'Not asked yet')+'</div></span>'+(st==='granted'?'<span class="chip ok">On</span>':'<button class="btn sm" data-a="permAsk" data-p="'+k+'">Allow</button>')+'</div>'}
  const info=(ic,t,d,chip)=>'<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="sp">'+ic+' <b>'+t+'</b><div class="xs mute">'+d+'</div></span>'+chip+'</div>';
  h+=info('💾','Storage','Photos and files are kept inside the app; saved reports go to your Downloads / chosen folder.','<button class="btn sm ghost" data-a="permAsk" data-p="store">Keep data</button>')
  +info('👤','Contacts','Used only when you tap 📇 to pick a number from your contacts (if your phone supports it). Nothing is read in the background.','<span class="chip">On request</span>')
@@ -2082,7 +2151,21 @@ async function permPaint(){const el=document.getElementById('perm');if(!el)retur
  +info('✉','SMS','Not used. Share buttons open WhatsApp or your messages app; you press send.','<span class="chip">Not used</span>')
  +info('🎵','Music and audio','Not used. The microphone is only for team meetings.','<span class="chip">Not used</span>')
  +info('📎','Additional: email and files','You choose each file or email yourself through your phone share sheet. The app gets no wider access.','<span class="chip">On request</span>');el.innerHTML=h}
-async function permAsk(k){try{const pn={cam:'camera',mic:'microphone',loc:'geolocation',notif:'notifications'}[k];if(pn){let st='';try{st=(await navigator.permissions.query({name:pn})).state}catch(e){}if(st==='denied'){toast('Blocked. Open phone Settings → Apps → Site Engineer Pro → Permissions and turn it on');return}}if(k==='cam'||k==='mic'){const s=await navigator.mediaDevices.getUserMedia(k==='cam'?{video:true}:{audio:true});s.getTracks().forEach(t=>t.stop())}else if(k==='loc'){await getPos(8000,true)}else if(k==='notif'){const P=CAP();if(P&&P.LocalNotifications)await P.LocalNotifications.requestPermissions();else if(window.Notification)await Notification.requestPermission()}else if(k==='store'){const ok=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false;toast(ok?'Data will be kept':'Your phone decides when to clear; back up regularly')}}catch(e){toast('Permission was not given')}permPaint()}
+async function permState(k,pn){const P=CAP();
+ if(k==='notif'&&P&&P.LocalNotifications){try{const r=await P.LocalNotifications.checkPermissions();return r.display==='granted'?'granted':(r.display==='denied'?'denied':'prompt')}catch(e){}}
+ let st='prompt';try{st=(await navigator.permissions.query({name:pn})).state}catch(e){}
+ if(k==='notif'&&P)st='prompt';
+ if(st!=='granted'&&st!=='denied'&&PREF.pg&&PREF.pg[k]==='granted')st='granted';
+ return st}
+async function permAsk(k){const P=CAP(),how='Open phone Settings → Apps → Site Engineer Pro → Permissions and turn it on';
+ try{
+  if(k==='store'){const ok=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false;toast(ok?'Data will be kept':'Your phone decides when to clear; back up regularly');permPaint();return}
+  if(k==='cam'||k==='mic'){const s0=await navigator.mediaDevices.getUserMedia(k==='cam'?{video:true}:{audio:true});s0.getTracks().forEach(t=>t.stop())}
+  else if(k==='loc'){const g=await getPos(8000,true);if(!g||!g.lat)throw new Error('no location')}
+  else if(k==='notif'){let r='';if(P&&P.LocalNotifications){r=(await P.LocalNotifications.requestPermissions()).display}else if(window.Notification){r=await Notification.requestPermission()}if(r!=='granted'){toast('Not allowed. '+how);permPaint();return}}
+  PREF.pg=PREF.pg||{};PREF.pg[k]='granted';prefSave();toast('Allowed ✓')
+ }catch(e){if(PREF.pg){delete PREF.pg[k];prefSave()}toast('Not allowed. '+how)}
+ permPaint()}
 function applyFs(){try{document.body.style.zoom=((PREF.fs||100)/100)}catch(e){}}
 /* AI assistant (Google Gemini, user's own free key) */
 let CHAT=[];try{CHAT=JSON.parse(localStorage.getItem('sep_chat')||'[]')}catch(e){}let CHB=false;
@@ -2115,6 +2198,7 @@ setTimeout(()=>{try{const t=+localStorage.getItem('sep_updchk')||0;if(Date.now()
 setTimeout(()=>{if(RV&&!RV.sent&&AU&&cloudOn())sendReview()},7000);
 setTimeout(()=>{if(AU&&cloudOn())syncNow()},2500);
 setTimeout(()=>{if(AU&&cloudOn()){pullAccount().then(()=>autoCloud(false))}},6000);
+setTimeout(()=>autoBackup(false),15000);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoBackup(false)});
 setInterval(()=>{if(document.visibilityState==='visible')syncNow()},90000);
 window.addEventListener('online',()=>syncNow());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
