@@ -1,4 +1,4 @@
-v2.12.1 (Beta)
+v2.12.2 (Beta)
 - Staff pay: daily wage OR monthly salary per worker; PAID / PARTIAL / DUE with exact amounts, part payments, salary slips, monthly statement and timeline (share / print)
 - Attendance sheet: long names now scroll sideways
 - Sub-contractors: agreement type (itemized, labour rate, lump sum, covered area), item status, ledger, attendance statement
@@ -13,3 +13,4 @@ v2.12.1 (Beta)
 - Workers list: sort by wages, designation, name
 - Inspector name saved and shown in Contact List
 - Phone-contacts button hidden where the phone does not allow it (no more error)
+- Backup: Save no longer fails on newer Android (falls back to the share menu so you can save to Files or Drive)
