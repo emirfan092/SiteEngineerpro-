@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site Engineer Pro - Download</title><meta name="theme-color" content="#0b2239">
+<meta property="og:title" content="Site Engineer Pro - free construction site app"><meta property="og:description" content="Labour, pay, materials, suppliers, sub-contractors and inspections on your phone. Download the Android app or open the web version.">
+<style>
+:root{--bg:#0b2239;--card:#13314f;--ink:#fff;--org:#ffb020}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif;text-align:center;padding:24px 16px 40px}
+.w{max-width:440px;margin:0 auto}img.l{width:120px;height:120px;border-radius:24px}h1{margin:10px 0 2px;font-size:28px}p.s{color:var(--org);margin:0 0 18px}
+.b{display:block;width:100%;padding:16px;margin:10px 0;border-radius:14px;border:0;font:700 17px inherit;text-decoration:none;cursor:pointer}
+.a{background:var(--org);color:#1a1200}.o{background:var(--card);color:#fff;border:2px solid var(--org)}
+ul{text-align:left;margin:18px auto;padding:0 0 0 22px;color:#d6e2ee}.x{font-size:13px;color:#9db3c8;margin-top:14px}#m{min-height:20px;font-size:14px;color:var(--org)}
+</style></head><body><div class="w">
+<img class="l" src="icon-192.png" alt="Site Engineer Pro"><h1>Site Engineer Pro</h1><p class="s">Run your construction site from your phone</p>
+<button class="b a" id="dl">⬇ Download Android app (APK)</button>
+<a class="b o" href="./">🌐 Open web version (no install)</a>
+<div id="m"></div>
+<ul><li>Labour attendance, daily and monthly pay, salary slips</li><li>Material stock, deliveries, supplier ledger</li><li>Sub-contractors, inspections, site visits, reports</li><li>Works offline, backup and cloud sync</li></ul>
+<div class="x">Android: after the download opens the file and tap Install. If asked, allow "Install unknown apps" for your browser.<br>Free · A project of HAITech Services</div></div>
+<script>
+const REPO='emirfan092/SiteEngineerpro-',m=document.getElementById('m');
+async function apk(){
+ for(const br of ['main','master']){try{const r=await fetch('https://raw.githubusercontent.com/'+REPO+'/'+br+'/version.json?t='+Date.now());if(r.ok){const j=await r.json();if(j&&j.url)return j.url}}catch(e){}}
+ try{const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest');if(r.ok){const j=await r.json(),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));if(a)return a.browser_download_url}}catch(e){}
+ return 'https://github.com/'+REPO+'/releases/latest'}
+async function go(){m.textContent='Finding the latest version…';const u=await apk();m.textContent=/\.apk$/i.test(u)?'Download starting…':'Opening the download page…';location.href=u}
+document.getElementById('dl').onclick=go;
+if(/[?&]dl=1/.test(location.search))go();
+</script></body></html>
