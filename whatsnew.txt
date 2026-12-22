@@ -1,9 +1,4 @@
-v3.0 (bug fixes)
-- Choose your own phone backup folder, and a backup file in your cloud drive
-- Backup screen shows the last successful phone backup
-- "Restoring..." no longer shows when nothing is being restored
-- Daily report lists only materials that have stock
-- Photos from camera or gallery can be added again
-- One amount field by pay type in the worker form
-- AI assistant tries backup models when Google is busy
+v3.0.1
+- Backup files are named SiteEngineerPro-backup01_date_time
+- Update button and app link download the APK directly
 - Install over the old app. Do not uninstall.

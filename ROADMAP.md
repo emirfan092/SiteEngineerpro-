@@ -1,7 +1,13 @@
+# ROADMAP v3.0.1 (23 Dec)
+1. Backup names: SiteEngineerPro-backup01_2026-12-23_04-00.json. Folder keeps the newest file of each day, 7 days. Tested in browser with a simulated folder. Phone test.
+2. Direct APK download (update button and shared link). Phone test.
+Roadmap parts that were planned as v3.0.1 onwards now start at v3.0.2.
+
 # ROADMAP v3.0 (23 Dec) - version name 3.0.0
 1. Auto backup: you choose the phone folder, plus an optional file in your own cloud drive. Last success time shown. Asks again if access is lost. Built; screen logic tested in browser; Android part compile-checked only. Phone test.
 2. "Restoring..." no longer shown while only checking the account. Tested in browser.
 3. Daily report: only materials with opening stock or stock entries. Tested in browser.
+4. Update button and shared app link download the APK directly (no release page). The browser's "harmful file" warning cannot be removed outside an app store.
 Not changed: Meet restart (open), weekly report and Stock Record, daily archive folders. Requested features below are not built.
 
 # ROADMAP v2.13 (bug fixes only)

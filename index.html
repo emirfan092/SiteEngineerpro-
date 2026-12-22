@@ -1660,7 +1660,7 @@ const A={
   UI.ioName=k==='json'?'site-backup-'+today()+'.json':k+'-'+today()+'.csv';render()},
  copyIO:()=>copy(UI.io),dlIO:()=>dl(UI.ioName||'export.txt',UI.io),
  imp:()=>doRestore($('#imt').value),
- bk:async p=>{toast('Preparing backup…');try{const by=await backupBytes();await deliver('SiteEngineerPro-backup-'+today()+'.json',by,'application/json',p)}catch(e){toast('Backup failed')}},
+ bk:async p=>{toast('Preparing backup…');try{const by=await backupBytes();await deliver(bkName(),by,'application/json',p)}catch(e){toast('Backup failed')}},
  aall:()=>{UI.adate='';render()},
  pfAdd:p=>{const a=p.split('|'),el=document.getElementById((a[1]==='c'?'pfc_':'pfg_')+a[0]);if(el)el.click()},
  pfDel:p=>{const a=p.split('|'),pf=curPF&&curPF[a[0]];if(!pf)return;pf.ids=pf.ids.filter(x=>x!==a[1]);if(pf.added.includes(a[1])){pf.added=pf.added.filter(x=>x!==a[1]);dropPics([a[1]])}renderPF(a[0])},
@@ -1923,7 +1923,7 @@ Object.assign(A,{safetyShare:()=>safetyShare(),dupGo:()=>ask('Merge duplicate co
  forgot:async()=>{const em=$('#ac_email').value.trim();if(!em){toast('Type your email first');return}try{await resetPw(em);toast('Password reset email sent')}catch(e){toast(amsg(e))}},
  signOut:()=>ask('Sign out? Cloud projects stay on this device and will sync after you sign in again.',()=>{setAU(null);CL=null;render()},'Yes, sign out'),
  syncNow:()=>syncNow(true),netTest:()=>{UI.diag='Testing…';render();netTest()},
- bkAll:async p=>{toast('Preparing backup…');try{const by=await backupAllBytes();await deliver('SiteEngineerPro-ALL-projects-'+today()+'.json',by,'application/json',p)}catch(e){toast('Backup failed: '+((e&&e.message)||e))}},
+ bkAll:async p=>{toast('Preparing backup…');try{const by=await backupAllBytes();await deliver(bkName(),by,'application/json',p)}catch(e){toast('Backup failed: '+((e&&e.message)||e))}},
  wipeAll:()=>ask('Erase EVERYTHING on this device (all projects, photos, sign-in)? Cloud copies are not touched.',()=>{idbS('photos','readwrite',s=>s.clear()).catch(()=>{});urlCache.clear();imgCache.clear();try{Object.keys(localStorage).filter(k=>/^sep_|^site_engineer/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}AU=null;CL=null;prLoad();load();toast('Everything erased');go('home')})
 });
 
@@ -1987,6 +1987,10 @@ async function profPull(){if(!AU||!cloudOn())return false;let d;
 /* ================= account = profile + all its projects ================= */
 let RS=false,AC=false;
 /* ---- automatic backups: your chosen folder (7 days) + drive file + your cloud account (3 days) ---- */
+/* SiteEngineerPro-backup01_2026-12-23_04-00.json */
+const bkName=()=>{const n=(+PREF.bkn||0)+1,d=new Date(),two=x=>String(x).padStart(2,'0');PREF.bkn=n;try{prefSave()}catch(e){}return 'SiteEngineerPro-backup'+two(n)+'_'+ymd(d)+'_'+two(d.getHours())+'-'+two(d.getMinutes())+'.json'};
+/* of the files this app wrote: keep the newest of each day, for the last 7 days */
+const bkOld=list=>{const last={};list.forEach(n=>last[n.split('_')[1]]=n);const keep=Object.keys(last).sort().slice(-7).map(d=>last[d]);return list.filter(n=>!keep.includes(n))};
 const hasSaf=()=>{const P=CAP();return!!(P&&P.SafBackup)};
 const when=t=>t?sd(ymd(new Date(t)))+' '+hm(new Date(t)):'never';
 const bkPlace=(label,o,last,act,btn)=>'<div class="card row" style="margin:0 0 8px"><div class="sp"><b>'+label+'</b><div class="xs mute">'+(o?esc(o.name)+(o.lost?' · <b style="color:#c62828">access lost</b>':''):'Not chosen')+'<br>Last successful: '+when(last)+'</div></div><button class="btn sm ghost" data-a="'+act+'">'+(o?'Change':btn)+'</button></div>';
@@ -1994,7 +1998,7 @@ function bkPlaces(){if(!hasSaf())return '<div class="xs mute" style="margin-bott
  return bkPlace('Phone backup folder',PREF.bfold,PREF.pblast,'bfPick','Choose folder')+bkPlace('Your cloud drive file',PREF.bfile,PREF.dlast,'bdPick','Choose file')+'<div class="xs mute" style="margin-bottom:8px">For Google Drive etc.: tap Choose file, pick the drive in the menu, then Save.</div>'}
 let PICKING=false,BFASKED=false;
 async function bkPick(kind){const P=CAP();if(!P||!P.SafBackup||PICKING)return;PICKING=true;
- try{const r=kind==='bfold'?await P.SafBackup.pickFolder():await P.SafBackup.pickFile({name:'SiteEngineerPro-backup.json'});
+ try{const r=kind==='bfold'?await P.SafBackup.pickFolder():await P.SafBackup.pickFile({name:'SiteEngineerPro-backup-drive.json'});
   PREF[kind]={uri:r.uri,name:r.name};if(kind==='bfold')delete PREF.pblast;else delete PREF.dlast;prefSave();render();let g=0;while(ABRUN&&g++<30)await new Promise(z=>setTimeout(z,500));
   await autoBackup(true);render();toast(PREF.aberr||'Backed up: '+PREF.abinfo)}
  catch(e){const m=String((e&&e.message)||e);if(!/cancel/i.test(m))toast(m)}
@@ -2015,7 +2019,7 @@ async function autoBackup(force){
   const day=today(),P=CAP();
   if(P&&P.SafBackup){const data=b64(new TextEncoder().encode(txt)),errs=[];
    const lost=(k,what,e)=>{if(e&&e.code==='PERMISSION'){PREF[k].lost=1;errs.push(what+' access was lost. Choose it again.')}else errs.push(what+' copy failed: '+((e&&e.message)||e))};
-   if(PREF.bfold){try{await P.SafBackup.writeFolder({uri:PREF.bfold.uri,name:'SiteEngineerPro-auto-'+day+'.json',data});phone=1;PREF.pblast=Date.now();delete PREF.bfold.lost;try{await P.SafBackup.prune({uri:PREF.bfold.uri,keep:7})}catch(e){}}catch(e){lost('bfold','Backup folder',e)}}
+   if(PREF.bfold){try{const name=bkName();await P.SafBackup.writeFolder({uri:PREF.bfold.uri,name,data});phone=1;PREF.pblast=Date.now();delete PREF.bfold.lost;PREF.bfiles=(PREF.bfiles||[]).concat(name);const old=bkOld(PREF.bfiles);if(old.length){try{await P.SafBackup.prune({uri:PREF.bfold.uri,names:old});PREF.bfiles=PREF.bfiles.filter(n=>!old.includes(n))}catch(e){}}}catch(e){lost('bfold','Backup folder',e)}}
    else errs.push('No backup folder chosen. There is no copy on this phone yet.');
    if(PREF.bfile){try{await P.SafBackup.writeFile({uri:PREF.bfile.uri,data});drive=1;PREF.dlast=Date.now();delete PREF.bfile.lost}catch(e){lost('bfile','Drive file',e)}}
    perr=errs.join(' ')}
@@ -2133,7 +2137,7 @@ Object.assign(A,{
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='3.0.0',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='3.0.1',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
@@ -2237,7 +2241,7 @@ async function ratingCard(u){const m=roster().find(x=>x.uid===u)||{name:(PROF&&P
  g.textAlign='center';g.fillStyle='#afc3d6';g.font='26px sans-serif';g.fillText('Rated by team mates · A project of HAITech Services',540,1290);
  return new Promise(r=>c.toBlob(r,'image/png'))}
 function ratingText(u){const m=roster().find(x=>x.uid===u)||{name:(PROF&&PROF.name)||'Engineer'},sc=score100(u),P=(u===meUid()&&PROF)||{};
- return m.name+(P.eid?' · Engineer ID '+P.eid:'')+'\nScore '+sc.tot+'/100 · '+sc.st.stars.toFixed(1)+' stars from team mates · '+sc.pts+' work points\nRated in Site Engineer Pro by HAITech Services.\nGet the app: https://github.com/'+REPO+'/releases/latest'}
+ return m.name+(P.eid?' · Engineer ID '+P.eid:'')+'\nScore '+sc.tot+'/100 · '+sc.st.stars.toFixed(1)+' stars from team mates · '+sc.pts+' work points\nRated in Site Engineer Pro by HAITech Services.\nGet the app: '+apkLink()}
 V.port=[vPort,'My portfolio'];TOP.port='more';DOCS.port=portDoc;V.eng=[vEng,'Engineers and ratings'];V.rate=[vRate,'Rate this app'];V.upd=[vUpd,'App update'];TOP.eng=TOP.rate=TOP.upd='more';
 Object.assign(A,{
  updCheck:()=>checkUpdate(true),
@@ -2308,7 +2312,9 @@ async function wmDraw(bmp){const W=bmp.width||bmp.naturalWidth,H=bmp.height||bmp
  if(WXC&&WXC.cur){g.textAlign='right';g.font=Math.round(34*k)+'px sans-serif';g.fillText(WXI(WXC.cur.weather_code)+' '+Math.round(WXC.cur.temperature_2m)+'°',W-16*k,H-bh+50*k)}return c}
 function cardAlert(){if(PREF.alCard===0||!PROF||!PROF.cexp)return '';const dl=Math.round((parse(PROF.cexp)-parse(today()))/864e5);if(dl>30)return '';return '<div class="card" data-a="go" data-p="prof" style="border-left:4px solid var(--bad,#c62828)"><b>🪪 ID card '+(dl<0?'expired':'expires in '+dl+' days')+'</b><div class="xs mute">Valid until '+sdy(PROF.cexp)+'. Open profile → Edit card details to renew.</div></div>'}
 const _uh=(m,b)=>{$('#modal').innerHTML='<div class="sheet"><h3>'+esc(m)+'</h3><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'+b.map((x,i)=>'<button class="btn '+(x[2]==='p'?'':(x[2]||'ghost'))+' full" id="ub'+i+'">'+esc(x[0])+'</button>').join('')+'</div></div>';$('#modal').classList.add('open');b.forEach((x,i)=>{$('#ub'+i).onclick=()=>{closeM();if(x[1])x[1]()}})};
-function updOpen(){const u=(CAP()&&UPD.page)?UPD.page:UPD.url;extOpen(u)}
+/* direct APK file, so one tap starts the download */
+const apkLink=()=>UPD&&/\.apk$/i.test(UPD.url||'')?UPD.url:'https://github.com/'+REPO+'/releases/download/v'+APP_VER+'/SiteEngineerPro-v'+APP_VER+'.apk';
+function updOpen(){extOpen(UPD.url)}
 async function updSyncAll(){persist();let ok=true;
  if(AU&&cloudOn()){let g=0;while(syncing&&g++<20)await new Promise(r=>setTimeout(r,1000));syncing=true;SY={st:'sync',msg:'Saving before update…',at:SY.at};paintSY();
   const a0=PR.active;

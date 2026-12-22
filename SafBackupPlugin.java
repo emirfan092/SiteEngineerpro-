@@ -20,7 +20,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.io.OutputStream;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /* Backup into a folder or file the user picks with Android's own picker (SAF). The permission is kept. */
@@ -115,30 +114,22 @@ public class SafBackupPlugin extends Plugin {
         }
     }
 
-    /* keep only the newest files whose names start with prefix */
+    /* delete exactly the old backup files the app names; nothing else in the folder is touched */
     @PluginMethod
     public void prune(PluginCall call) {
         Uri tree = Uri.parse(call.getString("uri", ""));
-        String prefix = call.getString("prefix", "SiteEngineerPro-auto-");
-        int keep = call.getInt("keep", 7);
         try {
-            List<String> names = new ArrayList<>();
-            List<String[]> all = children(tree);
-            for (String[] c : all) if (c[1] != null && c[1].startsWith(prefix)) names.add(c[1]);
-            Collections.sort(names);
-            for (int n = 0; n < names.size() - keep; n++) {
-                for (String[] c : all) {
-                    if (names.get(n).equals(c[1])) {
-                        DocumentsContract.deleteDocument(getContext().getContentResolver(),
-                                DocumentsContract.buildDocumentUriUsingTree(tree, c[0]));
-                        break;
-                    }
+            List<Object> names = call.getArray("names").toList();
+            for (String[] c : children(tree)) {
+                if (names.contains(c[1])) {
+                    DocumentsContract.deleteDocument(getContext().getContentResolver(),
+                            DocumentsContract.buildDocumentUriUsingTree(tree, c[0]));
                 }
             }
+            call.resolve();
         } catch (Exception e) {
-            /* old files that cannot be removed are left alone */
+            call.reject("Old backups could not be removed");
         }
-        call.resolve();
     }
 
     private boolean allowed(Uri uri) {
