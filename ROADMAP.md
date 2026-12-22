@@ -1,3 +1,9 @@
+# ROADMAP v3.0 (23 Dec) - version name 3.0.0
+1. Auto backup: you choose the phone folder, plus an optional file in your own cloud drive. Last success time shown. Asks again if access is lost. Built; screen logic tested in browser; Android part compile-checked only. Phone test.
+2. "Restoring..." no longer shown while only checking the account. Tested in browser.
+3. Daily report: only materials with opening stock or stock entries. Tested in browser.
+Not changed: Meet restart (open), weekly report and Stock Record, daily archive folders. Requested features below are not built.
+
 # ROADMAP v2.13 (bug fixes only)
 Only unfinished items are listed. Delete a line when it passes its test.
 
@@ -12,6 +18,12 @@ Update-over test: the release after 2.13.0 must install without uninstall. Do no
 
 ## Bug fix (22 Dec)
 Photo from gallery or camera did not appear (broken in 2.13.0). Code fixed and tested in browser. Phone test.
+
+## Bug fixes 2 (22 Dec, 4:54 pm)
+1. Worker form showed both Daily rate and Monthly salary. Now one amount field by Pay type. Code tested in browser. Phone test.
+2. AI assistant "high demand" error. Now tries backup Gemini models. Tested with a fake server only. Phone test with real key.
+3. Phone backup FILE_NOTCREATED (likely files left by the old app). Now tries a new file name / folder, then the app folder. Tested with a fake file system only. Phone test.
+4. App restarts after Google Meet. NOT fixed. Cause not proven. Need details from phone.
 
 ## Requested features (planned after bug fixes, not built yet)
 - Staff monthly salary: data and ledger kept, with paid / unpaid / partial history.

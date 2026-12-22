@@ -1,6 +1,6 @@
 {
   "name": "site-engineer-pro",
-  "version": "2.13.0",
+  "version": "3.0.0",
   "private": true,
   "dependencies": {
     "@capacitor-firebase/authentication": "^6.0.0",

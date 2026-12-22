@@ -1,9 +1,9 @@
-v2.13.0 (bug fixes)
-- IMPORTANT, one last time: first make "Backup of every project" (Account and cloud, Share), then uninstall the old app, install this one and restore. Later updates install over the app.
-- Restore now merges and never erases; a safety copy is made first
-- Duplicate projects can be merged
-- A deleted project no longer comes back from the cloud
-- Pick a number from phone contacts
-- Meeting links open outside the app
-- AI assistant: newer model and clearer errors
-- Switch to include or leave out photos in backups
+v3.0 (bug fixes)
+- Choose your own phone backup folder, and a backup file in your cloud drive
+- Backup screen shows the last successful phone backup
+- "Restoring..." no longer shows when nothing is being restored
+- Daily report lists only materials that have stock
+- Photos from camera or gallery can be added again
+- One amount field by pay type in the worker form
+- AI assistant tries backup models when Google is busy
+- Install over the old app. Do not uninstall.
