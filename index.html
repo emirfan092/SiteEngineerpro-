@@ -1144,12 +1144,12 @@ const avatar=w=>w.pics&&w.pics[0]?'<img alt="" class="avatar" data-ph="'+w.pics[
 const mthumb=m=>m.pics&&m.pics[0]?'<img alt="" class="sqimg" data-ph="'+m.pics[0]+'" data-a="viewPh" data-p="'+m.pics.join(',')+'|0">':'<div class="sqimg ini">'+esc((m.name||'?').trim().charAt(0).toUpperCase())+'</div>';
 function renderPF(k){const p=curPF&&curPF[k],el=$('#pf_'+k);if(!p||!el)return;
  el.innerHTML=p.ids.map(id=>'<span class="ph"><img alt="" data-ph="'+id+'"><button type="button" class="x" data-a="pfDel" data-p="'+k+'|'+id+'">✕</button></span>').join('')||'<span class="xs mute">No photo yet</span>';hydrate()}
-async function addPhotos(k,files){const cur=curPF,p=cur&&cur[k];if(!p||!files||!files.length)return;toast('Processing photo…');
+async function addPhotos(k,files){const cur=curPF,p=cur&&cur[k];if(!p||!files||!files.length)return;let ok=0,bad=0;toast('Processing photo…');
  for(const f of Array.from(files)){
   if(p.ids.length>=p.max){if(p.max===1){const old=p.ids.pop();if(p.added.includes(old)){p.added=p.added.filter(x=>x!==old);dropPics([old])}}else{toast('Maximum '+p.max+' photos here');break}}
-  try{const id=await savePhoto(f,wmOK(k));if(curPF!==cur){dropPics([id]);return}p.ids.push(id);p.added.push(id)}catch(e){toast('Could not read that image. Try a JPG or PNG.');continue}
+  try{const id=await savePhoto(f,wmOK(k));if(curPF!==cur){dropPics([id]);return}p.ids.push(id);p.added.push(id);ok++}catch(e){bad++;continue}
   renderPF(k)}
- toast('Photo added')}
+ if(bad)toast('Could not add '+bad+' photo(s). Try a JPG or PNG, and check free space.');else if(ok)toast('Photo added')}
 const blobToDataURL=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(b)});
 const dataURLToBlob=(u,ty)=>{const bin=atob(u.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:ty||'image/jpeg'})};
 async function backupBytes(){const ids=PREF.media===0?[]:await idbS('photos','readonly',s=>s.getAllKeys()),photos={};
@@ -1183,7 +1183,7 @@ async function sfGet(k){const db=await sfDB();return new Promise((ok,no)=>{const
 async function safetyBackup(){persist();const txt=backupDataJson(),old=await sfGet('last'),db=await sfDB();
  await new Promise((ok,no)=>{const t=db.transaction('s','readwrite'),st=t.objectStore('s');if(old)st.put(old,'prev');st.put({at:Date.now(),txt},'last');t.oncomplete=()=>{db.close();ok()};t.onerror=t.onabort=()=>no(t.error||new Error('Safety copy failed'))})}
 async function safetyShare(){try{const r=await sfGet('last');if(!r){toast('No safety copy yet');return}await deliver('SiteEngineerPro-before-restore-'+ymd(new Date(r.at))+'.json',new TextEncoder().encode(r.txt),'application/json','share')}catch(e){toast('Could not open the safety copy')}}
-async function addPhotos(ph){let bad=0;for(const id in ph||{}){const x=ph[id];try{if(await getPhoto(id))continue;
+async function restorePhotos(ph){let bad=0;for(const id in ph||{}){const x=ph[id];try{if(await getPhoto(id))continue;
   if(x.a){await putPhoto(id,{file:dataURLToBlob(x.a,x.type||'application/octet-stream'),name:x.name,type:x.type,size:x.size});continue}
   const blob=dataURLToBlob(x.d),bmp=await bitmapOf(blob),t=await scaled(bmp,240,.7);await putPhoto(id,{full:blob,thumb:t.blob,w:x.w,h:x.h,at:Date.now()})}catch(e){bad++}}return bad}
 async function mergeIn(items,skip){persist();const res={added:0,merged:0,skipped:0};
@@ -1199,7 +1199,7 @@ async function mergeIn(items,skip){persist();const res={added:0,merged:0,skipped
 async function restoreBackup(txt){const d=JSON.parse(txt);const data=d.data||d;
  const all=d.v===3&&Array.isArray(d.projects);if(!all&&!(data&&data.project))throw new Error('Not a backup');
  await safetyBackup();
- const bad=await addPhotos(d.photos);
+ const bad=await restorePhotos(d.photos);
  const skip=all&&d.auto?new Set((PREF.delu||[])):null;
  const r=await mergeIn(all?d.projects:[{data}],skip);if(dupGroups().length)await dupMerge(true);if(bad)r.bad=bad;return r}
 const restoreMsg=r=>'Restore done: '+r.added+' added, '+r.merged+' merged. Nothing was erased.'+(r.bad?' '+r.bad+' photo(s) could not be read.':'');
