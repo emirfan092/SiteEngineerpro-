@@ -23,19 +23,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Stable signing key (so updates install over the old app)
+      - name: Signing key must exist (never make a new one)
         run: |
           if [ ! -f release-keystore/debug.keystore ]; then
-            mkdir -p release-keystore
-            keytool -genkeypair -keystore release-keystore/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=HAITech Services, O=HAITech Services, C=PK"
-            git config user.name "github-actions"
-            git config user.email "actions@github.com"
-            git add release-keystore/debug.keystore
-            git commit -m "Add app signing key"
-            git push origin HEAD:${{ github.ref_name }}
+            echo "::error::release-keystore/debug.keystore is missing. Build stopped."; exit 1
           fi
-          mkdir -p ~/.android
-          cp release-keystore/debug.keystore ~/.android/debug.keystore
       - name: Prepare web files
         run: |
           mkdir -p www
@@ -49,11 +41,26 @@ jobs:
           sed -i -E "s/versionCode[ =]+[0-9]+/versionCode ${{ github.run_number }}/; s/versionName[ =]+\"[^\"]*\"/versionName \"$VER\"/" $G
           grep -q "versionCode ${{ github.run_number }}" $G && echo "versionCode set to ${{ github.run_number }}" || echo "WARNING: versionCode was not changed"
           grep -n "versionCode\|versionName" android/app/build.gradle
+      - name: Sign with the key stored in this repo
+        run: |
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file("${rootDir}/../release-keystore/debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          }
+          GRADLE
       - name: Allow camera and saving files
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<application android:requestLegacyExternalStorage="true"#' $M
-          sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_CONTACTS" />\n    <uses-permission android:name="android.permission.WRITE_CONTACTS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
       - name: App icon and splash (HAITech logo)
         run: |
           command -v convert >/dev/null || sudo apt-get install -y imagemagick
@@ -86,10 +93,15 @@ jobs:
       - run: npx cap sync android
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - name: Show the signing SHA-1 (add it in Firebase for Google sign-in)
+      - name: Check the real SHA-1 inside the APK
         run: |
-          keytool -list -v -keystore release-keystore/debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1|SHA256" | tee sha.txt
-          { echo "### Signing fingerprints for Firebase"; echo '```'; cat sha.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          GOT=$($BT/apksigner verify --print-certs $APK | grep -m1 "SHA-1 digest" | awk '{print $NF}')
+          WANT=90ea9691f0effd9c87005fdfa4e17be7cc382ad8
+          CODE=$($BT/aapt dump badging $APK | grep -m1 -o "versionCode='[0-9]*'")
+          { echo "### APK SHA-1: $GOT"; echo "### $CODE"; } | tee -a $GITHUB_STEP_SUMMARY
+          if [ "$GOT" != "$WANT" ]; then echo "::error::APK is signed with the wrong key"; exit 1; fi
       - name: Name the APK with its version
         id: v
         run: |
