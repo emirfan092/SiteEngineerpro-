@@ -1987,10 +1987,11 @@ async function profPull(){if(!AU||!cloudOn())return false;let d;
 /* ================= account = profile + all its projects ================= */
 let RS=false,AC=false;
 /* ---- automatic backups: your chosen folder (7 days) + drive file + your cloud account (3 days) ---- */
-/* SiteEngineerPro-backup01_2026-12-23_04-00.json */
-const bkName=()=>{const n=(+PREF.bkn||0)+1,d=new Date(),two=x=>String(x).padStart(2,'0');PREF.bkn=n;try{prefSave()}catch(e){}return 'SiteEngineerPro-backup'+two(n)+'_'+ymd(d)+'_'+two(d.getHours())+'-'+two(d.getMinutes())+'.json'};
-/* of the files this app wrote: keep the newest of each day, for the last 7 days */
-const bkOld=list=>{const last={};list.forEach(n=>last[n.split('_')[1]]=n);const keep=Object.keys(last).sort().slice(-7).map(d=>last[d]);return list.filter(n=>!keep.includes(n))};
+/* SEP-backup01_231226_AM0409.json : number, date DDMMYY, AM/PM, 12-hour time */
+const bkStamp=d=>{const two=x=>String(x).padStart(2,'0'),h=d.getHours();return two(d.getDate())+two(d.getMonth()+1)+two(d.getFullYear()%100)+'_'+(h<12?'AM':'PM')+two(h%12||12)+two(d.getMinutes())};
+const bkName=()=>{const n=(+PREF.bkn||0)+1;PREF.bkn=n;try{prefSave()}catch(e){}return 'SEP-backup'+String(n).padStart(2,'0')+'_'+bkStamp(new Date())+'.json'};
+/* of the files this app wrote (oldest first): keep the newest of each day, for the last 7 days */
+const bkOld=list=>{const last={};list.forEach(n=>{const d=String(n.split('_')[1]);last[d.slice(4)+d.slice(2,4)+d.slice(0,2)]=n});const keep=Object.keys(last).sort().slice(-7).map(d=>last[d]);return list.filter(n=>!keep.includes(n))};
 const hasSaf=()=>{const P=CAP();return!!(P&&P.SafBackup)};
 const when=t=>t?sd(ymd(new Date(t)))+' '+hm(new Date(t)):'never';
 const bkPlace=(label,o,last,act,btn)=>'<div class="card row" style="margin:0 0 8px"><div class="sp"><b>'+label+'</b><div class="xs mute">'+(o?esc(o.name)+(o.lost?' · <b style="color:#c62828">access lost</b>':''):'Not chosen')+'<br>Last successful: '+when(last)+'</div></div><button class="btn sm ghost" data-a="'+act+'">'+(o?'Change':btn)+'</button></div>';
@@ -1998,7 +1999,7 @@ function bkPlaces(){if(!hasSaf())return '<div class="xs mute" style="margin-bott
  return bkPlace('Phone backup folder',PREF.bfold,PREF.pblast,'bfPick','Choose folder')+bkPlace('Your cloud drive file',PREF.bfile,PREF.dlast,'bdPick','Choose file')+'<div class="xs mute" style="margin-bottom:8px">For Google Drive etc.: tap Choose file, pick the drive in the menu, then Save.</div>'}
 let PICKING=false,BFASKED=false;
 async function bkPick(kind){const P=CAP();if(!P||!P.SafBackup||PICKING)return;PICKING=true;
- try{const r=kind==='bfold'?await P.SafBackup.pickFolder():await P.SafBackup.pickFile({name:'SiteEngineerPro-backup-drive.json'});
+ try{const r=kind==='bfold'?await P.SafBackup.pickFolder():await P.SafBackup.pickFile({name:'SEP-backup-drive_'+bkStamp(new Date())+'.json'});
   PREF[kind]={uri:r.uri,name:r.name};if(kind==='bfold')delete PREF.pblast;else delete PREF.dlast;prefSave();render();let g=0;while(ABRUN&&g++<30)await new Promise(z=>setTimeout(z,500));
   await autoBackup(true);render();toast(PREF.aberr||'Backed up: '+PREF.abinfo)}
  catch(e){const m=String((e&&e.message)||e);if(!/cancel/i.test(m))toast(m)}

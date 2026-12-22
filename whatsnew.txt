@@ -1,4 +1,4 @@
 v3.0.1
-- Backup files are named SiteEngineerPro-backup01_date_time
+- Backup files are named SEP-backup01_date_time
 - Update button and app link download the APK directly
 - Install over the old app. Do not uninstall.

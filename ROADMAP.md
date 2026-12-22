@@ -1,5 +1,5 @@
 # ROADMAP v3.0.1 (23 Dec)
-1. Backup names: SiteEngineerPro-backup01_2026-12-23_04-00.json. Folder keeps the newest file of each day, 7 days. Tested in browser with a simulated folder. Phone test.
+1. Backup names: SEP-backup01_231226_AM0409.json (number, DDMMYY, AM/PM, time). Drive file: SEP-backup-drive_date_time, set when it is chosen. Folder keeps the newest file of each day, 7 days. Tested in browser with a simulated folder. Phone test.
 2. Direct APK download (update button and shared link). Phone test.
 Roadmap parts that were planned as v3.0.1 onwards now start at v3.0.2.
 
