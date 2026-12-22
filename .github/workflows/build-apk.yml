@@ -56,6 +56,28 @@ jobs:
               }
           }
           GRADLE
+      - name: Backup folder picker (our own small Android plugin)
+        run: |
+          if [ ! -f SafBackupPlugin.java ]; then
+            echo "::error::SafBackupPlugin.java is missing. Build stopped."; exit 1
+          fi
+          D=android/app/src/main/java/com/haitech/siteengineer
+          mkdir -p $D
+          cp SafBackupPlugin.java $D/
+          cat > $D/MainActivity.java <<'JAVA'
+          package com.haitech.siteengineer;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(SafBackupPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVA
       - name: Allow camera and saving files
         run: |
           M=android/app/src/main/AndroidManifest.xml
