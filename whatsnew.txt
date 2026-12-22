@@ -1,16 +1,9 @@
-v2.12.2 (Beta)
-- Staff pay: daily wage OR monthly salary per worker; PAID / PARTIAL / DUE with exact amounts, part payments, salary slips, monthly statement and timeline (share / print)
-- Attendance sheet: long names now scroll sideways
-- Sub-contractors: agreement type (itemized, labour rate, lump sum, covered area), item status, ledger, attendance statement
-- Suppliers: ledger with invoices, challans (photos) and payments, due amount, statement
-- New Contact List (auto from labour, sub-contractors, suppliers, visits) with list table, add and delete
-- Sorting and views (list, boxes, tiles, detailed) for contacts, materials, activities, checklists, site visits
-- Side menu: tap the menu button or swipe from the left edge; module tiles on the home screen
-- Engineer rating no longer drops on another phone (best score is kept)
-- Meeting links open in the right app; app returns to the last screen after Android restarts it
-- Contact picker message fixed
-- Sub-contractor page: its workers, attendance and salary slips in one place
-- Workers list: sort by wages, designation, name
-- Inspector name saved and shown in Contact List
-- Phone-contacts button hidden where the phone does not allow it (no more error)
-- Backup: Save no longer fails on newer Android (falls back to the share menu so you can save to Files or Drive)
+v2.13.0 (bug fixes)
+- IMPORTANT, one last time: first make "Backup of every project" (Account and cloud, Share), then uninstall the old app, install this one and restore. Later updates install over the app.
+- Restore now merges and never erases; a safety copy is made first
+- Duplicate projects can be merged
+- A deleted project no longer comes back from the cloud
+- Pick a number from phone contacts
+- Meeting links open outside the app
+- AI assistant: newer model and clearer errors
+- Switch to include or leave out photos in backups
