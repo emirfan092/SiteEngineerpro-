@@ -83,6 +83,11 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<application android:requestLegacyExternalStorage="true"#' $M
           sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_CONTACTS" />\n    <uses-permission android:name="android.permission.WRITE_CONTACTS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
+      - name: Let the Meeting screen open other apps
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <queries><package android:name="com.whatsapp" /><package android:name="com.whatsapp.w4b" /><package android:name="com.google.android.apps.tachyon" /><package android:name="com.google.android.apps.meetings" /><package android:name="us.zoom.videomeetings" /><package android:name="com.microsoft.teams" /></queries>\n</manifest>#' $M
+          grep -q "us.zoom.videomeetings" $M || { echo "::error::app list was not added"; exit 1; }
       - name: App icon and splash (HAITech logo)
         run: |
           command -v convert >/dev/null || sudo apt-get install -y imagemagick
