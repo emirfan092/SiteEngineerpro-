@@ -1,4 +1,4 @@
-v3.0.1
-- Backup files are named SEP-backup01_date_time
-- Update button and app link download the APK directly
+v3.0.2
+- New Meeting screen: WhatsApp, Google Meet, Jitsi, Zoom, MS Teams
+- Meeting link is saved in the project and shared with one tap
 - Install over the old app. Do not uninstall.

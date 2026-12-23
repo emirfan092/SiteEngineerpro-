@@ -496,7 +496,7 @@ function vHome(){
  +'<div class="stat" data-a="go" data-p="deliv"><span>Deliveries pending</span><b>'+pend+'</b></div>'
  +'<div class="stat" data-a="go" data-p="site"><span>Activities today</span><b>'+todayAct+'</b></div></div>';
  h+='<h2>Modules</h2><div class="grid">'+[['supp','📇','Suppliers',S.suppliers.length],['check','✅','Inspections',S.checks.length],['visits','🏛','Site visits',(S.visits||[]).length],['sub','🤝','Sub-contractors',S.subs.length],['cont','📒','Contact List',contAll().length],['deliv','🚚','Deliveries',S.deliveries.length]].map(a=>'<div class="stat" data-a="go" data-p="'+a[0]+'"><span>'+a[1]+' '+a[2]+'</span><b>'+a[3]+'</b></div>').join('')+'</div>';
- h+=wxBox();h+='<h2>Quick actions</h2><div class="row" style="margin-bottom:10px">'+(meetOn()?'<button class="btn sm" data-a="meetGo">📹 Team meeting</button><button class="btn sm ghost" data-a="meetGo" data-p="a">🎧 Audio call</button>':'')+'<button class="btn sm" data-a="seOpen">📦 Stock entry</button><button class="btn sm" data-a="goSub" data-p="labour|att">Mark attendance</button><button class="btn sm" data-a="quickTx" data-p="in">Material arrival</button><button class="btn sm" data-a="quickTx" data-p="out">Material used</button><button class="btn sm" data-a="addAct">Log activity</button><button class="btn sm" data-a="newInsp">New inspection</button><button class="btn sm ghost" data-a="dShare" data-p="'+today()+'">Share today\'s report</button></div>';
+ h+=wxBox();h+='<h2>Quick actions</h2><div class="row" style="margin-bottom:10px">'+(meetOn()?'<button class="btn sm" data-a="go" data-p="meet">📹 Team meeting</button><button class="btn sm ghost" data-a="meetGo" data-p="a">🎧 Audio call</button>':'')+'<button class="btn sm" data-a="seOpen">📦 Stock entry</button><button class="btn sm" data-a="goSub" data-p="labour|att">Mark attendance</button><button class="btn sm" data-a="quickTx" data-p="in">Material arrival</button><button class="btn sm" data-a="quickTx" data-p="out">Material used</button><button class="btn sm" data-a="addAct">Log activity</button><button class="btn sm" data-a="newInsp">New inspection</button><button class="btn sm ghost" data-a="dShare" data-p="'+today()+'">Share today\'s report</button></div>';
  const low2=S.materials.filter(m=>m.on!==false&&(m.opening>0||S.stock.some(t=>t.mid===m.id))&&stat(m,curBal(m.id))[1]!=='ok');
  h+=cardAlert();if(PREF.alLow!==0&&low2.length){h+='<h2>Stock alerts</h2>'+low2.map(m=>{const b=curBal(m.id),s=stat(m,b);return '<div class="card row"><div class="sp"><b>'+esc(m.name)+'</b><div class="xs mute">Balance '+q(b)+' '+esc(m.unit)+' · minimum '+q(m.min)+'</div></div><span class="chip '+s[1]+'">'+(s[0]==='OUT'?'OUT OF STOCK':'LOW')+'</span></div>'}).join('')}
  const ra=S.activities.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
@@ -1045,8 +1045,17 @@ function notifCard(){const n=NT(),row=(k,t,tk)=>'<div class="row" style="padding
 const meetOn=()=>PREF.meet!==0;
 function meetRoom(){if(!S.project.room){if(isViewer())return '';S.project.room='sep-'+Array.from(crypto.getRandomValues(new Uint8Array(9))).map(b=>(b%36).toString(36)).join('');save()}return S.project.room}
 function meetUrl(){const r=meetRoom();return r?'https://meet.jit.si/'+r+'#userInfo.displayName='+encodeURIComponent('"'+((PROF&&PROF.name)||(AU&&AU.name)||engN()||'Engineer')+'"'):''}
-function meetCard(){if(!meetOn())return '';return '<div class="card"><b>📹 Team video meeting</b><div class="xs mute" style="margin:4px 0 8px">One tap opens a free video room for this project. Send the link to your team on WhatsApp so everyone joins the same room.</div><div class="row"><button class="btn sp" data-a="meetGo">Start / join meeting</button><button class="btn ghost sp" data-a="meetShare">Share invite</button></div></div>'}
-function meetSetCard(){const pv=PREF.mprov||'jitsi';return '<div class="card"><label class="f"><span>Meeting app (choose once)</span><select data-c="pset" data-p="mprov">'+[['jitsi','Jitsi Meet (free, no account)'],['gmeet','Google Meet'],['zoom','Zoom'],['teams','Microsoft Teams']].map(a=>'<option value="'+a[0]+'"'+(a[0]===pv?' selected':'')+'>'+a[1]+'</option>').join('')+'</select></label>'+(pv==='jitsi'?'':'<label class="f"><span>My '+(pv==='gmeet'?'Google Meet':pv==='zoom'?'Zoom':'Teams')+' meeting link</span><input data-c="mlink" placeholder="https://…" value="'+esc(PREF.mlink||'')+'"></label><div class="xs mute" style="margin-bottom:8px">'+(pv==='gmeet'?'Leave empty to open a new Google Meet each time, then copy its link here to share it with your team.':'Paste your own meeting link once. The Start button opens it and Share sends it to your team.')+'</div>')+'<label class="f"><span>Team video meeting</span><select data-c="meetTog"><option value="1"'+(meetOn()?' selected':'')+'>On</option><option value="0"'+(meetOn()?'':' selected')+'>Off</option></select></label><div class="xs mute">Shows a meeting button on Home and Projects. Jitsi needs no account. Google Meet, Zoom and Teams open in their own app with the link you saved.</div></div>'}
+function meetCard(){if(!meetOn())return '';return '<div class="card"><b>📹 Site meeting</b><div class="xs mute" style="margin:4px 0 8px">Make or paste a meeting link for this project and share it with your team.</div><button class="btn full" data-a="go" data-p="meet">Open meeting</button></div>'}
+const MEET_APPS={wa:['WhatsApp',['com.whatsapp','com.whatsapp.w4b'],'https://web.whatsapp.com/'],gmeet:['Google Meet',['com.google.android.apps.tachyon','com.google.android.apps.meetings'],'https://meet.google.com/'],zoom:['Zoom',['us.zoom.videomeetings'],'https://zoom.us/start'],teams:['MS Teams',['com.microsoft.teams'],'https://teams.microsoft.com/']};
+const meetSaved=()=>S.project.mlink!==undefined?S.project.mlink:(PREF.mlink||'');
+function vMeet(){if(curP().ph)return projDetails();const bt=(k,c,t)=>'<button class="btn full'+c+'" style="margin-bottom:8px" data-a="meetApp" data-p="'+k+'">'+t+'</button>';
+ return '<div class="card">'+bt('wa','" data-big="1','<span style="font-size:19px;display:block;padding:8px 0">💬 WhatsApp</span>')+bt('gmeet','','🟢 Google Meet')+'<button class="btn full" style="margin-bottom:8px" data-a="meetJitsi">📹 Jitsi (auto link)</button>'+bt('zoom',' ghost','🎥 Zoom')+bt('teams',' ghost','👥 MS Teams')
+ +'<label class="f"><span>Meeting link yahan lagayein</span><input id="mt_link" data-c="plink" type="url" inputmode="url" autocomplete="off" placeholder="https://…" value="'+esc(meetSaved())+'"'+(isViewer()?' readonly':'')+'></label>'
+ +'<button class="btn full" style="margin-bottom:8px" data-a="meetShare">📤 Share</button><button class="btn ghost full" data-a="meetOpen">Link kholein (join)</button></div>'
+ +'<div class="xs mute">The link is saved with this project. Jitsi asks the person who starts the room to sign in (Google, GitHub or Facebook).</div>'}
+const meetBox=()=>{const e=document.getElementById('mt_link');return (e?e.value:meetSaved()).trim()};
+function meetKeep(v){if(isViewer()||v===meetSaved())return;S.project.mlink=v;save()}
+function meetSetCard(){return '<div class="card"><label class="f"><span>Team video meeting</span><select data-c="meetTog"><option value="1"'+(meetOn()?' selected':'')+'>On</option><option value="0"'+(meetOn()?'':' selected')+'>Off</option></select></label><div class="xs mute">Shows a meeting button on Home and Projects. The link is saved with each project.</div></div>'}
 const rowB=(a,p,ic,t,sub)=>'<button data-a="'+a+'" data-p="'+p+'"><i>'+ic+'</i><div><b>'+t+'</b><span>'+sub+'</span></div><em>›</em></button>';
 function useMark(){try{const a=JSON.parse(localStorage.getItem('sep_use')||'[]'),t=today();if(!a.includes(t)){a.push(t);localStorage.setItem('sep_use',JSON.stringify(a.slice(-400)))}}catch(e){}}
 const useDays=()=>{try{return JSON.parse(localStorage.getItem('sep_use')||'[]').length}catch(e){return 0}};
@@ -1097,9 +1106,9 @@ function vSettings(){const P=S.project;
  +'<div class="card"><b>About</b><div class="sm mute" style="margin-top:4px">Site Engineer Pro v'+APP_VER+'<br>Developer: <b style="color:var(--ink)">'+DEV+'</b></div></div>'+statsCard()
   
  +devFoot()}
-const V={home:[vHome,'Dashboard'],labour:[vLabour,'Labour'],stock:[vStock,'Material stock'],site:[vSite,'Site activities'],more:[vMore,'More'],deliv:[vDeliv,'Deliveries'],check:[vCheck,'Checklists'],insp:[vInsp,'Inspection'],calc:[vCalc,'Material calculator'],report:[vReport,'Daily report'],settings:[vSettings,'Settings'],sub:[vSub,'Sub-contractors'],subd:[vSubD,'Sub-contractor'],supp:[vSupp,'Suppliers'],days:[vDays,'Daily folder'],dayd:[vDayD,'Day files']};
+const V={home:[vHome,'Dashboard'],labour:[vLabour,'Labour'],stock:[vStock,'Material stock'],site:[vSite,'Site activities'],more:[vMore,'More'],deliv:[vDeliv,'Deliveries'],check:[vCheck,'Checklists'],insp:[vInsp,'Inspection'],calc:[vCalc,'Material calculator'],report:[vReport,'Daily report'],settings:[vSettings,'Settings'],sub:[vSub,'Sub-contractors'],subd:[vSubD,'Sub-contractor'],supp:[vSupp,'Suppliers'],days:[vDays,'Daily folder'],dayd:[vDayD,'Day files'],meet:[vMeet,'Meeting']};
 const NAV=[['home','🏠','Home'],['labour','👷','Labour'],['stock','🧱','Stock'],['site','📋','Site'],['more','☰','More']];
-const TOP={supp:'more',days:'more',dayd:'more',sub:'more',subd:'more',deliv:'more',check:'more',insp:'more',calc:'more',report:'more',settings:'more'};
+const TOP={supp:'more',days:'more',dayd:'more',sub:'more',subd:'more',deliv:'more',check:'more',insp:'more',calc:'more',report:'more',settings:'more',meet:'more'};
 function render(){
  document.documentElement.dataset.theme=S.project.theme||'';
  if(!S.project.theme)document.documentElement.removeAttribute('data-theme');
@@ -2138,7 +2147,7 @@ Object.assign(A,{
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='3.0.1',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='3.0.2',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
@@ -2257,8 +2266,11 @@ Object.assign(A,{
  shareRatingTxt:p=>shareText(ratingText(p))
 });
 Object.assign(A,{
- meetGo:p=>{const pv=PREF.mprov||'jitsi';if(pv!=='jitsi'){let l=PREF.mlink||'';if(!l&&pv==='gmeet')l='https://meet.google.com/new';if(!l){toast('Save your meeting link in Settings first');return}extOpen(l);return}let u=meetUrl();if(u&&p==='a')u+='&config.startWithVideoMuted=true';if(!u){toast('Ask the project owner to start the meeting first');return}extOpen(u)},
- meetShare:()=>{const pv=PREF.mprov||'jitsi';if(pv!=='jitsi'){if(!PREF.mlink){toast('Save your meeting link in Settings first');return}shareText('Join our site meeting for '+S.project.name+':\n'+PREF.mlink);return}const u=meetUrl();if(!u){toast('Ask the project owner to start the meeting first');return}shareText('Join our site meeting for '+S.project.name+' (video call):\n'+u.split('#')[0])},
+ meetGo:p=>{let u=meetUrl();if(!u){toast('Ask the project owner to start the meeting first');return}if(p==='a')u+='&config.startWithVideoMuted=true';extOpen(u)},
+ meetApp:async k=>{const m=MEET_APPS[k],c=CAP();meetKeep(meetBox());if(!c||!c.AppLauncher){openUrl(m[2]);return}persist();for(const id of m[1]){try{const r=await c.AppLauncher.openUrl({url:id});if(r&&r.completed)return}catch(e){}}toast(m[0]+' app phone me install nahi')},
+ meetJitsi:()=>{const r=meetRoom();if(!r){toast('Ask the project owner to start the meeting first');return}const u='https://meet.jit.si/'+r,e=document.getElementById('mt_link');if(e)e.value=u;meetKeep(u);toast('Jitsi link ready')},
+ meetOpen:()=>{let u=meetBox();if(!u){toast('Pehle meeting link lagayein');return}if(!/^https?:\/\//i.test(u))u='https://'+u;meetKeep(meetBox());extOpen(u)},
+ meetShare:()=>{const u=meetBox();if(!u){toast('Pehle meeting link lagayein');return}meetKeep(u);shareText('Site Meeting, Video Call\nProject: '+S.project.name+'\nJoin karein: '+u+'\nby HAITech Services')},
  ntTog:p=>{PREF.nt=NT();PREF.nt[p]=PREF.nt[p]?0:1;prefSave();render();notifApply(true)},
  idDo:async p=>{try{toast('Preparing…');await deliver('My-ID-Card.pdf',await cardsPdf(engCardImg),'application/pdf',p)}catch(e){toast('Could not create: '+(e.message||e))}},
  idImg:async p=>{try{toast('Preparing…');await deliver('My-ID-Card.png',await c2bytes(await cardPair(engCardImg)),'image/png',p)}catch(e){toast('Could not create: '+(e.message||e))}},
@@ -2414,8 +2426,8 @@ Object.assign(A,{gAuth:async()=>{try{toast('Opening Google…');await googleSign
  aiKeyReset:()=>{PREF.aikey='';prefSave();render()},aiClear:()=>{CHAT=[];chSave();render()},aiQ:p=>aiAsk(p),
  aiSend:()=>{const i=$('#chin'),t=(i.value||'').trim();if(t){i.value='';aiAsk(t)}}});
 Object.assign(C,{pjFile:async(p,t)=>{const f=t.files&&t.files[0];if(!f)return;if(f.size>15*1048576){toast('File is larger than 15 MB');return}try{const id='f'+uid()+Date.now().toString(36);await putPhoto(id,{file:f,name:f.name,type:f.type||'application/octet-stream',size:f.size});(S.project.files=S.project.files||[]).push({id,name:f.name,size:f.size,type:f.type||''});save();render();toast('File added')}catch(e){toast('Could not save the file')}},
- mlink:(p,t)=>{PREF.mlink=t.value.trim();prefSave();toast('Meeting link saved')}});
-Object.assign(C,{pset:(p,t)=>{const v=t.value;PREF[p]=(p==='cc'||p==='cur'||p==='rper'||p==='df'||p==='dsep'||p==='mprov')?v:+v;if(p==='mute')PREF.mute=+v;prefSave();if(p==='fs')applyFs();if(p==='mute')notifApply(true);render()}});
+ plink:(p,t)=>{meetKeep(t.value.trim());toast('Meeting link saved')}});
+Object.assign(C,{pset:(p,t)=>{const v=t.value;PREF[p]=(p==='cc'||p==='cur'||p==='rper'||p==='df'||p==='dsep')?v:+v;if(p==='mute')PREF.mute=+v;prefSave();if(p==='fs')applyFs();if(p==='mute')notifApply(true);render()}});
 try{if(/^https?:/.test(location.protocol)&&location.hostname!=='localhost'&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}applyFs();setTimeout(()=>{try{navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')getPos(4000).then(()=>wxGet(false,false)).then(wxPaint)})}catch(e){}},2500);
 applyLang();useMark();setTimeout(()=>notifApply(false),3500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')useMark()});
 (function(){const P=CAP();if(P&&P.App&&P.App.addListener){P.App.addListener('backButton',onBack)}
@@ -2476,7 +2488,7 @@ function delivForm(d){
   if(d.status==='Accepted'&&ad!=='n')S.stock.push({id:uid(),mid:d.mid,type:'in',qty:d.qty,date:d.date,note:'Delivery '+(d.challan||''),ref:d.id});
   save();render()},d&&(()=>{dropPics(d.pics);S.deliveries=S.deliveries.filter(x=>x.id!==d.id);S.stock=S.stock.filter(t=>t.ref!==d.id);save();render()}))}
 
-const LVOK=['home','labour','stock','site','sub','supp','deliv','check','visits','report','settings','acct','calc','qcalc','more'];
+const LVOK=['home','labour','stock','site','sub','supp','deliv','check','visits','report','settings','acct','calc','qcalc','more','meet'];
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{localStorage.setItem('sep_lv',JSON.stringify({v:UI.view,sub:UI.sub,t:Date.now()}))}catch(e){}}});
 try{const lv=JSON.parse(localStorage.getItem('sep_lv')||'null');if(lv&&Date.now()-lv.t<45*60000&&LVOK.includes(lv.v)){UI.view=lv.v;if(lv.sub)UI.sub=Object.assign(UI.sub,lv.sub)}localStorage.removeItem('sep_lv')}catch(e){}
 autoArchive();render();

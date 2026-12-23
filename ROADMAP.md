@@ -1,3 +1,13 @@
+# ROADMAP v3.0.2 (23 Dec) - Meeting feature
+Built. Screen tested in browser; the Android part (opening other apps) is not tested yet. Phone test.
+1. ✅ Meeting screen, 5 buttons in order: WhatsApp (first, big), Google Meet, Jitsi, Zoom, MS Teams.
+2. ✅ Jitsi makes the link itself and fills the link box.
+3. ⁉️ Jitsi without login: not possible on meet.jit.si, the person who starts the room must sign in.
+4. 📌 WhatsApp, Google Meet, Zoom, MS Teams buttons open their apps. Code done. Phone test.
+5. ✅ Link box "Meeting link yahan lagayein" and Share button with the HAITech message.
+6. ✅ Link saved inside the project.
+7. ✅ Old data, projects and pictures are not touched.
+
 # ROADMAP v3.0.1 (23 Dec)
 1. Backup names: SEP-backup01_231226_AM0409.json (number, DDMMYY, AM/PM, time). Drive file: SEP-backup-drive_date_time, set when it is chosen. Folder keeps the newest file of each day, 7 days. Tested in browser with a simulated folder. Phone test.
 2. Direct APK download (update button and shared link). Phone test.
