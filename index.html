@@ -559,14 +559,20 @@ const wcShown=()=>S.workers.filter(w=>inCat(w)&&inTr(w)&&inWage(w));
 const wList=()=>byRank('wrk',S.workers).filter(w=>inCat(w)&&inTr(w)&&inWage(w));
 let SCN={stream:null,timer:null,log:[]};
 function scanStop(){try{clearInterval(SCN.timer);SCN.timer=null;if(SCN.stream)SCN.stream.getTracks().forEach(t=>t.stop());SCN.stream=null}catch(e){}}
-function scanMark(raw){const k=String(raw||'').trim().toLowerCase();if(!k)return;const w=S.workers.find(x=>String(x.code||'').toLowerCase()===k);const t=today();
+function scanMark(raw){const k=String(raw||'').trim().toLowerCase();if(!k)return;const w=findWorker(raw);const t=today();
  if(!w){SCN.log.unshift('❌ '+k+': no worker with this ID');toast('No worker with ID '+raw)}
  else{const had=S.att[aKey(t,w.id)]==='P';S.att[aKey(t,w.id)]='P';save();SCN.log.unshift((had?'↺ ':'✅ ')+w.name+' · '+(w.code||'')+(had?' (already present)':' marked present'));toast(w.name+' marked present')}
- const l=document.getElementById('scn_log');if(l)l.innerHTML=SCN.log.slice(0,8).map(x=>'<div class="sm" style="padding:3px 0;border-top:1px solid var(--line)">'+esc(x)+'</div>').join('');const i=document.getElementById('scn_in');if(i){i.value='';i.focus()}}
-async function scanOpen(){SCN.log=[];const can='BarcodeDetector' in window;
- $('#modal').innerHTML='<div class="sheet"><h3>Scan attendance</h3><div class="xs mute" style="margin-bottom:6px">Today: scanning an ID marks that person present. Works with the camera (if your phone supports it), a Bluetooth or USB scanner, or by typing the ID.</div>'+(can?'<video id="scn_v" playsinline muted style="width:100%;border-radius:12px;background:#000;max-height:34vh"></video>':'<div class="xs" style="padding:8px;border-radius:10px;background:var(--card2,#eef3f8)">Camera scanning is not supported on this phone. Use a scanner or type the ID below.</div>')
- +'<div class="row" style="margin-top:8px"><input id="scn_in" class="sp" placeholder="Scan or type the ID, then Enter" autocomplete="off" autocapitalize="characters"><button class="btn" id="scn_go">Mark</button></div><div id="scn_log" style="margin-top:6px"></div><div class="row" style="margin-top:8px"><button class="btn ghost" data-a="scanStop">Done</button></div></div>';
- $('#modal').classList.add('open');const inp=$('#scn_in');inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();scanMark(inp.value)}};$('#scn_go').onclick=()=>scanMark(inp.value);setTimeout(()=>inp.focus(),200);
+ const l=document.getElementById('scn_log');if(l)l.innerHTML=SCN.log.slice(0,8).map(x=>'<div class="sm" style="padding:3px 0;border-top:1px solid var(--line)">'+esc(x)+'</div>').join('');const i=document.getElementById('scn_in');if(i){i.value='';scanHint();if(!nativeScanner())i.focus()}}
+const nativeScanner=()=>{const P=CAP();return P&&P.BarcodeScanner};
+async function nativeScan(){const pl=nativeScanner();if(!pl)return;
+ try{if(pl.isGoogleBarcodeScannerModuleAvailable){const a=await pl.isGoogleBarcodeScannerModuleAvailable();if(!a.available){await pl.installGoogleBarcodeScannerModule();toast('Scanner is downloading once (needs internet). Try again in a minute.');return}}
+  const r=await pl.scan({formats:['QR_CODE','CODE_39','CODE_128']}),b=r&&r.barcodes&&r.barcodes[0];if(b)scanMark(b.rawValue)}
+ catch(e){if(!/cancel/i.test(String(e&&e.message||e)))toast('Scanner could not open. Type the ID number.')}}
+function scanHint(){const i=$('#scn_in'),h=$('#scn_hint');if(!i||!h)return;const w=findWorker(i.value);h.textContent=w?'→ '+w.code+' · '+w.name:i.value?'No match yet':''}
+async function scanOpen(){SCN.log=[];const nat=!!nativeScanner(),can=!nat&&'BarcodeDetector' in window,old=S.workers.filter(w=>LONGID.test(w.code||'')).length;
+ $('#modal').innerHTML='<div class="sheet"><h3>Scan attendance</h3><div class="xs mute" style="margin-bottom:6px">Today: scanning an ID marks that person present. Works with the camera (if your phone supports it), a Bluetooth or USB scanner, or by typing the ID.</div>'+(nat?'<button class="btn full" id="scn_cam">📷 Scan with camera</button>':can?'<video id="scn_v" playsinline muted style="width:100%;border-radius:12px;background:#000;max-height:34vh"></video>':'<div class="xs" style="padding:8px;border-radius:10px;background:var(--card2,#eef3f8)">Camera scanning is not supported on this phone. Use a scanner or type the ID below.</div>')
+ +'<div class="row" style="margin-top:8px"><input id="scn_in" class="sp" placeholder="Type the number only, e.g. 7" inputmode="numeric" autocomplete="off"><button class="btn" id="scn_go">Mark</button></div><div id="scn_hint" class="sm" style="margin-top:4px;font-weight:700"></div><div id="scn_log" style="margin-top:6px"></div>'+(old?'<button class="btn ghost full" style="margin-top:8px" data-a="shortIds">Shorten long IDs ('+old+')</button>':'')+'<div class="row" style="margin-top:8px"><button class="btn ghost" data-a="scanStop">Done</button></div></div>';
+ $('#modal').classList.add('open');const inp=$('#scn_in');inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();scanMark(inp.value)}};$('#scn_go').onclick=()=>scanMark(inp.value);inp.oninput=scanHint;if(nat)$('#scn_cam').onclick=nativeScan;else setTimeout(()=>inp.focus(),200);
  if(can){try{const det=new BarcodeDetector({formats:['code_39','code_128','qr_code']});SCN.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#scn_v');v.srcObject=SCN.stream;await v.play();let last='',lt=0;
   SCN.timer=setInterval(async()=>{try{const r=await det.detect(v);if(r&&r[0]){const val=r[0].rawValue;if(val!==last||Date.now()-lt>4000){last=val;lt=Date.now();scanMark(val)}}}catch(e){}},500)}catch(e){toast('Camera not available. Use the box below.')}}}
 /* ---- every money entry is kept (who, when, what) ---- */
@@ -1170,6 +1176,8 @@ const c39txt=t=>String(t||'').toUpperCase().replace(/[^0-9A-Z\-\. ]/g,'-');
 function c39units(t){return (c39txt(t).length+2)*16-1}
 function bars(g,t,x,y,w,h){const txt='*'+c39txt(t)+'*',u=w/c39units(t),nar=Math.max(1,u),wide=nar*3;let px=x;g.fillStyle='#fff';g.fillRect(x-8,y-4,w+16,h+8);g.fillStyle='#0b2239';
  for(const ch of txt){const p=C39[ch]||C39['-'];for(let k=0;k<9;k++){const bw=p[k]==='w'?wide:nar;if(k%2===0)g.fillRect(px,y,bw,h);px+=bw}px+=nar}}
+function cardQr(g,text,x,y,size){const M=qrMatrix(String(text)),N=M.length,sc=Math.floor(size/(N+4)),W=(N+4)*sc;g.fillStyle='#fff';g.fillRect(x,y,W,W);g.fillStyle='#000';
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(M[r][c])g.fillRect(x+(c+2)*sc,y+(r+2)*sc,sc,sc)}
 function cardBase(title,sub){const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');
  g.fillStyle='#fff';rrect(g,0,0,CW,CH,34);g.fill();g.save();rrect(g,0,0,CW,CH,34);g.clip();
  const gr=g.createLinearGradient(0,0,CW,0);gr.addColorStop(0,'#0b2239');gr.addColorStop(1,'#17496f');g.fillStyle=gr;g.fillRect(0,0,CW,120);g.fillStyle='#ffb020';g.fillRect(0,120,CW,8);g.fillRect(0,CH-26,CW,26);
@@ -1189,7 +1197,7 @@ async function engCardImg(side){cardDef();const P=PROF||{},CD=P.cdocs||['pic','m
   g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText('ENGINEER ID',px,y+42);g.fillText('CARD NO.',px+300,y+42);g.fillStyle='#e8650a';g.font='700 38px sans-serif';g.fillText(P.eid||'-',px,y+82);g.fillStyle='#10202f';g.font='700 32px sans-serif';g.fillText(P.cno||'-',px+300,y+82);
   valLine(g,P.cissue,P.cexp,px,y+122);let yy=y+196;g.font='700 26px sans-serif';g.fillStyle='#10202f';
   if(CD.includes('mob')&&P.phone){g.fillText('📞 '+P.phone,px,yy);yy+=36}if(CD.includes('email')&&P.email)g.fillText('✉ '+String(P.email).slice(0,34),px,yy);
-  bars(g,P.cno||'x',40,510,560,70);g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText(P.cno||'',40,600)}
+  bars(g,P.cno||'x',40,510,560,70);cardQr(g,P.cno||'x',765,372,230);g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText(P.cno||'',40,600)}
  else{let y=185;const L=40,M=450;
   y=rowT(g,'ADDRESS',[P.address,P.city].filter(Boolean).join(', '),L,y,CW-80);
   const col=(l,v,x,yy)=>rowT(g,l,v,x,yy,M-20);let a=y+8;
@@ -1205,7 +1213,7 @@ async function workerCardImg(w,side){wDef(w);const{c,g}=cardBase('Employee ID ca
   g.fillStyle='#17496f';g.font='600 28px sans-serif';g.fillText(w.trade||'Labour',330,y+2);
   g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText('EMPLOYEE ID',330,y+42);g.fillStyle='#e8650a';g.font='700 46px sans-serif';g.fillText(w.code||'-',330,y+90);
   valLine(g,w.cissue,w.cexp,330,y+130);g.fillStyle='#10202f';g.font='700 28px sans-serif';g.fillText(w.phone||'',330,y+210);
-  bars(g,w.code||'x',40,510,560,70);g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText(w.code||'',40,600)}
+  bars(g,w.code||'x',40,510,560,70);cardQr(g,w.code||'x',765,372,230);g.fillStyle='#6b7a89';g.font='20px sans-serif';g.fillText(w.code||'',40,600)}
  else{const L=40,M=450;let y=185;
   y=rowT(g,'SITE / PROJECT',[w.cproj||S.project.name,S.project.loc].filter(Boolean).join(' · '),L,y,CW-80);let a=y+8;
   const col=(l,v,x,yy)=>rowT(g,l,v,x,yy,M-20);
@@ -1406,24 +1414,40 @@ async function safetyShare(){try{const r=await sfGet('last');if(!r){toast('No sa
 async function restorePhotos(ph){let bad=0;for(const id in ph||{}){const x=ph[id];try{if(await getPhoto(id))continue;
   if(x.a){await putPhoto(id,{file:dataURLToBlob(x.a,x.type||'application/octet-stream'),name:x.name,type:x.type,size:x.size});continue}
   const blob=dataURLToBlob(x.d),bmp=await bitmapOf(blob),t=await scaled(bmp,240,.7);await putPhoto(id,{full:blob,thumb:t.blob,w:x.w,h:x.h,at:Date.now()})}catch(e){bad++}}return bad}
+const recN=d=>REC.reduce((n,k)=>n+((d||{})[k]||[]).length,0)+Object.keys((d||{}).att||{}).length;
+/* restored records must not be undone by old cloud deletions or a newer wrong name */
+function protectRestored(items){for(const p of PR.list){if(!p.cloud||p.cloud.role==='viewer')continue;const D=readProj(p.id);if(!D)continue;
+ for(const pr of items){const d=pr&&pr.data;if(!d||!d.project||!(pr.cloudPid===p.cloud.pid||pr.id===p.id||sameProj(D,d)))continue;
+  const M=smeta(p.id);M.snap=M.snap||{};ARR.forEach(c=>(d[c]||[]).forEach(x=>{if(x&&x.id)delete M.snap[did(c,x.id)]}));MAPS.forEach(c=>{for(const k in (d[c]||{}))delete M.snap[did(c,k)]});
+  delete M.snap[did('project','main')];M.lastPull=M.lastPull||1;smSave(p.id,M)}}}
 async function mergeIn(items,skip){persist();const res={added:0,merged:0,skipped:0};
  for(const pr of items){const inc=pr.data;if(!inc||!inc.project)continue;
   if(noRecords(inc)&&!nmKey(inc.project.name))continue;
   let t=PR.list.find(p=>!p.ph&&pr.id&&p.id===pr.id)||PR.list.find(p=>!p.ph&&pr.cloudPid&&p.cloud&&p.cloud.pid===pr.cloudPid)||PR.list.find(p=>{if(p.ph)return false;const D=readProj(p.id);return D&&sameProj(D,inc)});
   if(!t&&skip&&inc.project.pid&&skip.has(inc.project.pid)){res.skipped++;continue}
-  if(t){const cur=readProj(t.id)||seed(),out=mergeProj(cur,inc);writeProj(t.id,out);t.name=out.project.name||t.name;res.merged++}
+  if(t){const cur=readProj(t.id)||seed(),out=mergeProj(cur,inc);
+   if(!pjBlank(inc.project)&&(pjBlank(cur.project)||recN(cur)<0.5*recN(inc))){const nm=out.project.name;out.project=Object.assign(deepFill(inc.project,out.project),{theme:cur.project.theme,auto:cur.project.auto});if(!nmKey(out.project.name))out.project.name=nm}
+   writeProj(t.id,out);t.name=out.project.name||t.name;res.merged++}
   else{const ph=PR.list.find(p=>p.ph&&noRecords(readProj(p.id)||seed()));const id=ph?ph.id:(pr.id&&!PR.list.some(p=>p.id===pr.id)?pr.id:'p'+uid());
    writeProj(id,inc);const e={id,name:inc.project.name||pr.name||'Project',pno:inc.project.pno||'',cloud:null,local:1};
    if(ph){delete ph.ph;Object.assign(ph,e)}else PR.list.push(e);res.added++}}
  prSave();load();return res}
 async function restoreBackup(txt){const d=JSON.parse(txt);const data=d.data||d;
  const all=d.v===3&&Array.isArray(d.projects);if(!all&&!(data&&data.project))throw new Error('Not a backup');
- await safetyBackup();
- const bad=await restorePhotos(d.photos);
- const skip=all&&d.auto?new Set((PREF.delu||[])):null;
- const r=await mergeIn(all?d.projects:[{data}],skip);if(dupGroups().length)await dupMerge(true);if(bad)r.bad=bad;return r}
+ /* wait for a running sync, and block a new one while restoring */
+ for(let i=0;(syncing||AC)&&i<240;i++)await new Promise(z=>setTimeout(z,500));
+ if(syncing||AC)throw new Error('Sync is still running. Try again in a minute.');
+ syncing=true;clearTimeout(syncT);
+ try{await safetyBackup();
+  const bad=await restorePhotos(d.photos);
+  const skip=all&&d.auto?new Set((PREF.delu||[])):null;
+  const items=all?d.projects:[{data}],r=await mergeIn(items,skip);if(dupGroups().length)await dupMerge(true);persist();protectRestored(items);if(bad)r.bad=bad;return r}
+ finally{syncing=false}}
 const restoreMsg=r=>'Restore done: '+r.added+' added, '+r.merged+' merged. Nothing was erased.'+(r.bad?' '+r.bad+' photo(s) could not be read.':'');
-function doRestore(t){try{const d=JSON.parse(t),all=d.v===3&&Array.isArray(d.projects);if(!all&&!(d.data||d).project)throw 0;ask('Add this backup to your data? Nothing on this phone is erased. A safety copy is made first.',async()=>{try{const r=await restoreBackup(t);toast(restoreMsg(r));go('home');schedSync()}catch(e){toast('Restore failed: '+((e&&e.message)||e))}},'Yes, restore')}catch(e){toast('That is not a valid backup')}}
+/* a backup older than yesterday, or with no date, is locked: restoring it must be forced */
+function bkLock(at,go){const y=new Date();y.setHours(0,0,0,0);y.setDate(y.getDate()-1);if(+at>=y.getTime()){go();return}
+ ask('🔒 This backup '+(at?'is from '+sd(ymd(new Date(+at))):'has no date (made by an older version)')+' and is locked. Restore it anyway?',()=>setTimeout(go,50),'Force restore')}
+function doRestore(t){try{const d=JSON.parse(t),all=d.v===3&&Array.isArray(d.projects);if(!all&&!(d.data||d).project)throw 0;bkLock(d.at,()=>ask('Add this backup to your data? Nothing on this phone is erased. A safety copy is made first.',async()=>{try{const r=await restoreBackup(t);toast(restoreMsg(r));go('home');schedSync()}catch(e){toast('Restore failed: '+((e&&e.message)||e))}},'Yes, restore'))}catch(e){toast('That is not a valid backup')}}
 /* ---- duplicate projects: find and merge ---- */
 function dupGroups(){const g=[];for(const p of PV()){if(p.cloud&&p.cloud.role!=='owner')continue;const D=p.id===PR.active?S:readProj(p.id);if(!D)continue;const f=g.find(x=>sameProj(x[0].D,D));if(f)f.push({p,D});else g.push([{p,D}])}return g.filter(x=>x.length>1)}
 async function dupMerge(auto){if(auto!==true){try{await safetyBackup()}catch(e){toast('Safety copy failed, nothing changed');return}}
@@ -1431,7 +1455,7 @@ async function dupMerge(auto){if(auto!==true){try{await safetyBackup()}catch(e){
   const keep=g[0];let out=keep.D;for(const x of g.slice(1))out=mergeProj(out,x.D);
   try{writeProj(keep.p.id,out)}catch(e){toast('Phone storage is full, not merged');continue}
   keep.p.name=out.project.name||keep.p.name;
-  for(const x of g.slice(1)){if(PR.active===x.p.id)PR.active=keep.p.id;if(x.p.cloud&&(!keep.p.cloud||x.p.cloud.pid!==keep.p.cloud.pid))await cloudForget(x.p.cloud.pid,'');
+  for(const x of g.slice(1)){if(PR.active===x.p.id)PR.active=keep.p.id;bkForget(x.p.cloud?x.p.cloud.pid:x.p.id);if(x.p.cloud&&(!keep.p.cloud||x.p.cloud.pid!==keep.p.cloud.pid))await cloudForget(x.p.cloud.pid,'');
    try{localStorage.removeItem('sep_proj_'+x.p.id);localStorage.removeItem(smKey(x.p.id))}catch(e){}PR.list=PR.list.filter(q=>q.id!==x.p.id);n++}}
  prSave();load();if(auto!==true){UI.view='proj';render();toast(n+' duplicate(s) merged')}schedSync()}
 /* ---- deleted projects stay deleted ---- */
@@ -1984,12 +2008,13 @@ async function syncNow(manual){const p=curP();if(!p||!p.cloud||!AU||!cloudOn()||
  syncing=true;SY={st:'sync',msg:'Syncing…',at:SY.at};paintSY();
  try{const r=await syncProject(p,manual);SY={st:'ok',msg:'Synced '+hm(new Date()),at:Date.now()};
   if(r&&r.changed){persist();if(!modalOpen()&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()}}
- catch(e){SY={st:'err',msg:amsg(e)==='No internet connection.'||/Failed to fetch/.test(String(e.message))?'Offline: will sync when online':amsg(e),at:SY.at};if(manual)toast(SY.msg)}
+ catch(e){if(e.message==='SWITCHED'){syncing=false;SY={st:'idle',msg:'',at:SY.at};schedSync();return}SY={st:'err',msg:amsg(e)==='No internet connection.'||/Failed to fetch/.test(String(e.message))?'Offline: will sync when online':amsg(e),at:SY.at};if(manual)toast(SY.msg)}
  syncing=false;paintSY();if(manual&&SY.st==='ok')toast('Synced')}
 
 function pjBlank(j){try{const v=typeof j==='string'?JSON.parse(j):j;if(!v)return true;const n=String(v.name||'').trim();if(n&&!/^my construction site$/i.test(n))return false;return !['pno','wono','client','contractor','amount','start','end','loc','wodate','lat','lng'].some(k=>v[k])&&!(v.files&&v.files.length)}catch(e){return false}}
 async function syncProject(p,manual){
  const pid=p.cloud.pid,role=p.cloud.role,M=smeta(p.id);let changed=false;
+ const mine0=S,same=()=>{if(PR.active!==p.id||S!==mine0)throw new Error('SWITCHED')};same();
  if(AU&&role!=='viewer')stampBy(true);
  /* pull */
  let since=Math.max(0,(M.lastPull||0)-120000),maxT=M.lastPull||0;const docs=[];let more=true,guard=0;
@@ -1998,6 +2023,7 @@ async function syncProject(p,manual){
   const got=(Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>x.document);got.forEach(d=>docs.push(d));
   if(got.length<400)more=false;else{const last=gf(got[got.length-1]).t;if(last<=since)more=false;else since=last}}
  const byId={};docs.forEach(d=>{const f=gf(d),id=idOf(d);if(!byId[id]||f.t>=byId[id].t)byId[id]=Object.assign(f,{id})});
+ same();
  const E=ents(),applied=[];
  for(const id in byId){const f=byId[id];maxT=Math.max(maxT,f.t||0);
   const lh=E[id]?hs(E[id].j):null,sn=M.snap[id]?M.snap[id][0]:null;
@@ -2007,6 +2033,8 @@ async function syncProject(p,manual){
   const cur=E[id]?E[id].j:null,rj=JSON.stringify(f.c==='project'?projSync(v):v);
   if(cur!==rj){setEnt(f.c,f.k,v);changed=true}applied.push([id,f.k])}
  if(applied.length){const E1=ents();applied.forEach(a=>{if(E1[a[0]])M.snap[a[0]]=[hs(E1[a[0]].j),a[1]]})}
+ if(changed)writeProj(p.id,S);
+ const myPics=new Set(photoIdsOf(S));
  /* push */
  if(role!=='viewer'){const E2=ents(),w=[],meta={},dels=[];let tt=Date.now();
   for(const id in E2){const h=hs(E2[id].j);if(E2[id].c==='project'&&byId[id]&&!byId[id].d&&pjBlank(E2[id].j)&&!pjBlank(byId[id].j))continue;if(!M.snap[id]||M.snap[id][0]!==h){w.push(wUp('projects/'+pid+'/data/'+id,{c:E2[id].c,k:String(E2[id].k),j:E2[id].j,t:tt++,d:false}));meta[id]=[h,String(E2[id].k)]}}
@@ -2017,7 +2045,7 @@ async function syncProject(p,manual){
  const keys=await idbS('photos','readonly',s=>s.getAllKeys()).catch(()=>[]);
  if(role!=='viewer'){let n=0,batch=[],ids=[];
   const flush=async()=>{if(batch.length){await fsCommit(batch);ids.forEach(i=>M.photos[i]=1);batch=[];ids=[]}};
-  const mine=new Set(photoIdsOf(S));for(const id of keys){if(!mine.has(id)||M.photos[id]||n>=30)continue;const r=await getPhoto(id);if(!r)continue;
+  for(const id of keys){if(!myPics.has(id)||M.photos[id]||n>=30)continue;const r=await getPhoto(id);if(!r)continue;
    try{const bmp=await bitmapOf(r.full),f=await scaled(bmp,900,.6),d=await blobToDataURL(f.blob);if(d.length>900000){M.photos[id]=1;continue}
     batch.push(wUp('projects/'+pid+'/photos/'+id,{d,w:f.w,h:f.h,t:Date.now()}));ids.push(id);n++;if(batch.length>=6)await flush()}catch(e){}}
   await flush()}
@@ -2031,10 +2059,10 @@ async function syncProject(p,manual){
 let CUP=false;
 async function cloudUpload(){const p=curP();if(!AU){toast('Sign in first');go('acct');return}if(p.cloud){toast('Already in the cloud');return}if(CUP){return}CUP=true;try{await cloudUpload0(p)}finally{CUP=false}}
 async function cloudUpload0(p){
- const pid='c'+Date.now().toString(36)+uid();
+ const pid='c'+Date.now().toString(36)+uid(),pname=S.project.name;
  try{toast('Creating cloud project…');
-  await fsCommit([wUp('projects/'+pid,{name:S.project.name,ownerUid:AU.uid,created:Date.now()})]);
-  await fsCommit([wUp('projects/'+pid+'/members/'+AU.uid,{uid:AU.uid,role:'owner',email:AU.email,name:AU.name||AU.email,t:Date.now()}),wUp('users/'+AU.uid+'/memberships/'+pid,{pid,name:S.project.name,role:'owner',t:Date.now()})]);
+  await fsCommit([wUp('projects/'+pid,{name:pname,ownerUid:AU.uid,created:Date.now()})]);
+  await fsCommit([wUp('projects/'+pid+'/members/'+AU.uid,{uid:AU.uid,role:'owner',email:AU.email,name:AU.name||AU.email,t:Date.now()}),wUp('users/'+AU.uid+'/memberships/'+pid,{pid,name:pname,role:'owner',t:Date.now()})]);
   p.cloud={pid,role:'owner'};prSave();smSave(p.id,{snap:{},lastPull:0,photos:{}});toast('Uploading data and photos…');await syncNow(true);render()}
  catch(e){toast(amsg(e))}}
 async function addCloudLocal(pid,name,role){persist();const id='p'+uid(),S0=seed();S0.materials=[];S0.templates=[];S0.project.name=name;
@@ -2051,6 +2079,8 @@ async function cloudJoin(code){code=String(code||'').toUpperCase().replace(/[^A-
 async function loadCL(){if(!AU||!cloudOn()){CL=null;return}try{await delLoad();CL=(await fsList('users/'+AU.uid+'/memberships')).map(d=>gf(d)).filter(x=>x.pid&&!(PREF.delp||[]).includes(x.pid))}catch(e){CL=CL||[]}if(UI.view==='proj'&&!modalOpen())render()}
 async function openCloud(pid){try{const m=gf(await fsGet('projects/'+pid+'/members/'+AU.uid)),pr=gf(await fsGet('projects/'+pid));await addCloudLocal(pid,pr.name||'Project',m.role)}catch(e){toast(e.status===404||e.status===403?'You no longer have access to this project':amsg(e))}}
 const photoIdsOf=o=>{const out=[];(function w(x){if(Array.isArray(x)){x.forEach(w)}else if(x&&typeof x==='object'){for(const k in x){if((k==='pics'||k==='idpics')&&Array.isArray(x[k]))x[k].forEach(i=>typeof i==='string'&&out.push(i));else w(x[k])}}})(o);return out};
+function busy(on,msg){let b=document.getElementById('busy');if(!on){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='busy';b.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(5,20,35,.72);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-weight:700';document.body.appendChild(b)}b.textContent=msg}
 function switchTo(id){if(id===PR.active){go('home');return}persist();PR.active=id;prSave();load();UI.view='home';UI.week=wkStart(today());render();syncNow()}
 const PFLD=[{k:'name',l:'Project name',r:1},{k:'pid',l:'Project unique ID'},{k:'pno',l:'Project number'},{k:'wono',l:'Work order no.'},{k:'wodate',l:'Date of work order',t:'date'},{k:'client',l:'Client / owner'},{k:'contractor',l:'Contractor'},{k:'amount',l:'Amount of work order (e.g. 500K, 25M, 1.2B)'},{k:'start',l:'Date of work start',t:'date'},{k:'end',l:'Date of completion (planned)',t:'date'},{k:'loc',l:'Location / site address'},{k:'engineer',l:'Site engineer name'}];
 const genPid=()=>'PRJ-'+new Date().getFullYear().toString().slice(2)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
@@ -2068,7 +2098,7 @@ function editProject(id){if(id!==PR.active){persist();PR.active=id;prSave();load
 function deleteProject(id){const p=PR.list.find(x=>x.id===id);if(!p)return;
  if(p.cloud&&p.cloud.role==='owner'&&AU){_uh('Remove "'+p.name+'"?\n\nThis phone only: it stays in your cloud and comes back when you restore.\nPhone and cloud list: it is also removed from your cloud list so it never comes back (use this for blank duplicates).',[['This phone only',()=>deleteProject1(id),'ghost'],['Phone and cloud list',async()=>{const D=id===PR.active?S:readProj(id);await cloudForget(p.cloud.pid,D&&D.project&&D.project.pid);deleteProject1(id,1)},'bad'],['Cancel',()=>{},'ghost']]);return}
  deleteProject1(id)}
-function doDel(id,p){let D=null;try{D=JSON.parse(localStorage.getItem('sep_proj_'+id))}catch(e){}if(!p.cloud&&D){dropPics(photoIdsOf(D));const u=D.project&&D.project.pid;if(u&&!PR.list.some(q=>{if(q.id===id)return false;const o=readProj(q.id);return o&&o.project&&o.project.pid===u}))cloudForget('',u)}
+function doDel(id,p){bkForget(p.cloud?p.cloud.pid:id);let D=null;try{D=JSON.parse(localStorage.getItem('sep_proj_'+id))}catch(e){}if(!p.cloud&&D){dropPics(photoIdsOf(D));const u=D.project&&D.project.pid;if(u&&!PR.list.some(q=>{if(q.id===id)return false;const o=readProj(q.id);return o&&o.project&&o.project.pid===u}))cloudForget('',u)}
   try{localStorage.removeItem('sep_proj_'+id);localStorage.removeItem(smKey(id))}catch(e){}
   PR.list=PR.list.filter(x=>x.id!==id);if(!PR.list.length)PR.list.push({id:'p'+uid(),name:'My Construction Site',cloud:null,ph:1});
   if(PR.active===id)PR.active=PR.list[0].id;prSave();load();UI.view='proj';render();toast('Removed')}
@@ -2090,13 +2120,13 @@ const joinMsg=c=>'Join my project "'+S.project.name+'" on Site Engineer Pro (HAI
 async function leaveProject(id){const p=PR.list.find(x=>x.id===id);if(!p||!p.cloud)return;
  if(p.cloud.role==='owner'){deleteProject(id);return}
  ask('Leave "'+p.name+'"? You will lose access to it.',async()=>{try{await fsCommit([wDel('projects/'+p.cloud.pid+'/members/'+AU.uid),wDel('users/'+AU.uid+'/memberships/'+p.cloud.pid)])}catch(e){}p.cloud=null;prSave();deleteProject2(id)},'Yes, leave')}
-function deleteProject2(id){PR.list=PR.list.filter(x=>x.id!==id);try{localStorage.removeItem('sep_proj_'+id);localStorage.removeItem(smKey(id))}catch(e){}if(!PR.list.length)PR.list.push({id:'p'+uid(),name:'My Construction Site',cloud:null,ph:1});if(PR.active===id)PR.active=PR.list[0].id;prSave();load();UI.view='proj';render()}
+function deleteProject2(id){{const p=PR.list.find(x=>x.id===id);if(p)bkForget(p.cloud?p.cloud.pid:id)}PR.list=PR.list.filter(x=>x.id!==id);try{localStorage.removeItem('sep_proj_'+id);localStorage.removeItem(smKey(id))}catch(e){}if(!PR.list.length)PR.list.push({id:'p'+uid(),name:'My Construction Site',cloud:null,ph:1});if(PR.active===id)PR.active=PR.list[0].id;prSave();load();UI.view='proj';render()}
 
 /* --- backup of ALL projects --- */
-async function backupAllBytes(){persist();const ids=PREF.media===0?[]:await idbS('photos','readonly',s=>s.getAllKeys()),photos={};
+async function backupAllBytes(withPics){persist();const ids=(!withPics&&PREF.media===0)?[]:await idbS('photos','readonly',s=>s.getAllKeys()),photos={};
  for(const id of ids){try{const r=await getPhoto(id);if(!r)continue;if(r.file)photos[id]={a:await blobToDataURL(r.file),name:r.name,type:r.type,size:r.size};else if(r.full)photos[id]={d:await blobToDataURL(r.full),w:r.w,h:r.h}}catch(e){}}
  const projects=PR.list.map(p=>{let D=null;try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}return{id:p.id,name:p.name,cloudPid:p.cloud?p.cloud.pid:'',data:D}}).filter(x=>x.data);
- return new TextEncoder().encode(JSON.stringify({v:3,projects,photos}))}
+ return new TextEncoder().encode(JSON.stringify({v:3,at:Date.now(),projects,photos}))}
 async function netTest(){const c=cfg(),out=['Page: '+location.protocol+'//'+(location.host||'(local file)')+' · online='+navigator.onLine];
  try{await fetch('https://www.gstatic.com/generate_204',{mode:'no-cors',cache:'no-store'});out.push('Internet: OK')}catch(e){out.push('Internet: FAILED ('+(e.name||'')+' '+(e.message||'')+')')}
  try{const r=await fetch(c.auth+'/accounts:signInWithPassword?key='+c.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"email":"x@x.com","password":"x","returnSecureToken":true}'});const t=await r.text();out.push('Firebase login service: reachable (HTTP '+r.status+') '+t.replace(/\s+/g,' ').slice(0,150))}catch(e){out.push('Firebase login service: BLOCKED ('+(e.name||'')+' '+(e.message||'')+')')}
@@ -2137,7 +2167,7 @@ function vAcct(){const c=cloudOn();let h='';
  else{const p=curP();h+='<div class="card"><b>'+esc(AU.name||AU.email)+'</b>'+loggedLine()+'<div class="row" style="margin-top:10px"><button class="btn sm ghost sp" data-a="go" data-p="proj">My projects</button><button class="btn sm ghost sp" data-a="go" data-p="prof">My profile</button><button class="btn sm bad sp" data-a="signOut">Sign out</button></div></div>'
   +'<div class="card"><b>Sync</b><div class="sm mute" style="margin:4px 0 8px">'+(p.cloud?'This project is in the cloud ('+esc(p.cloud.role)+'). <span id="systx">'+esc(SY.msg||'Ready.')+'</span>':'This project is only on this device. Upload it to back it up and share it.')+'</div>'+(p.cloud?'<button class="btn full" data-a="syncNow">Sync now</button>':'<button class="btn full" data-a="toCloud" data-p="'+p.id+'">☁ Upload this project to cloud</button>')+'</div>'}
  h+='<div class="card"><b>Backup of every project</b><div class="xs mute" style="margin:4px 0 8px">One file with all projects and photos. Restoring merges with what is on this phone; nothing is erased.</div>'+mediaTog()+'<div class="row"><button class="btn sm" data-a="bkAll" data-p="share">Share</button><button class="btn sm ghost" data-a="bkAll" data-p="save">Save</button></div></div>';
- h+='<div class="card"><b>Automatic backup (always on)</b><div class="xs mute" style="margin:4px 0 8px">Every day the app saves all your projects (data, without photos) to '+(hasSaf()?'the folder you choose (last 7 days), to your drive file (latest only)':'your phone (last 7 days)')+' and to your cloud account (last 3 days). '+(PREF.ablast?'Last backup: '+sd(ymd(new Date(PREF.ablast)))+' '+hm(new Date(PREF.ablast))+' ('+esc(PREF.abinfo||'')+').':'No backup yet.')+(PREF.aberr?'<br><b style="color:#c62828">⚠ '+esc(PREF.aberr)+'</b>':'')+'</div>'+bkPlaces()+'<div class="row"><button class="btn sm" data-a="abNow">Back up now</button><button class="btn sm ghost" data-a="rpOpen">Restore points</button></div></div>';
+ h+='<div class="card"><b>Automatic backup (always on)</b><div class="xs mute" style="margin:4px 0 8px">Every day the app saves all your projects (data; a daily copy and the drive file also keep photos) to '+(hasSaf()?'the folder you choose (one file per day, 30 days), to your drive file (latest only)':'your phone (last 30 days)')+' and to your cloud account (last 3 days). '+(PREF.ablast?'Last backup: '+sd(ymd(new Date(PREF.ablast)))+' '+hm(new Date(PREF.ablast))+' ('+esc(PREF.abinfo||'')+').':'No backup yet.')+(PREF.aberr?'<br><b style="color:#c62828">⚠ '+esc(PREF.aberr)+'</b>':'')+'</div>'+bkPlaces()+'<div class="row"><button class="btn sm" data-a="abNow">Back up now</button><button class="btn sm ghost" data-a="rpOpen">Restore points</button></div></div>';
  if(c)h+='<div class="card"><b>Connection check</b><div class="xs mute" style="margin:4px 0 8px">If sign-in says "No internet", tap this and send me the result.</div><button class="btn sm ghost" data-a="netTest">Test connection</button>'+(UI.diag?'<pre class="rep" style="margin-top:8px;white-space:pre-wrap">'+esc(UI.diag)+'</pre>':'')+'</div>';
  if(c)h+='<div class="card"><div class="xs mute">Cloud: <b>'+esc(cfg().projectId)+'</b>'+(CFG0.apiKey?'':' · <a href="#" data-a="clearCfg">change</a>')+'</div></div>';
  return h+devFoot()}
@@ -2163,7 +2193,7 @@ Object.assign(A,{safetyShare:()=>safetyShare(),dupGo:()=>ask('Merge duplicate co
  clearCfg:()=>ask('Change the Firebase project? You will be signed out.',()=>{setAU(null);try{localStorage.removeItem('sep_fbcfg')}catch(e){}CL=null;render()},'Yes, change'),
  doAuth:async()=>{const em=$('#ac_email').value.trim(),pw=$('#ac_pw').value,nm=UI.am==='up'?$('#ac_name').value.trim():'';if(!em||!pw){toast('Enter email and password');return}
   try{toast(UI.am==='up'?'Creating account…':'Signing in…');if(UI.am==='up')await signUp(em,pw,nm);else await signIn(em,pw);CL=null;toast('Signed in');go('proj')}catch(e){toast(amsg(e))}},
- forgot:async()=>{const em=$('#ac_email').value.trim();if(!em){toast('Type your email first');return}try{await resetPw(em);toast('Password reset email sent')}catch(e){toast(amsg(e))}},
+ forgot:async()=>{const em=$('#ac_email').value.trim();if(!em){toast('Type your email first');return}try{await resetPw(em);toast('If this email has an account, a reset email is on its way. Check Spam too.')}catch(e){toast(amsg(e))}},
  signOut:()=>ask('Sign out? Cloud projects stay on this device and will sync after you sign in again.',()=>{setAU(null);CL=null;render()},'Yes, sign out'),
  syncNow:()=>syncNow(true),netTest:()=>{UI.diag='Testing…';render();netTest()},
  bkAll:async p=>{toast('Preparing backup…');try{const by=await backupAllBytes();await deliver(bkName(),by,'application/json',p)}catch(e){toast('Backup failed: '+((e&&e.message)||e))}},
@@ -2229,7 +2259,7 @@ async function profPull(){if(!AU||!cloudOn())return false;let d;
 
 /* ================= account = profile + all its projects ================= */
 let RS=false,AC=false;
-/* ---- automatic backups: your chosen folder (7 days) + drive file + your cloud account (3 days) ---- */
+/* ---- automatic backups: your chosen folder (30 daily files) + drive file + your cloud account (3 days) ---- */
 /* SEP-backup01_231226_AM0409.json : number, date DDMMYY, AM/PM, 12-hour time */
 const bkStamp=d=>{const two=x=>String(x).padStart(2,'0'),h=d.getHours();return two(d.getDate())+two(d.getMonth()+1)+two(d.getFullYear()%100)+'_'+(h<12?'AM':'PM')+two(h%12||12)+two(d.getMinutes())};
 const bkName=()=>{const n=(+PREF.bkn||0)+1;PREF.bkn=n;try{prefSave()}catch(e){}return 'SEP-backup'+String(n).padStart(2,'0')+'_'+bkStamp(new Date())+'.json'};
@@ -2239,11 +2269,11 @@ const hasSaf=()=>{const P=CAP();return!!(P&&P.SafBackup)};
 const when=t=>t?sd(ymd(new Date(t)))+' '+hm(new Date(t)):'never';
 const bkPlace=(label,o,last,act,btn)=>'<div class="card row" style="margin:0 0 8px"><div class="sp"><b>'+label+'</b><div class="xs mute">'+(o?esc(o.name)+(o.lost?' · <b style="color:#c62828">access lost</b>':''):'Not chosen')+'<br>Last successful: '+when(last)+'</div></div><button class="btn sm ghost" data-a="'+act+'">'+(o?'Change':btn)+'</button></div>';
 function bkPlaces(){if(!hasSaf())return '<div class="xs mute" style="margin-bottom:8px">Last successful phone backup: '+when(PREF.pblast)+'</div>';
- return bkPlace('Phone backup folder',PREF.bfold,PREF.pblast,'bfPick','Choose folder')+bkPlace('Your cloud drive file',PREF.bfile,PREF.dlast,'bdPick','Choose file')+'<div class="xs mute" style="margin-bottom:8px">For Google Drive etc.: tap Choose file, pick the drive in the menu, then Save.</div>'}
+ return bkPlace('Phone backup folder',PREF.bfold,PREF.pblast,'bfPick','Choose folder')+bkPlace('Your cloud drive file',PREF.bfile,PREF.dlast,'bdPick','Choose file')+'<div class="xs mute" style="margin-bottom:8px">For Google Drive etc.: tap Choose file, pick the drive in the menu, then Save.</div>'+'<label class="f"><span>Automatic backup every</span><select data-c="pset" data-p="bint">'+[[30,'30 minutes'],[60,'1 hour'],[360,'6 hours'],[1440,'1 day']].map(([v,l])=>'<option value="'+v+'"'+((+PREF.bint||30)===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label><label class="f"><span>New daily backup file starts at</span><select data-c="pset" data-p="bday">'+Array.from({length:24},(_,h)=>'<option value="'+h+'"'+((+PREF.bday||0)===h?' selected':'')+'>'+(h%12||12)+(h<12?' AM':' PM')+'</option>').join('')+'</select></label><div class="xs mute" style="margin-bottom:8px">A backup is also made when you leave the app. One file per day: after the day changes the app does not write into the old file again. Restore only reads a file.</div>'}
 let PICKING=false,BFASKED=false;
 async function bkPick(kind){const P=CAP();if(!P||!P.SafBackup||PICKING)return;PICKING=true;
  try{const r=kind==='bfold'?await P.SafBackup.pickFolder():await P.SafBackup.pickFile({name:'SEP-backup-drive_'+bkStamp(new Date())+'.json'});
-  PREF[kind]={uri:r.uri,name:r.name};if(kind==='bfold')delete PREF.pblast;else delete PREF.dlast;prefSave();render();let g=0;while(ABRUN&&g++<30)await new Promise(z=>setTimeout(z,500));
+  PREF[kind]={uri:r.uri,name:r.name};if(kind==='bfold')delete PREF.pblast;else{delete PREF.dlast;delete PREF.keepDrive}prefSave();render();let g=0;while(ABRUN&&g++<30)await new Promise(z=>setTimeout(z,500));
   await autoBackup(true);render();toast(PREF.aberr||'Backed up: '+PREF.abinfo)}
  catch(e){const m=String((e&&e.message)||e);if(!/cancel/i.test(m))toast(m)}
  finally{PICKING=false}}
@@ -2254,31 +2284,69 @@ function bkAsk(){if(!hasSaf()||PICKING||BFASKED||modalOpen())return;
  ask(PREF[k]?'The app lost access to your backup '+(k==='bfold'?'folder':'file')+'. Choose it again?':'Choose a folder on this phone for automatic backups?',()=>bkPick(k),'Choose')}
 setTimeout(()=>{try{if(PV().length)bkAsk()}catch(e){}},5000);
 let ABRUN=false;
+/* the backup day changes at the hour the user picks */
+const bkDay=()=>ymd(new Date(Date.now()-(+PREF.bday||0)*36e5));
+const bkSig=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+':'+h};
 function backupDataJson(){const projects=PR.list.filter(p=>!p.ph).map(p=>{let D=null;if(p.id===PR.active){try{D=JSON.parse(JSON.stringify(S))}catch(e){}}else{try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}}return{id:p.id,name:p.name,cloudPid:p.cloud?p.cloud.pid:'',data:D}}).filter(x=>x.data);return JSON.stringify({v:3,auto:1,at:Date.now(),projects,photos:{}})}
-async function autoBackup(force){
- if(ABRUN||!PV().length)return;const last=+PREF.ablast||0;if(!force&&Date.now()-last<20*36e5)return;
+/* after the user removes projects on purpose, the smaller size is normal */
+const bkForget=k=>{if(k){if(PREF.abstat)delete PREF.abstat[k];delete PREF.abrec;delete PREF.ablen;try{prefSave()}catch(e){}return}delete PREF.abstat;delete PREF.abrec;delete PREF.ablen;delete PREF.abph;delete PREF.absig;try{prefSave()}catch(e){}};
+const bkKey=p=>p.cloudPid||p.id;
+/* per project record counts; a cloud project missing because of sign out or another account is carried over */
+const bkStats=txt=>{const o={},was=PREF.abstat||{};JSON.parse(txt).projects.forEach(p=>{const k=bkKey(p);o[k]={n:recN(p.data),name:p.name,u:(p.cloudPid&&AU&&AU.uid)||(was[k]&&was[k].u)||''}});
+ for(const k in was)if(!o[k]&&was[k].u&&(!AU||was[k].u!==AU.uid))o[k]=Object.assign({},was[k],{away:1});return o};
+const bkDrop=now=>Object.entries(PREF.abstat||{}).filter(([k,a])=>a.n>=3&&!(now[k]&&now[k].away)&&(!now[k]||now[k].n<a.n/2)).map(([k,a])=>a.name);
+const bkCount=txt=>{let n=0;try{for(const p of JSON.parse(txt).projects)for(const v of Object.values(p.data||{})){if(Array.isArray(v))n+=v.length}n+=JSON.parse(txt).projects.reduce((m,p)=>m+Object.keys((p.data||{}).att||{}).length,0)}catch(e){}return n};
+async function autoBackup(force,leaving){
+ if(ABRUN||!PV().length)return;const last=+PREF.ablast||0;if(!force&&!leaving&&Date.now()-last<(+PREF.bint||30)*6e4)return;
  ABRUN=true;let phone=0,cloud=0,drive=0,perr='',cerr='';
  try{const txt=backupDataJson();
-  if(!force&&Date.now()-last<3*864e5&&PREF.ablen&&txt.length<0.5*PREF.ablen){return}
-  const day=today(),P=CAP();
+  let nph=0;if(PREF.media!==0){try{nph=(await idbS('photos','readonly',s=>s.getAllKeys())).length}catch(e){}}
+  const sig=bkSig(txt.replace(/"at":\d+,/,''))+'.'+nph+'.'+bkDay();const ddue=force||Date.now()-(+PREF.dlast||0)>=6*36e5;
+  const cdue=force||Date.now()-(+PREF.clast||0)>=20*36e5;
+  const recs=bkCount(txt),stats=bkStats(txt),lost=bkDrop(stats),shrunk=lost.length>0||(+PREF.abrec>=20&&recs<0.5*PREF.abrec)||(+PREF.ablen>4000&&txt.length<0.5*PREF.ablen);
+  /* a failed cloud copy is tried again even when nothing changed */
+  const cneed=!!(AU&&cloudOn()&&cdue&&!shrunk&&txt.length<8e6&&PREF.csig!==sig);
+  if(!force&&sig===PREF.absig&&!cneed&&!(PREF.dpend&&PREF.bfile&&ddue))return;
+  /* much less data: still save, under a separate name; never overwrite or prune the good files */
+  let warn='';if(shrunk&&!force){warn='There is much less data than in your last backup'+(lost.length?' ('+lost.join(', ')+')':'')+'. It was saved in a separate "check" file and the old backups are kept. Check your projects, then press Back up now.';if(!autoBackup.told){autoBackup.told=1;toast(warn)}}
+  const kd=PREF.keepDrive;if(kd&&AU&&AU.uid===kd.uid&&recs>=0.5*kd.recs)delete PREF.keepDrive;
+  if(PREF.keepDrive&&PREF.bfile)warn=(warn?warn+' ':'')+'Your drive file is kept as it was before sign out. Sign in again, or choose a new drive file.';
+  const day=bkDay(),P=CAP();
   if(P&&P.SafBackup){const data=b64(new TextEncoder().encode(txt)),errs=[];
    const lost=(k,what,e)=>{if(e&&e.code==='PERMISSION'){PREF[k].lost=1;errs.push(what+' access was lost. Choose it again.')}else errs.push(what+' copy failed: '+((e&&e.message)||e))};
-   if(PREF.bfold){try{const name=bkName();await P.SafBackup.writeFolder({uri:PREF.bfold.uri,name,data});phone=1;PREF.pblast=Date.now();delete PREF.bfold.lost;PREF.bfiles=(PREF.bfiles||[]).concat(name);const old=bkOld(PREF.bfiles);if(old.length){try{await P.SafBackup.prune({uri:PREF.bfold.uri,names:old});PREF.bfiles=PREF.bfiles.filter(n=>!old.includes(n))}catch(e){}}}catch(e){lost('bfold','Backup folder',e)}}
+   if(PREF.bfold){try{/* one file per day; earlier days are never written again */
+    const name='SEP-day-'+day+(shrunk?'-check':'')+'.json';await P.SafBackup.writeFolder({uri:PREF.bfold.uri,name,data});phone=1;PREF.pblast=Date.now();delete PREF.bfold.lost;PREF.dfiles=(PREF.dfiles||[]).filter(n=>n!==name).concat(name);
+    if(!shrunk){const old=PREF.dfiles.filter(n=>!/-check/.test(n)).sort().slice(0,-30);if(old.length){try{await P.SafBackup.prune({uri:PREF.bfold.uri,names:old});PREF.dfiles=PREF.dfiles.filter(n=>!old.includes(n))}catch(e){}}}}catch(e){lost('bfold','Backup folder',e)}}
    else errs.push('No backup folder chosen. There is no copy on this phone yet.');
-   if(PREF.bfile){try{await P.SafBackup.writeFile({uri:PREF.bfile.uri,data});drive=1;PREF.dlast=Date.now();delete PREF.bfile.lost}catch(e){lost('bfile','Drive file',e)}}
+   if(PREF.bfile&&!shrunk&&!nph&&!PREF.keepDrive){try{await P.SafBackup.writeFile({uri:PREF.bfile.uri,data});drive=1;PREF.dlast=Date.now();delete PREF.bfile.lost}catch(e){lost('bfile','Drive file',e)}}
    perr=errs.join(' ')}
   else if(P&&P.Filesystem){try{if(!permAsked){permAsked=true;try{await P.Filesystem.requestPermissions()}catch(e){}}
-   const w=await phoneWrite(P.Filesystem,'SiteEngineerPro/AutoBackup/SiteEngineerPro-auto-'+day+'.json',{data:b64(new TextEncoder().encode(txt))});phone=1;PREF.pblast=Date.now();
+   const w=await phoneWrite(P.Filesystem,'SiteEngineerPro/AutoBackup/SiteEngineerPro-auto-'+day+(shrunk?'-check':'')+'.json',{data:b64(new TextEncoder().encode(txt))});phone=1;PREF.pblast=Date.now();
    if(w.dir==='EXTERNAL')perr='Phone copy is inside the app only (it is removed if the app is deleted). Use Backup: Share to keep a copy.';
-   try{const dir=w.path.slice(0,w.path.lastIndexOf('/')),r=await P.Filesystem.readdir({path:dir,directory:w.dir});const f=(r.files||[]).map(x=>x.name||x).filter(n=>/^SiteEngineerPro-auto-/.test(n)).sort();for(const n of f.slice(0,-7)){try{await P.Filesystem.deleteFile({path:dir+'/'+n,directory:w.dir})}catch(e){}}}catch(e){}}catch(e){perr='Phone copy failed: '+((e&&e.message)||e)}}
+   try{const dir=w.path.slice(0,w.path.lastIndexOf('/')),r=await P.Filesystem.readdir({path:dir,directory:w.dir});const f=(r.files||[]).map(x=>x.name||x).filter(n=>/^SiteEngineerPro-auto-/.test(n)).sort();for(const n of shrunk?[]:f.filter(n=>!/-check/.test(n)).slice(0,-30)){try{await P.Filesystem.deleteFile({path:dir+'/'+n,directory:w.dir})}catch(e){}}}catch(e){}}catch(e){perr='Phone copy failed: '+((e&&e.message)||e)}}
+  /* a copy WITH photos: one file per day, last 3 kept; earlier days are never written again */
+  const pshr=+PREF.abph>=4&&nph<0.5*PREF.abph;
+  if(phone&&nph&&(force||((shrunk||pshr)?PREF.fcday!==day:(PREF.fday!==day||(nph!==PREF.fn&&(leaving||Date.now()-(+PREF.flast||0)>=3*36e5)))))){
+   try{const data=b64(await backupAllBytes()),tag=day+(shrunk||pshr?'-check':'');
+    if(P.SafBackup){const name='SEP-full-'+tag+'.json';await P.SafBackup.writeFolder({uri:PREF.bfold.uri,name,data});
+     PREF.ffiles=(PREF.ffiles||[]).filter(n=>n!==name).concat(name);
+     if(!shrunk&&!pshr){const old=PREF.ffiles.filter(n=>!/-check/.test(n)).sort().slice(0,-3);if(old.length){try{await P.SafBackup.prune({uri:PREF.bfold.uri,names:old});PREF.ffiles=PREF.ffiles.filter(n=>!old.includes(n))}catch(e){}}}}
+    else{const w=await phoneWrite(P.Filesystem,'SiteEngineerPro/AutoBackup/SiteEngineerPro-full-'+tag+'.json',{data});
+     if(!shrunk&&!pshr){try{const dir=w.path.slice(0,w.path.lastIndexOf('/')),r=await P.Filesystem.readdir({path:dir,directory:w.dir});const f=(r.files||[]).map(x=>x.name||x).filter(n=>/^SiteEngineerPro-full-[0-9-]+\.json$/.test(n)).sort();for(const n of f.slice(0,-3)){try{await P.Filesystem.deleteFile({path:dir+'/'+n,directory:w.dir})}catch(e){}}}catch(e){}}}
+    if(shrunk||pshr)PREF.fcday=day;else{PREF.fday=day;PREF.fn=nph;PREF.flast=Date.now();PREF.abph=nph}}
+   catch(e){perr=(perr?perr+' ':'')+'Photo copy failed: '+((e&&e.message)||e)}}
+  /* the drive file keeps the photos too (at most every 6 hours, it is large) */
+  if(P&&P.SafBackup&&PREF.bfile&&nph&&!shrunk&&!PREF.keepDrive){if(!pshr&&ddue){try{await P.SafBackup.writeFile({uri:PREF.bfile.uri,data:b64(await backupAllBytes())});drive=1;PREF.dlast=Date.now();delete PREF.bfile.lost;delete PREF.dpend}
+   catch(e){if(e&&e.code==='PERMISSION')PREF.bfile.lost=1;perr=(perr?perr+' ':'')+'Drive copy failed: '+((e&&e.message)||e)}}else PREF.dpend=1}
+  if(shrunk&&AU&&cloudOn())cerr='Cloud copy not replaced because the data is much smaller';
   if(AU&&cloudOn()&&txt.length>=8e6)cerr='Cloud backup skipped: data is too large';
-  if(AU&&cloudOn()&&txt.length<8e6){try{const parts=[];for(let i=0;i<txt.length;i+=300000)parts.push(txt.slice(i,i+300000));
+  if(cdue&&!shrunk&&AU&&cloudOn()&&txt.length<8e6){try{const parts=[];for(let i=0;i<txt.length;i+=300000)parts.push(txt.slice(i,i+300000));
    for(let i=0;i<parts.length;i+=20)await fsCommit(parts.slice(i,i+20).map((d,k)=>wUp('users/'+AU.uid+'/backups/'+day+'_'+String(i+k).padStart(3,'0'),{day,i:i+k,n:parts.length,t:Date.now(),d})));
-   cloud=1;
-   try{const all=(await fsList('users/'+AU.uid+'/backups')).map(x=>({id:idOf(x),day:(gf(x).day||'')}));const days=[...new Set(all.map(x=>x.day))].sort().reverse();const keep=new Set(days.slice(0,3));const del=all.filter(x=>x.day&&!keep.has(x.day));for(let i=0;i<del.length;i+=100)await fsCommit(del.slice(i,i+100).map(x=>wDel('users/'+AU.uid+'/backups/'+x.id)))}catch(e){}}catch(e){cerr='Cloud backup failed: '+amsg(e)}}
-  PREF.aberr=[cerr,perr].filter(Boolean).join('. ');try{prefSave()}catch(e){}
+   cloud=1;PREF.clast=Date.now();PREF.csig=sig;
+   try{const all=(await fsList('users/'+AU.uid+'/backups')).map(x=>({id:idOf(x),day:(gf(x).day||'')}));const days=[...new Set(all.map(x=>x.day))].sort().reverse();const keep=new Set(days.slice(0,3));const del=all.filter(x=>x.day&&(!keep.has(x.day)||(x.day===day&&+String(x.id).split('_')[1]>=parts.length)));for(let i=0;i<del.length;i+=100)await fsCommit(del.slice(i,i+100).map(x=>wDel('users/'+AU.uid+'/backups/'+x.id)))}catch(e){}}catch(e){cerr='Cloud backup failed: '+amsg(e)}}
+  PREF.aberr=[warn,cerr,perr].filter(Boolean).join(' ');try{prefSave()}catch(e){}
   if(cerr)toast(cerr);if(PREF.aberr&&UI.view==='acct'&&!modalOpen())render();if(!PICKING)setTimeout(bkAsk,300);
-  if(phone||cloud||drive){PREF.ablast=Date.now();PREF.ablen=txt.length;PREF.abinfo=[phone&&'phone',drive&&'your drive',cloud&&'cloud'].filter(Boolean).join(', ');try{prefSave()}catch(e){}if(UI.view==='acct'&&!modalOpen())render()}
+  if(phone||cloud||drive){PREF.ablast=Date.now();if(!shrunk||force){PREF.abrec=recs;PREF.ablen=txt.length;PREF.abstat=stats}PREF.absig=sig;PREF.abinfo=[phone&&'phone',drive&&'your drive',cloud&&'cloud'].filter(Boolean).join(', ');try{prefSave()}catch(e){}if(UI.view==='acct'&&!modalOpen())render()}
  }catch(e){PREF.aberr='Backup failed: '+((e&&e.message)||e);try{prefSave()}catch(x){}toast(PREF.aberr)}finally{ABRUN=false}}
 async function rpList(){if(!AU||!cloudOn()){toast('Sign in first');return}
  $('#modal').innerHTML='<div class="sheet"><h3>Restore points</h3><div class="sm mute">Loading…</div></div>';$('#modal').classList.add('open');
@@ -2303,7 +2371,7 @@ function tidyGo(){const keep=new Set([...document.querySelectorAll('#modal input
   for(const x of drop){try{if(x.pid){await cloudForget(x.pid,'')}
    else{const p=PR.list.find(q=>q.id===x.id);if(!p)continue;if(p.cloud)await cloudForget(p.cloud.pid,'');
     let D=null;try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}if(!p.cloud&&D)dropPics(photoIdsOf(D));try{localStorage.removeItem('sep_proj_'+p.id);localStorage.removeItem(smKey(p.id))}catch(e){}PR.list=PR.list.filter(q=>q.id!==p.id)}}catch(e){}}
-  if(!PR.list.length)PR.list.push({id:'p'+uid(),name:'My Construction Site',cloud:null,ph:1});if(!PR.list.some(q=>q.id===PR.active))PR.active=(PV()[0]||PR.list[0]).id;prSave();load();UI.view='proj';render();toast('Done')},'Yes, remove')}
+  if(!PR.list.length)PR.list.push({id:'p'+uid(),name:'My Construction Site',cloud:null,ph:1});if(!PR.list.some(q=>q.id===PR.active))PR.active=(PV()[0]||PR.list[0]).id;bkForget();prSave();load();UI.view='proj';render();toast('Done')},'Yes, remove')}
 /* ---- users counter (signed-in phones report a heartbeat) ---- */
 let STATS=null,STL=false;
 async function presenceBeat(){if(PREF.nopres||!AU||!cloudOn()||document.hidden)return;try{await fsCommit([wUp('presence/'+AU.uid,{t:Date.now(),ver:APP_VER})])}catch(e){}}
@@ -2323,19 +2391,19 @@ function statsCard(){if(!STATS&&!STL)setTimeout(loadStats,50);const o=STATS||{};
 setInterval(presenceBeat,120000);setTimeout(presenceBeat,8000);
 async function autoCloud(restore){if(AC||!AU||!cloudOn())return;AC=true;let a0=PR.active;
  try{if(restore){toast('Restoring your projects and profile…');await pullAccount(true)}
-  a0=PR.active;persist();
+  a0=PR.active;persist();let swapped=false;
   for(const p of PR.list.slice()){if(p.cloud||p.ph||p.local)continue;let D=(p.id===PR.active)?S:null;if(!D){try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}}
    if(!D||!D.project||!D.project.name)continue;
    if(D.project.name==='My Construction Site'&&!['workers','expenses','activities','subs','subpay','meas','suppliers','stock','deliveries','checks','cash','receipts'].some(k=>(D[k]||[]).length)&&!Object.keys(D.att||{}).length)continue;
-   persist();PR.active=p.id;prSave();load();await cloudUpload()}
-  PR.active=PR.list.some(x=>x.id===a0)?a0:PR.list[0].id;prSave();load();render();if(restore&&!PV().length)setTimeout(()=>{if(!PV().length&&!modalOpen())rpOffer()},800)}
+   busy(true,'Saving projects to the cloud…');swapped=true;persist();PR.active=p.id;prSave();load();await cloudUpload()}
+  if(swapped){PR.active=PR.list.some(x=>x.id===a0)?a0:PR.list[0].id;prSave();load()}render();if(restore&&!PV().length)setTimeout(()=>{if(!PV().length&&!modalOpen())rpOffer()},800)}
  catch(e){try{PR.active=PR.list.some(x=>x.id===a0)?a0:PR.list[0].id;prSave();load()}catch(x){}}
- finally{AC=false}}
+ finally{AC=false;busy(false)}}
 window.addEventListener('online',()=>{if(AU)autoCloud(false)});
 const isEmptyProj=()=>!['workers','expenses','activities','subs','subpay','meas','suppliers','stock','deliveries','checks','cash','receipts'].some(k=>(S[k]||[]).length)&&!Object.keys(S.att||{}).length&&!Object.keys(S.wk||{}).length;
 async function pullAccount(manual){if(!AU||!cloudOn()||RS)return 0;
  let g=0;while(syncing&&g++<25)await new Promise(r=>setTimeout(r,1000));if(syncing)return 0;
- RS=true;syncing=true;SY={st:'sync',msg:'Checking your account…',at:SY.at};paintSY();let added=0;
+ RS=true;syncing=true;if(manual)busy(true,'Restoring your data…');SY={st:'sync',msg:'Checking your account…',at:SY.at};paintSY();let added=0;
  try{try{if(await profPull()&&UI.view==='prof')render()}catch(e){}
   await delLoad();const ms=(await fsList('users/'+AU.uid+'/memberships')).map(gf).filter(x=>x.pid&&!(PREF.delp||[]).includes(x.pid));CL=ms;
   const have=new Set(PR.list.filter(x=>x.cloud).map(x=>x.cloud.pid)),fresh=ms.filter(m=>!have.has(m.pid)&&!(PREF.bp||[]).includes(m.pid));
@@ -2353,20 +2421,28 @@ async function pullAccount(manual){if(!AU||!cloudOn()||RS)return 0;
    prSave();load();added=good.length}
   SY={st:'ok',msg:'Synced '+hm(new Date()),at:Date.now()}}
  catch(e){SY={st:'err',msg:amsg(e),at:SY.at};if(manual)toast(SY.msg)}
- RS=false;syncing=false;paintSY();
+ RS=false;syncing=false;busy(false);paintSY();
  if(added){UI.week=wkStart(today());toast(added+' project'+(added>1?'s':'')+' restored from your account');render()}
  else if(manual&&SY.st==='ok')toast('Everything is up to date');
  return added}
-async function signOutFlow(force){
+async function signOutFlow(force,noFile){
  const cl=PR.list.filter(x=>x.cloud);
- if(!force&&cl.length&&!RS){toast('Backing up…');syncing=true;persist();const keep=PR.active;let fail=0;
+ if(!force&&cl.length&&!RS){toast('Backing up…');busy(true,'Backing up before sign out…');syncing=true;persist();const keep=PR.active;let fail=0;
   for(const p of cl){try{PR.active=p.id;prSave();load();await syncProject(p,true);persist()}catch(e){fail++}}
-  PR.active=keep;prSave();load();syncing=false;
+  PR.active=keep;prSave();load();syncing=false;busy(false);
   if(fail){ask('Could not back up '+fail+' project'+(fail>1?'s':'')+' (no internet?). Sign out anyway? Changes not yet uploaded will be lost.',()=>signOutFlow(true),'Sign out anyway');return}}
- for(const p of cl){let D=null;try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}if(D)dropPics(photoIdsOf(D));try{localStorage.removeItem('sep_proj_'+p.id);localStorage.removeItem(smKey(p.id))}catch(e){}}
+ let saved=false;
+ if(cl.length&&!noFile){let ok=false;busy(true,'Saving a backup file before sign out…');
+  try{persist();const by=await backupAllBytes(true),j=JSON.parse(new TextDecoder().decode(by)),got=j.projects.map(x=>x.id),have=await idbS('photos','readonly',s=>s.getAllKeys());
+   const need=cl.flatMap(p=>{const D=readProj(p.id);return D?[...photoIdsOf(D)]:[]}).filter(id=>have.includes(id));
+   if(cl.every(p=>got.includes(p.id))&&need.every(id=>j.photos[id])){await deliver(bkName(),by,'application/json','save');ok=saved=deliver.ok}}catch(e){}
+  busy(false);
+  if(!ok){ask('The backup file could not be saved. Sign out anyway?',()=>signOutFlow(true,true),'Sign out without backup');return}}
+ if(cl.length){persist();PREF.keepDrive={uid:(AU&&AU.uid)||'',recs:bkCount(backupDataJson())};try{prefSave()}catch(e){}}
+ for(const p of cl){let D=null;try{D=JSON.parse(localStorage.getItem('sep_proj_'+p.id))}catch(e){}if(D&&saved)dropPics(photoIdsOf(D));try{localStorage.removeItem('sep_proj_'+p.id);localStorage.removeItem(smKey(p.id))}catch(e){}}
  PR.list=PR.list.filter(x=>!x.cloud);if(!PR.list.length)PR.list.push({id:'p'+uid(),name:'My Construction Site',cloud:null,ph:1});
  if(!PR.list.some(x=>x.id===PR.active))PR.active=PR.list[0].id;
- if(PROF&&PROF.uid===(AU&&AU.uid)){dropPics([].concat(PROF.pic||[],PROF.idpics||[]));PROF=null;profSave()}
+ if(PROF&&PROF.uid===(AU&&AU.uid)){if(saved||!cl.length)dropPics([].concat(PROF.pic||[],PROF.idpics||[]));PROF=null;profSave()}
  prSave();load();setAU(null);CL=null;syncing=false;UI.view='home';UI.week=wkStart(today());render();toast('Signed out')}
 V.prof=[vProf,'My profile'];TOP.prof='more';
 Object.assign(A,{
@@ -2564,9 +2640,9 @@ const apkLink=()=>UPD&&/\.apk$/i.test(UPD.url||'')?UPD.url:'https://github.com/'
 function updOpen(){extOpen(UPD.url)}
 async function updSyncAll(){persist();let ok=true;
  if(AU&&cloudOn()){let g=0;while(syncing&&g++<20)await new Promise(r=>setTimeout(r,1000));syncing=true;SY={st:'sync',msg:'Saving before update…',at:SY.at};paintSY();
-  const a0=PR.active;
+  const a0=PR.active;busy(true,'Saving before update…');
   try{for(const p of PR.list.filter(x=>x.cloud)){persist();PR.active=p.id;prSave();load();await syncProject(p,true);persist()}try{await profPush()}catch(e){}}catch(e){ok=false}
-  PR.active=a0;prSave();load();syncing=false;SY=ok?{st:'ok',msg:'Synced '+hm(new Date()),at:Date.now()}:{st:'err',msg:'Sync failed',at:SY.at};paintSY();render()}
+  PR.active=a0;prSave();load();syncing=false;busy(false);SY=ok?{st:'ok',msg:'Synced '+hm(new Date()),at:Date.now()}:{st:'err',msg:'Sync failed',at:SY.at};paintSY();render()}
  return ok}
 async function updStart(){if(!UPD||!UPD.url)return;
  if(!(AU&&cloudOn())){_uh('You are not signed in, so your data is only on this phone. The update installs over the app and keeps your data. Save a backup file first to be extra safe?',[['Back up first, then update',async()=>{await A.bkAll();_uh('Backup saved. Continue with the update?',[['Continue update',updOpen,'p'],['Cancel',null]])},'p'],['Update without backup',updOpen],['Cancel',null]]);return}
@@ -2671,7 +2747,7 @@ setTimeout(()=>{try{const t=+localStorage.getItem('sep_updchk')||0;if(Date.now()
 setTimeout(()=>{if(RV&&!RV.sent&&AU&&cloudOn())sendReview()},7000);
 setTimeout(()=>{if(AU&&cloudOn())syncNow()},2500);
 setTimeout(()=>{if(AU&&cloudOn()){pullAccount().then(()=>autoCloud(false))}},6000);
-setTimeout(()=>autoBackup(false),15000);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoBackup(false)});
+setTimeout(()=>autoBackup(false),15000);setInterval(()=>autoBackup(false),5*6e4);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoBackup(false,true)});
 setInterval(()=>{if(document.visibilityState==='visible')syncNow()},90000);
 window.addEventListener('online',()=>syncNow());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
@@ -2694,14 +2770,18 @@ function subForm(s){form(s?'Edit sub-contractor':'Add sub-contractor',[{k:'name'
 function subPayForm(sid,p){form(p?'Edit payment':'Record payment',[{k:'date',l:'Date',t:'date',d:today()},{k:'type',l:'Payment type',t:'select',o:['Advance','Running bill','Final payment','Retention release','Other']},{k:'amt',l:'Amount',t:'number',r:1},{k:'mode',l:'Mode',t:'select',o:['Cash','Bank transfer','Cheque','Online']},{k:'ref',l:'Cheque / reference no.'},{k:'note',l:'Work covered / note'}],p,o=>{if(p)Object.assign(p,o);else S.subpay.push({id:uid(),sid,...o});save();toast('Payment recorded');render()},p&&(()=>{S.subpay=S.subpay.filter(x=>x.id!==p.id);save();render()}))}
 const WCATS=[['staff','Staff'],['labour','Labour'],['skilled','Skilled worker'],['subc','Sub-contractor labour']],CATC={labour:'L',staff:'S',skilled:'K',subc:'C'};
 const wcat=w=>WCATS.some(x=>x[0]===w.cat)?w.cat:'labour',wcatL=w=>(WCATS.find(x=>x[0]===wcat(w))||[0,'Labour'])[1];
-function buildId(o,w){const P=S.project,pp=((P.pid||'').replace(/[^A-Za-z0-9]/g,'').slice(-4)||'0000').toUpperCase(),
- si=o.sid?String(Math.max(0,(S.subs||[]).findIndex(x=>x.id===o.sid))+1).padStart(2,'0'):'00',
- tr=(String(o.trade||'').replace(/[^A-Za-z]/g,'').slice(0,2)||'XX').toUpperCase(),
- ph=dg(o.phone).slice(-2).padStart(2,'0'),cn=dg(o.cnic).slice(-2).padStart(2,'0'),bl=String(o.blood||'').replace('+','P').replace('-','N')||'X',
- pre=(CATC[o.cat]||'L')+pp+'-'+si+tr,used=new Set(S.workers.filter(x=>!w||x.id!==w.id).map(x=>String(x.code||'').toLowerCase()));let n=1,id;
- do{id=pre+'-'+String(n++).padStart(3,'0')+'-'+ph+cn+bl}while(used.has(id.toLowerCase()));return id}
+const LONGID=/^[A-Z][A-Z0-9]{4}-\d{2}[A-Z]{2}-\d{3}-\d{4}[A-Z0-9]+$/i;
+const serialOf=c=>{const m=String(c||'').match(/^[A-Z]-(\d+)$/i);return m?+m[1]:0};
+function buildId(o,w){const n=S.workers.reduce((m,x)=>Math.max(m,serialOf(x.code),serialOf(x.oldCode)),+S.project.idSeq||0)+1;S.project.idSeq=n;
+ return (CATC[o.cat]||'L')+'-'+String(n).padStart(3,'0')}
+function shortenIds(){ask('Give short IDs (like L-001) to workers with long IDs? Old printed cards will still scan.',()=>{S.workers.forEach(w=>{if(LONGID.test(w.code||'')){w.oldCode=w.code;w.code=buildId(w,w)}});save();render();toast('Short IDs given')},'Yes, shorten')}
+/* typed or scanned text -> worker: full ID, old long ID, with or without dashes, or only the number */
+function findWorker(raw){const n=x=>String(x||'').replace(/[\s-]/g,'').toLowerCase(),k=n(raw);if(!k)return null;
+ let w=S.workers.find(x=>n(x.code)===k)||S.workers.find(x=>x.oldCode&&n(x.oldCode)===k);if(w)return w;
+ const m=k.match(/^([a-z]?)(\d{1,4})$/);if(!m)return null;
+ const l=S.workers.filter(x=>serialOf(x.code)===+m[2]&&(!m[1]||String(x.code)[0].toLowerCase()===m[1]));return l.length===1?l[0]:null}
 const nextCode=()=>{let m=0;S.workers.forEach(w=>{const r=/^W-(\d+)$/i.exec(w.code||'');if(r)m=Math.max(m,+r[1])});return 'W-'+String(m+1).padStart(3,'0')};
-function workerForm(w,pre){form(w?'Edit worker':'Add worker',[{k:'cat',l:'Category',t:'select',o:WCATS},((S.subs||[]).length?{k:'sid',l:'Sub-contractor',cat:'subc',t:'select',o:[['','None']].concat(S.subs.map(x=>[x.id,x.name]))}:{k:'newsub',l:'Sub-contractor name (will be added)',cat:'subc'}),{k:'name',l:'Name',r:1},{k:'trade',l:'Designation / trade (mason, helper, engineer…)'},{k:'code',l:'Unique ID (leave empty to build it automatically from category, project, trade, phone, CNIC, blood group)',d:''},{k:'cnic',l:'CNIC / ID card no. (optional)',t:'cnic'},{k:'phone',l:'Mobile',t:'mob'},{k:'pm',l:'Pay type',t:'select',o:[['daily','Daily wage'],['monthly','Monthly salary'],['lumpsum','Lumpsum (fixed amount)']],d:'daily'},{k:'rate',l:'Daily rate',t:'number',pm:'daily'},{k:'msal',l:'Monthly salary',t:'number',pm:'monthly'},{k:'lsum',l:'Lumpsum amount',t:'number',pm:'lumpsum'},{k:'pics',t:'photos',l:'Worker photo',max:1},{k:'idpics',t:'photos',l:'ID card photo (front / back)',max:2},{k:'address',l:'Home address'},{k:'blood',l:'Blood group',t:'select',o:['','A+','A-','B+','B-','O+','O-','AB+','AB-']},{k:'emerg',l:'Emergency contact',t:'mob'},{k:'docsel',t:'checks',l:'Documents to keep (optional)',o:DOCT},{k:'d_police',t:'photos',l:'Police verification (photos)',max:4,if:'police'},{k:'d_cv',t:'photos',l:'CV / resume (photos)',max:4,if:'cv'},{k:'d_pec',t:'photos',l:'PEC card (photos)',max:2,if:'pec'},{k:'d_other',t:'photos',l:'Other cards / certificates (photos)',max:4,if:'other'}],w?WV(w):(pre||WV(w)),
+function workerForm(w,pre){form(w?'Edit worker':'Add worker',[{k:'cat',l:'Category',t:'select',o:WCATS},((S.subs||[]).length?{k:'sid',l:'Sub-contractor',cat:'subc',t:'select',o:[['','None']].concat(S.subs.map(x=>[x.id,x.name]))}:{k:'newsub',l:'Sub-contractor name (will be added)',cat:'subc'}),{k:'name',l:'Name',r:1},{k:'trade',l:'Designation / trade (mason, helper, engineer…)'},{k:'code',l:'Unique ID (leave empty for a short automatic ID, e.g. L-001)',d:''},{k:'cnic',l:'CNIC / ID card no. (optional)',t:'cnic'},{k:'phone',l:'Mobile',t:'mob'},{k:'pm',l:'Pay type',t:'select',o:[['daily','Daily wage'],['monthly','Monthly salary'],['lumpsum','Lumpsum (fixed amount)']],d:'daily'},{k:'rate',l:'Daily rate',t:'number',pm:'daily'},{k:'msal',l:'Monthly salary',t:'number',pm:'monthly'},{k:'lsum',l:'Lumpsum amount',t:'number',pm:'lumpsum'},{k:'pics',t:'photos',l:'Worker photo',max:1},{k:'idpics',t:'photos',l:'ID card photo (front / back)',max:2},{k:'address',l:'Home address'},{k:'blood',l:'Blood group',t:'select',o:['','A+','A-','B+','B-','O+','O-','AB+','AB-']},{k:'emerg',l:'Emergency contact',t:'mob'},{k:'docsel',t:'checks',l:'Documents to keep (optional)',o:DOCT},{k:'d_police',t:'photos',l:'Police verification (photos)',max:4,if:'police'},{k:'d_cv',t:'photos',l:'CV / resume (photos)',max:4,if:'cv'},{k:'d_pec',t:'photos',l:'PEC card (photos)',max:2,if:'pec'},{k:'d_other',t:'photos',l:'Other cards / certificates (photos)',max:4,if:'other'}],w?WV(w):(pre||WV(w)),
  o=>{o=wDocs(o,w);const nsub=String(o.newsub||'').trim();delete o.newsub;if(o.cat==='subc'&&nsub){const x={id:uid(),name:nsub,atype:'labour'};S.subs.push(x);o.sid=x.id}if(w)Object.assign(w,o);else S.workers.push({id:uid(),...o});save();render()},
  w&&(()=>{dropPics((w.pics||[]).concat(w.idpics||[],...(w.docs||[]).map(d=>d.pics)));S.workers=S.workers.filter(x=>x.id!==w.id);save();render()}),
  o=>{const nm=x=>String(x||'').replace(/[\s-]/g,'').toLowerCase();if(o.pm==='monthly'&&!o.msal)return 'Enter the monthly salary';if(o.pm==='lumpsum'&&!o.lsum)return 'Enter the lumpsum amount';if(o.pm!=='monthly'&&o.pm!=='lumpsum'&&!o.rate)return 'Enter the daily rate';if(!String(o.code||'').trim())o.code=buildId(o,w);
@@ -2715,7 +2795,7 @@ function txForm(mid,type,pick){
  form((mat(mid)?mat(mid).name+': ':'')+(type==='in'?'New arrival':'Consumption'),f,{mid:mid},o=>{S.stock.push({id:uid(),mid:o.mid||mid,type,qty:o.qty,date:o.date||today(),note:o.note,pics:o.pics});save();toast('Recorded');render()})}
 function actForm(a){form(a?'Edit activity':'Log activity',[{k:'date',l:'Date',t:'date',d:today()},{k:'title',l:'Activity (e.g. Slab casting, Block work)',r:1},{k:'area',l:'Area / floor / block'},{k:'status',l:'Status',t:'select',o:['Planned','In progress','Done','Delayed'],d:'In progress'},{k:'progress',l:'Progress %',t:'number'},{k:'labour',l:'Workers on this activity',t:'number',d:presentOn(today())},{k:'weather',l:'Weather',t:'select',o:['Clear','Cloudy','Rain','Hot','Windy','Fog']},{k:'notes',l:'Notes / issues / instructions',t:'textarea'},{k:'pics',t:'photos',l:'Progress photos (camera or gallery)',max:10}],a,o=>{actNorm(o);if(a)Object.assign(a,o);else S.activities.push({id:uid(),...o});save();render();if(o.status==='Done')toast('Activity completed ✅')},a&&(()=>{dropPics(a.pics);S.activities=S.activities.filter(x=>x.id!==a.id);save();render()}))}
 
-const LVOK=['home','labour','stock','site','sub','supp','deliv','check','visits','report','settings','acct','calc','qcalc','more','meet','cash','rcpt'];
+const LVOK=['proj','prof','cont','contact','home','labour','stock','site','sub','supp','deliv','check','visits','report','settings','acct','calc','qcalc','more','meet','cash','rcpt'];
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{localStorage.setItem('sep_lv',JSON.stringify({v:UI.view,sub:UI.sub,t:Date.now()}))}catch(e){}}});
 try{const lv=JSON.parse(localStorage.getItem('sep_lv')||'null');if(lv&&Date.now()-lv.t<45*60000&&LVOK.includes(lv.v)){UI.view=lv.v;if(lv.sub)UI.sub=Object.assign(UI.sub,lv.sub)}localStorage.removeItem('sep_lv')}catch(e){}
 
@@ -2895,7 +2975,7 @@ function vGuide(){const g=UI.g;if(!g)return '<div class="card"><b>How to use</b>
  return '<div class="card" style="text-align:center;font-size:64px">'+c[0]+'</div><div class="card"><h3 style="margin:0 0 6px">'+s[0]+'</h3><div>'+s[1]+'</div></div><button class="btn full" data-a="gTry" data-p="'+c[2]+'">Try it now</button><div class="row" style="margin-top:8px"><button class="btn ghost sp" data-a="gOpen" data-p="'+(si?ci+'|'+(si-1):'x')+'">‹ Back</button><span class="xs mute">'+(si+1)+'/'+c[3].length+'</span><button class="btn ghost sp" data-a="gOpen" data-p="'+(!last?ci+'|'+(si+1):ci<GUIDE.length-1?(ci+1)+'|0':'x')+'">'+(!last?'Next ›':ci<GUIDE.length-1?'Next chapter ›':'Finish')+'</button></div>'}
 
 /* ---- first start: rules, account, tour; what's new after update ---- */
-const NEWS=['Labour: weekly, monthly, lumpsum and sub-contractor lists with signed receipts','Material arrival with pass/fail inspection and signed delivery challan','Clear HD pictures, QR code on documents, backup reminder on exit','Guest mode, video lessons, one calculator, app lock and wellness settings','Minor / major bug fixes'];
+const NEWS=['Labour: weekly, monthly, lumpsum and sub-contractor lists with signed receipts','Safer data: projects no longer mix during sync, a backup is saved before sign out, and an automatic backup every 30 minutes with a daily photo copy','Short worker ID (type only the number), QR on ID cards, camera scanner','Delivery challan, HD pictures, guest mode, video lessons, calculator and app lock','Minor / major bug fixes'];
 const TOUR=[['👷','Labour','Mark attendance and pay weekly, monthly or lumpsum.'],['🧱','Stock','Record an arrival, pass or fail it, and the challan is ready.'],['📋','Site','Log daily work and share clear reports.'],['🧮','Calculator','Estimates, units and currency in one place.'],['💾','Backup','Back up often. The app asks before you exit.']];
 const TERMS=['Your data is saved on this phone. You are responsible for keeping backups.','Cloud sync and sharing happen only when you sign in or tap Share.','Calculator results are estimates. Check them against drawings and specifications.','Enter other people\'s details and signatures only with their permission.','Do not use the app for false records or any unlawful purpose.'];
 const boardEl=()=>{let e=$('#board');if(!e){e=document.createElement('div');e.id='board';e.style.cssText='position:fixed;inset:0;z-index:210;background:var(--bg,#fff);overflow:auto;padding:24px 16px;display:flex;flex-direction:column;justify-content:center';document.body.appendChild(e)}return e};
@@ -3001,6 +3081,8 @@ function openLink(u){const m=String(u||'').match(/^sep:\/\/open\/(\w+)/);if(!m||
 Object.assign(A,{asIn:()=>{closeM();UI.am='in';go('acct')},asUp:()=>{closeM();UI.am='up';go('acct')},asGuest:()=>{PREF.guest=1;keep();closeM();if(UI.view==='acct')render();toast('Guest mode: data stays on this phone')},
  gVid:()=>vidList(),vidPlay:k=>vidPlay(k),
  obGuest:()=>{PREF.guest=1;keep();obTour(0)},obSign:p=>{boardOff();PREF.onb=1;PREF.guest=0;PREF.seenVer=APP_VER;UI.am=p==='up'?'up':'in';keep();go('acct')}});
+
+Object.assign(A,{shortIds:()=>{scanStop();shortenIds()}});
 
 autoArchive();render();eye();firstRun();lockShow();
 })();

@@ -121,3 +121,18 @@ Project amount accepts K, Lakh, M, Cr, B. Receipts with receiver and giver finge
 - Online QR verification: verify.html + new Firestore rules needed; off until switched on in Settings
 - Four video lessons inside How to use
 - Android home screen widget (4 shortcuts): build-apk.yml + widget-on.txt; APK build not yet run
+
+## v3.0.5 urgent fixes from P1R (29 Dec) - browser-tested, not phone-tested, not released
+1. ✅ Projects no longer mix during sync (mock-cloud test earlier in P1R; phone test pending).
+2. ⏳ Camera ID scanner (native) and QR on cards: needs APK build and phone test.
+3. ✅ Short worker ID (L-001), type only the number.
+4. ✅ Full backup file saved and checked before sign out.
+5. ✅ A much smaller backup never replaces or prunes good backups.
+6. ✅ Clearer password reset message.
+7. ✅ Automatic backup every 30 minutes, daily copy with photos (browser-tested with a mock phone). Drive option and a true lock: later.
+
+## Release order (29 Dec 2026, 16:12)
+Developer ordered the v3.0.5 release. The version after this comes after Play Store publishing, unless a big crash needs a fix earlier.
+
+## 30 Dec: P1R hotfix points merged into v3.0.5 (browser-tested only, release on hold)
+Restore is safe from old cloud deletions and wrong names; drive file kept after sign out; smaller data goes to a "check" file; failed cloud backup retried; sign-out copy always has photos; left-over cloud parts removed; Projects/Profile/Contact kept after restart. After comparing with the v3.0.3 zip: old or undated backups need "Force restore"; each project is guarded on its own.

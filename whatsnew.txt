@@ -1,6 +1,6 @@
 v3.0.5
-- Labour: Weekly, Monthly, Lumpsum and Sub-contractor lists with history and signed receipts
-- Material arrival with pass/fail inspection and signed delivery challan
-- Clear HD pictures, QR code on documents, backup reminder on exit
-- Guest mode, video lessons, one calculator, app lock and wellness settings
+- Labour: weekly, monthly, lumpsum and sub-contractor lists with signed receipts
+- Safer data: projects no longer mix during sync, a backup is saved before sign out, and an automatic backup every 30 minutes with a daily photo copy
+- Short worker ID (type only the number), QR on ID cards, camera scanner
+- Delivery challan, HD pictures, guest mode, video lessons, calculator and app lock
 - Minor / major bug fixes
