@@ -200,6 +200,7 @@ jobs:
         run: |
           [ -f whatsnew.txt ] || echo "- Improvements and fixes" > whatsnew.txt
       - name: Publish release (the app checks this for updates)
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.v.outputs.ver }}
@@ -208,6 +209,7 @@ jobs:
           files: SiteEngineerPro-v${{ steps.v.outputs.ver }}.apk
           make_latest: true
       - name: Update check file (used when GitHub API is busy)
+        if: github.ref == 'refs/heads/main'
         run: |
           VER=$(node -p "require('./package.json').version")
           SZ=$(stat -c%s SiteEngineerPro-v$VER.apk)
