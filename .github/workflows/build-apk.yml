@@ -78,6 +78,63 @@ jobs:
               }
           }
           JAVA
+      - name: Home screen widget (only if widget-on.txt exists)
+        run: |
+          [ -f widget-on.txt ] || { echo "Widget: OFF"; exit 0; }
+          A=android/app/src/main
+          D=$A/java/com/haitech/siteengineer
+          mkdir -p $D $A/res/layout $A/res/xml $A/res/drawable
+          cat > $D/SepWidget.java <<'JAVA'
+          package com.haitech.siteengineer;
+
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.widget.RemoteViews;
+
+          public class SepWidget extends AppWidgetProvider {
+              @Override
+              public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+                  int[] views = { R.id.sep_att, R.id.sep_arr, R.id.sep_site, R.id.sep_calc };
+                  String[] pages = { "attendance", "arrival", "site", "calc" };
+                  for (int id : ids) {
+                      RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.sep_widget);
+                      for (int i = 0; i < views.length; i++) {
+                          Intent it = new Intent(Intent.ACTION_VIEW, Uri.parse("sep://open/" + pages[i]), c, MainActivity.class);
+                          v.setOnClickPendingIntent(views[i], PendingIntent.getActivity(c, i, it,
+                                  PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                      }
+                      m.updateAppWidget(id, v);
+                  }
+              }
+          }
+          JAVA
+          cat > $A/res/drawable/sep_widget_bg.xml <<'XML'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#0B2239" />
+              <corners android:radius="18dp" />
+          </shape>
+          XML
+          {
+            echo '<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:padding="6dp" android:background="@drawable/sep_widget_bg">'
+            for x in "att:👷&#10;Labour" "arr:🚚&#10;Arrival" "site:📋&#10;Site" "calc:🧮&#10;Calc"; do
+              echo "<TextView android:id=\"@+id/sep_${x%%:*}\" android:layout_width=\"0dp\" android:layout_height=\"match_parent\" android:layout_weight=\"1\" android:gravity=\"center\" android:textColor=\"#FFFFFF\" android:textSize=\"13sp\" android:text=\"${x#*:}\" />"
+            done
+            echo '</LinearLayout>'
+          } > $A/res/layout/sep_widget.xml
+          cat > $A/res/xml/sep_widget_info.xml <<'XML'
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="250dp" android:minHeight="70dp"
+              android:updatePeriodMillis="0" android:resizeMode="horizontal"
+              android:initialLayout="@layout/sep_widget" android:widgetCategory="home_screen" />
+          XML
+          M=$A/AndroidManifest.xml
+          sed -i 's#</application>#<receiver android:name=".SepWidget" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sep_widget_info" /></receiver>\n    </application>#' $M
+          grep -q "SepWidget" $M || { echo "::error::widget was not added"; exit 1; }
+          echo "Widget: ON"
       - name: Allow camera and saving files
         run: |
           M=android/app/src/main/AndroidManifest.xml
