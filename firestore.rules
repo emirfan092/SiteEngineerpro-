@@ -50,6 +50,13 @@ service cloud.firestore {
       allow delete: if signedIn() && isOwner(resource.data.pid);
     }
 
+    // online document verification: anyone holding the code can read one record; nobody can list or change them
+    match /verify/{code} {
+      allow get: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
     match /projects/{pid} {
       allow read: if isMember(pid);
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;

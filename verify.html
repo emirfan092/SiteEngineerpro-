@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Verify document · Site Engineer Pro</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#eef2f7;color:#10203a}header{background:#0b2239;color:#fff;padding:16px}main{max-width:520px;margin:auto;padding:16px}.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px}input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #bcc7d6;width:100%;box-sizing:border-box}button{background:#e8650a;color:#fff;border:0;margin-top:8px;font-weight:700}.ok{color:#12803c;font-weight:800}.bad{color:#c62828;font-weight:800}.mute{color:#5d6b80;font-size:13px}</style></head>
+<body><header><b>Site Engineer Pro</b><div style="font-size:13px">Document verification · HAITech Services</div></header>
+<main><div class="card"><label>Document code<input id="c" autocomplete="off" maxlength="12"></label><button id="go">Check</button></div><div id="out"></div></main>
+<script>
+const KEY='AIzaSyBTHkIhCkhjOqT_wfyJGq9NCm9rIrnO_0Y',PID='site-engineerpro';
+const $=i=>document.getElementById(i);
+const add=(p,tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;p.appendChild(e)};
+async function check(){const code=$('c').value.toUpperCase().replace(/[^0-9A-F]/g,''),o=$('out');o.textContent='';if(code.length<8){return}
+ const card=document.createElement('div');card.className='card';o.appendChild(card);add(card,'div','Checking…','mute');
+ try{const r=await fetch('https://firestore.googleapis.com/v1/projects/'+PID+'/databases/(default)/documents/verify/'+code+'?key='+KEY);
+  card.textContent='';
+  if(r.status===404){add(card,'div','Not found','bad');add(card,'div','No record for code '+code+'. It may not have been registered online, or the paper was changed.','mute');return}
+  if(!r.ok)throw 0;
+  const f=(await r.json()).fields||{},v=k=>f[k]?(f[k].stringValue||f[k].integerValue||''):'';
+  add(card,'div','✔ Record found','ok');add(card,'h3',v('title'));add(card,'div',v('project')+' · '+v('ref'));
+  add(card,'div','Registered '+new Date(+v('t')).toLocaleString('en-GB')+(v('by')?' by '+v('by'):''),'mute');
+  String(v('lines')).split('\n').forEach(l=>add(card,'div',l));
+  add(card,'p','This is the record its maker registered. Compare it with the document in your hand.','mute')}
+ catch(e){card.textContent='';add(card,'div','Could not check. Try again with internet.','bad')}}
+$('go').onclick=check;
+const q=new URLSearchParams(location.search).get('c');if(q){$('c').value=q;check()}
+</script></body></html>

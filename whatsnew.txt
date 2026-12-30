@@ -1,4 +1,6 @@
-v3.0.2
-- New Meeting screen: WhatsApp, Google Meet, Jitsi, Zoom, MS Teams
-- Meeting link is saved in the project and shared with one tap
-- Install over the old app. Do not uninstall.
+v3.0.5
+- Labour: Weekly, Monthly, Lumpsum and Sub-contractor lists with history and signed receipts
+- Material arrival with pass/fail inspection and signed delivery challan
+- Clear HD pictures, QR code on documents, backup reminder on exit
+- Guest mode, video lessons, one calculator, app lock and wellness settings
+- Minor / major bug fixes
