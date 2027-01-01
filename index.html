@@ -240,13 +240,24 @@ header.top .iconbtn{min-width:34px;height:36px;padding:0 6px}header.top h1{min-w
 .qd{font-size:26px;font-weight:700;text-align:right;min-height:34px;word-break:break-all}.qr{font-size:18px;text-align:right;color:var(--mute);min-height:24px}
 .qg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.qg button{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}
 .qg button.op{background:var(--soft);color:var(--brand)}.qg button.eq{background:var(--brand);color:var(--brand-ink)}.qg button.cl{color:var(--bad)}.qg button.fn{font-size:14px;color:var(--mute)}.qg button:active{transform:scale(.96)}
+[dir=rtl] .hero h3,[dir=rtl] .hero p{padding-inline-end:92px}
+header.top h1 small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[dir=rtl] .hero .hl{right:auto;left:10px}
+[dir=rtl] header.top small{text-align:right}
+#tut_ring{position:fixed;z-index:200;pointer-events:none;border:3px solid #ffb020;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+#tut_hand{position:fixed;z-index:201;pointer-events:none;font-size:30px;animation:tutTap 1s ease-in-out infinite}
+@keyframes tutTap{50%{transform:translateY(9px) scale(.9)}}
+#tut_box{position:fixed;z-index:202;left:10px;right:10px;max-width:440px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#tut_box .btn.ghost{background:transparent;color:inherit;border:1px solid currentColor;box-shadow:none}
+body.tut #modal>*{max-height:calc(100vh - 170px);overflow:auto}
+body.tut #toast{bottom:auto;top:40%}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 
 <header class="top">
   <button class="iconbtn" data-a="drwOpen" id="dwb" title="Menu">☰</button><button class="iconbtn" id="back" data-a="back" hidden>‹</button>
   <div class="hlogo" aria-hidden="true"></div>
-  <h1 id="ttl"><small id="sub"></small></h1>
+  <h1 id="ttl"><small id="sub" dir="auto"></small></h1>
   <button class="iconbtn" data-a="refresh" id="rfb" title="Refresh and sync">⟳</button><button class="iconbtn" data-a="go" data-p="settings" title="Settings">⚙</button><button class="iconbtn" data-a="exitAsk" title="Exit app"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.6 6.8a8 8 0 1 0 10.8 0"/></svg></button>
 </header>
 <main id="main"></main>
@@ -497,9 +508,9 @@ function vHome(){
  const pend=S.deliveries.filter(d=>d.status==='Pending').length;
  const todayAct=S.activities.filter(a=>a.date===t).length;
  const lab=payTotals(ws);
- let h=projPick()+'<div class="hero"><div class="hl"></div><span class="tag">'+DEV+'</span><button class="swp" data-a="go" data-p="proj">⇄ '+PV().length+' project'+(PV().length>1?'s':'')+'</button><h3>'+(curP().ph?'No project yet':esc(S.project.name))+'</h3><p>'+esc(dfm(new Date())?new Date().toLocaleDateString('en-GB',{weekday:'long'})+', '+dfm(new Date()):new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(S.project.engineer?' · '+esc(S.project.engineer):'')+'</p><div class="pct"><div><b>'+q(presentOn(t))+' / '+n+'</b><span>Present today</span></div><div><b>'+todayAct+'</b><span>Activities today</span></div><div><b>'+pend+'</b><span>Deliveries pending</span></div></div></div>'
+ let h=projPick()+'<div class="hero"><div class="hl"></div><span class="tag">'+DEV+'</span><button class="swp" data-a="go" data-p="proj">⇄ '+PV().length+' project'+(PV().length>1?'s':'')+'</button><h3>'+(curP().ph?'No project yet':esc(S.project.name))+'</h3><p>'+esc(dfm(new Date())?new Date().toLocaleDateString('en-GB',{weekday:'long'})+', '+dfm(new Date()):new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(S.project.engineer?' · '+esc(S.project.engineer):'')+'</p><div class="pct"><div><b><bdi dir="ltr">'+q(presentOn(t))+' / '+n+'</bdi></b><span>Present today</span></div><div><b>'+todayAct+'</b><span>Activities today</span></div><div><b>'+pend+'</b><span>Deliveries pending</span></div></div></div>'
  +'<div class="grid">'
- +'<div class="stat" data-a="go" data-p="labour"><span>Present today</span><b>'+q(presentOn(t))+' / '+n+'</b></div>'
+ +'<div class="stat" data-a="go" data-p="labour"><span>Present today</span><b><bdi dir="ltr">'+q(presentOn(t))+' / '+n+'</bdi></b></div>'
  +'<div class="stat" data-a="go" data-p="labour"><span>This week labour</span><b>'+money(lab.gross)+'</b></div>'
  +'<div class="stat '+(low?'alert':'')+'" data-a="stockLow"><span>Low / out of stock</span><b>'+low+'</b></div>'
  +'<div class="stat '+(fails?'alert':'')+'" data-a="go" data-p="check"><span>Failed inspections</span><b>'+fails+'</b></div>'
@@ -744,7 +755,7 @@ function vSite(){
  let body;
  if(!l.length)body=empty('No activities','Log what was done: area, progress, weather, issues and progress photos.');
  else if(so==='site'){const g={};l.forEach(a=>{const k=a.area||'No site / area';(g[k]=g[k]||[]).push(a)});
-  body=Object.keys(g).sort((x,y)=>x.localeCompare(y)).map(k=>{const arr=g[k].sort(byD),dd=arr.filter(x=>x.status==='Done').length;return '<h2 style="margin:12px 0 6px">'+esc(k)+' <span class="xs mute">'+dd+'/'+arr.length+' done</span></h2>'+arr.map(actCard).join('')}).join('')}
+  body=Object.keys(g).sort((x,y)=>x.localeCompare(y)).map(k=>{const arr=g[k].sort(byD),dd=arr.filter(x=>x.status==='Done').length;return '<h2 style="margin:12px 0 6px">'+esc(k)+' <span class="xs mute">'+'<bdi dir="ltr">'+dd+'/'+arr.length+'</bdi> done</span></h2>'+arr.map(actCard).join('')}).join('')}
  else body=lvWrap('act',(lvOf('act').s==='date'?l.slice().sort(byD):lvSort('act',l,{name:a=>a.title,date:a=>a.date,size:a=>a.progress||0})).map(actCard).join(''));
  return '<div class="row" style="margin-bottom:10px"><h2 class="sp" style="margin:0">Site activities</h2><button class="btn sm" data-a="addAct">+ Add activity</button></div>'
  +'<div class="row" style="margin-bottom:10px"><input type="date" id="adate" value="'+d+'" data-c="adate" style="max-width:170px"><button class="btn sm ghost" data-a="aall">Show all</button><button class="btn sm" data-a="xsheet" data-p="act|'+(d||today())+'">Export photo report'+(d?'':' (today)')+'</button></div>'
@@ -1925,7 +1936,7 @@ const A={
  pfAdd:p=>{const a=p.split('|'),el=document.getElementById((a[1]==='c'?'pfc_':'pfg_')+a[0]);if(el)el.click()},
  pfDel:p=>{const a=p.split('|'),pf=curPF&&curPF[a[0]];if(!pf)return;pf.ids=pf.ids.filter(x=>x!==a[1]);if(pf.added.includes(a[1])){pf.added=pf.added.filter(x=>x!==a[1]);dropPics([a[1]])}renderPF(a[0])},
  viewPh:async p=>{const a=p.split('|'),ids=a[0].split(','),i=+a[1],u=await photoURL(ids[i],'f');if(!u)return;
-  $('#modal').innerHTML='<div class="sheet"><img class="big" alt="" src="'+u+'"><div class="row" style="margin-top:10px">'+(ids.length>1?'<button class="btn ghost" data-a="viewPh" data-p="'+a[0]+'|'+((i+ids.length-1)%ids.length)+'">‹ Prev</button><span class="xs mute">'+(i+1)+' / '+ids.length+'</span><button class="btn ghost" data-a="viewPh" data-p="'+a[0]+'|'+((i+1)%ids.length)+'">Next ›</button>':'')+'<button class="btn" data-a="closeM">Close</button></div></div>';$('#modal').classList.add('open')},
+  $('#modal').innerHTML='<div class="sheet"><img class="big" alt="" src="'+u+'"><div class="row" style="margin-top:10px">'+(ids.length>1?'<button class="btn ghost" data-a="viewPh" data-p="'+a[0]+'|'+((i+ids.length-1)%ids.length)+'">‹ Prev</button><span class="xs mute">'+'<bdi dir="ltr">'+(i+1)+' / '+ids.length+'</bdi></span><button class="btn ghost" data-a="viewPh" data-p="'+a[0]+'|'+((i+1)%ids.length)+'">Next ›</button>':'')+'<button class="btn" data-a="closeM">Close</button></div></div>';$('#modal').classList.add('open')},
  wipe:()=>ask('Erase ALL data and photos on this device?',()=>{idbS('photos','readwrite',s=>s.clear()).catch(()=>{});urlCache.clear();imgCache.clear();S=seed();save();toast('All data erased');go('home')})
 };
 const C={wtr:(p,el)=>{UI.wtr=el.value;UI.wrate='';render()},wrate:(p,el)=>{UI.wrate=el.value;render()},smat:(p,el)=>{UI.smat=el.value;render()},sty:(p,el)=>{UI.sty=el.value;render()},
@@ -2457,7 +2468,7 @@ Object.assign(A,{
 });
 
 /* ================= v2.5: update, review, engineer ratings ================= */
-const APP_VER='3.0.5',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
+const APP_VER='3.0.6',REPO='emirfan092/SiteEngineerpro-',PLAY_URL='',DEV_WA='923087193797',DEV_MAIL='emirfan092@gmail.com',DEV_TEL='03087193797';
 /* who created a record (needed for engineer activity points) */
 function stampBy(fix){const sn=(curP()&&curP().cloud)?smeta(PR.active).snap:{},me=AU?AU.uid:'me';
  ['activities','checks','deliveries','stock','expenses'].forEach(c=>(S[c]||[]).forEach(x=>{if(!x||!x.id)return;if(!x.by){if(!sn[did(c,x.id)])x.by=me}else if(fix&&x.by==='me'&&AU)x.by=AU.uid}))}
@@ -2513,7 +2524,7 @@ const isOwnerP=()=>{const p=curP();return !p.cloud||p.cloud.role==='owner'};
 const canRateP=()=>{const p=curP();return !!(p.cloud&&p.cloud.role!=='viewer')};
 function score100(u){const st=engStats(u),me=meUid(),use=u===me?useDays():(((S.use||{})[u]||{}).d||0),ap=autoPts(u);
  const team=st.n?60*st.stars/5:0,cons=25*Math.min(1,use/60),work=15*Math.min(1,ap.pts/100);return{team,cons,work,use,pts:ap.pts,tot:Math.round(team+cons+work),prov:!st.n,st}}
-const bar=(l,v,mx)=>'<div class="row" style="padding:4px 0"><span class="sp xs">'+l+'</span><b class="xs">'+v.toFixed(0)+' / '+mx+'</b></div><div class="lvl" style="margin:0 0 4px"><i style="width:'+Math.round(v/mx*100)+'%"></i></div>';
+const bar=(l,v,mx)=>'<div class="row" style="padding:4px 0"><span class="sp xs">'+l+'</span><b class="xs"><bdi dir="ltr">'+v.toFixed(0)+' / '+mx+'</bdi></b></div><div class="lvl" style="margin:0 0 4px"><i style="width:'+Math.round(v/mx*100)+'%"></i></div>';
 function vEng(){const p=curP(),me=meUid(),can=canRateP();if(p.cloud&&!ENG.busy&&(ENG.id!==p.id||Date.now()-(ENG.at||0)>15000))loadEng();
  const ros=roster();
  let h='<div class="xs mute" style="margin-bottom:8px">'+esc(S.project.name)+' · '+(can?'Rate your team mates here. You cannot rate yourself.':(p.cloud?'Viewers can see ratings but cannot rate.':'Ratings need a cloud project with a team. Upload this project from Projects and invite your team.'))+'</div>';
@@ -2970,22 +2981,20 @@ const GUIDE=[
  ['📋','Site and reports','site',[['Activities','Log daily work with progress and photos.'],['Share','Pick PDF, picture, Excel or Word. Long pictures split into clear pages.'],['Verify','Every shared document has a QR code and a code number. Check it in More → Verify document.']]],
  ['🧮','Calculator','calc',[['One calculator','Choose Material, Scientific, Unit converter or Currency from the list.'],['Units','Pick S.I, MKS or FPS for material estimates.'],['Your items','Add a custom item and save results.']]],
  ['💾','Backup and security','settings',[['Backup','Settings → backup all projects. The app also asks when you exit.'],['App lock','Settings → Privacy and security → set a PIN and note the recovery code.'],['Wellness','Settings → Wellness and focus: break reminder, eye comfort, focus mode.']]]];
-function vGuide(){const g=UI.g;if(!g)return '<div class="card"><b>How to use</b><div class="xs mute">Pick a chapter.</div></div>'+GUIDE.map((c,i)=>'<div class="card row clickable" data-a="gOpen" data-p="'+i+'|0"><div style="font-size:26px">'+c[0]+'</div><div class="sp"><b>'+c[1]+'</b><div class="xs mute">'+c[3].length+' steps</div></div>›</div>').join('')+'<button class="btn ghost full" data-a="gVid">▶ See videos</button><button class="btn ghost full" style="margin-top:8px" data-a="tour">Start the app tour</button>';
+function vGuide(){const g=UI.g;if(!g)return '<div class="card"><b>How to use</b><div class="xs mute">Pick a chapter.</div></div>'+GUIDE.map((c,i)=>'<div class="card row clickable" data-a="gOpen" data-p="'+i+'|0"><div style="font-size:26px">'+c[0]+'</div><div class="sp"><b>'+c[1]+'</b><div class="xs mute">'+c[3].length+' steps</div></div>›</div>').join('')+'<button class="btn ghost full" data-a="gVid">▶ See videos</button><button class="btn ghost full" style="margin-top:8px" data-a="tour">Start tutorial</button>';
  const [ci,si]=g,c=GUIDE[ci],s=c[3][si],last=si===c[3].length-1;
- return '<div class="card" style="text-align:center;font-size:64px">'+c[0]+'</div><div class="card"><h3 style="margin:0 0 6px">'+s[0]+'</h3><div>'+s[1]+'</div></div><button class="btn full" data-a="gTry" data-p="'+c[2]+'">Try it now</button><div class="row" style="margin-top:8px"><button class="btn ghost sp" data-a="gOpen" data-p="'+(si?ci+'|'+(si-1):'x')+'">‹ Back</button><span class="xs mute">'+(si+1)+'/'+c[3].length+'</span><button class="btn ghost sp" data-a="gOpen" data-p="'+(!last?ci+'|'+(si+1):ci<GUIDE.length-1?(ci+1)+'|0':'x')+'">'+(!last?'Next ›':ci<GUIDE.length-1?'Next chapter ›':'Finish')+'</button></div>'}
+ return '<div class="card" style="text-align:center;font-size:64px">'+c[0]+'</div><div class="card"><h3 style="margin:0 0 6px">'+s[0]+'</h3><div>'+s[1]+'</div></div><button class="btn full" data-a="gTry" data-p="'+c[2]+'">Try it now</button><div class="row" style="margin-top:8px"><button class="btn ghost sp" data-a="gOpen" data-p="'+(si?ci+'|'+(si-1):'x')+'">‹ Back</button><span class="xs mute">'+'<bdi dir="ltr">'+(si+1)+'/'+c[3].length+'</bdi></span><button class="btn ghost sp" data-a="gOpen" data-p="'+(!last?ci+'|'+(si+1):ci<GUIDE.length-1?(ci+1)+'|0':'x')+'">'+(!last?'Next ›':ci<GUIDE.length-1?'Next chapter ›':'Finish')+'</button></div>'}
 
 /* ---- first start: rules, account, tour; what's new after update ---- */
-const NEWS=['Labour: weekly, monthly, lumpsum and sub-contractor lists with signed receipts','Safer data: projects no longer mix during sync, a backup is saved before sign out, and an automatic backup every 30 minutes with a daily photo copy','Short worker ID (type only the number), QR on ID cards, camera scanner','Delivery challan, HD pictures, guest mode, video lessons, calculator and app lock','Minor / major bug fixes'];
-const TOUR=[['👷','Labour','Mark attendance and pay weekly, monthly or lumpsum.'],['🧱','Stock','Record an arrival, pass or fail it, and the challan is ready.'],['📋','Site','Log daily work and share clear reports.'],['🧮','Calculator','Estimates, units and currency in one place.'],['💾','Backup','Back up often. The app asks before you exit.']];
+const NEWS=['New step-by-step tutorial: you press the buttons and the app guides you','Arabic and Urdu: numbers in the correct order, logo no longer covers the project name','Minor / major bug fixes'];
 const TERMS=['Your data is saved on this phone. You are responsible for keeping backups.','Cloud sync and sharing happen only when you sign in or tap Share.','Calculator results are estimates. Check them against drawings and specifications.','Enter other people\'s details and signatures only with their permission.','Do not use the app for false records or any unlawful purpose.'];
 const boardEl=()=>{let e=$('#board');if(!e){e=document.createElement('div');e.id='board';e.style.cssText='position:fixed;inset:0;z-index:210;background:var(--bg,#fff);overflow:auto;padding:24px 16px;display:flex;flex-direction:column;justify-content:center';document.body.appendChild(e)}return e};
 const boardOff=()=>{const e=$('#board');if(e)e.remove()};
 function board(h){boardEl().innerHTML='<div style="max-width:440px;width:100%;margin:auto">'+h+'</div>'}
 function obTerms(){board('<h2>Rules and privacy</h2><div class="card">'+TERMS.map(t=>'<div class="sm" style="padding:4px 0">• '+esc(t)+'</div>').join('')+'</div><label class="row"><input type="checkbox" data-a="obTick" style="width:22px;height:22px;flex:none"><span class="sp">I have read and accept these rules</span></label><button class="btn full" style="margin-top:10px" id="ob_ok" data-a="obAccept" disabled>Continue</button>')}
 function obAccount(){board('<h2>Continue as</h2><div class="card sm">An account keeps your projects in the cloud and lets your team join. Guest mode keeps everything on this phone.</div><button class="btn full" data-a="obSign" data-p="up">Create new account</button><button class="btn ghost full" style="margin-top:8px" data-a="obSign" data-p="in">Sign in</button><button class="btn ghost full" style="margin-top:8px" data-a="obGuest">Guest mode</button>')}
-function obTour(i){const t=TOUR[i];board('<div style="text-align:center"><div style="font-size:64px">'+t[0]+'</div><h2>'+t[1]+'</h2><div>'+t[2]+'</div><div class="xs mute" style="margin:12px 0">'+(i+1)+' / '+TOUR.length+'</div></div><button class="btn full" data-a="obNext" data-p="'+(i+1)+'">'+(i<TOUR.length-1?'Continue':'Start using the app')+'</button><button class="btn ghost full" style="margin-top:8px" data-a="obDone">Skip</button>')}
 function obDone(){boardOff();PREF.onb=1;PREF.seenVer=APP_VER;keep();render()}
-function newsShow(){board('<h2>What\'s new in v'+APP_VER+'</h2><div class="card">'+NEWS.map(t=>'<div class="sm" style="padding:4px 0">• '+esc(t)+'</div>').join('')+'</div><button class="btn full" data-a="obDone">Got it</button><button class="btn ghost full" style="margin-top:8px" data-a="newsGuide">Show me how</button><button class="btn ghost full" style="margin-top:8px" data-a="obDone">Skip</button>')}
+function newsShow(){board('<h2>What\'s new in v'+APP_VER+'</h2><div class="card">'+NEWS.map(t=>'<div class="sm" style="padding:4px 0">• '+esc(t)+'</div>').join('')+'</div><button class="btn full" data-a="obDone">Got it</button><button class="btn ghost full" style="margin-top:8px" data-a="tour">Start tutorial</button><button class="btn ghost full" style="margin-top:8px" data-a="obDone">Skip</button>')}
 function firstRun(){
  if(!PREF.terms){UI.obNew=!PREF.onb&&isEmptyProj();obTerms();return}
  if(!PREF.onb){obAccount();return}
@@ -3022,7 +3031,7 @@ Object.assign(A,{
  calcDel:id=>ask('Delete this saved result?',()=>{S.calcs=S.calcs.filter(x=>x.id!==id);save();render()}),
  fxGet:()=>fxGet(),
  gOpen:p=>{UI.g=p==='x'?null:p.split('|').map(Number);render();window.scrollTo(0,0)},gTry:p=>{if(p==='calc')UI.ck='m:concrete';go(p)},
- tour:()=>obTour(0),obNext:p=>+p<TOUR.length?obTour(+p):obDone(),obDone:()=>obDone(),obTick:(p,el)=>{$('#ob_ok').disabled=!el.checked},
+ obDone:()=>obDone(),obTick:(p,el)=>{$('#ob_ok').disabled=!el.checked},
  obAccept:()=>{PREF.terms=Date.now();keep();if(PREF.onb||!UI.obNew){PREF.onb=1;keep();boardOff();if(PREF.seenVer!==APP_VER)newsShow()}else obAccount()},
 newsGuide:()=>{obDone();UI.g=null;go('guide')},
  termsView:()=>sheet('<h3>Rules and privacy</h3>'+TERMS.map(t=>'<div class="sm" style="padding:4px 0">• '+esc(t)+'</div>').join('')+'<button class="btn full" style="margin-top:10px" data-a="closeM">Close</button>'),
@@ -3080,11 +3089,55 @@ function openLink(u){const m=String(u||'').match(/^sep:\/\/open\/(\w+)/);if(!m||
 
 Object.assign(A,{asIn:()=>{closeM();UI.am='in';go('acct')},asUp:()=>{closeM();UI.am='up';go('acct')},asGuest:()=>{PREF.guest=1;keep();closeM();if(UI.view==='acct')render();toast('Guest mode: data stays on this phone')},
  gVid:()=>vidList(),vidPlay:k=>vidPlay(k),
- obGuest:()=>{PREF.guest=1;keep();obTour(0)},obSign:p=>{boardOff();PREF.onb=1;PREF.guest=0;PREF.seenVer=APP_VER;UI.am=p==='up'?'up':'in';keep();go('acct')}});
+ });
 
 Object.assign(A,{shortIds:()=>{scanStop();shortenIds()}});
 
+/* ================= v3.0.6: first-run tutorial (do it yourself, step by step) ================= */
+let tutT=null,tutBase=null,tutHit=false,tutSeen=-1;
+const projSig=()=>PR.list.length+'|'+S.project.name+'|'+!!(curP()&&curP().ph);
+const tutSteps=[
+ {k:'signin',skip:()=>!!(AU||PREF.guest),go:()=>go('acct'),t:'Sign in or create your account. You can also do this later.',sel:['#main [data-a="doAuth"]'],done:()=>!!AU,later:'Later'},
+ {k:'profile',go:()=>go('prof'),t:'Make your profile. Tap the glowing button, fill your name and press Save.',form:'Type your name, designation, phone and photo, then press Save.',sel:['#main [data-a="profEdit"]'],base:()=>(PROF&&PROF.t)||0,done:b=>!!PROF&&PROF.t!==b,later:'Later'},
+ {k:'id',skip:()=>!PROF,go:()=>go('prof'),t:'This is your Engineer ID. You can share your ID card from here.',sel:['#main [data-a="xsheet"][data-p="prof|"]'],next:'Next'},
+ {k:'project',go:()=>go('proj'),t:'Add your project. Tap the glowing button.',form:'Type the project name, then press Save.',sel:['#main [data-a="newProj"]'],base:projSig,done:b=>projSig()!==b,later:'Later'},
+ {k:'worker',go:()=>{UI.sub.labour='wk';go('labour')},t:'Add your first worker. Tap + Add.',form:'Type the worker name and daily rate, then press Save.',sel:['#main [data-a="addWorker"]'],base:()=>S.workers.length,done:b=>S.workers.length>b,later:'Later'},
+ {k:'att',skip:()=>!S.workers.length,go:()=>{UI.sub.labour='att';UI.week=wkStart(today());go('labour')},t:'Mark today\'s attendance. Tap the box under today.',sel:['#main [data-a="cyc"][data-p^="'+today()+'|"]','#main [data-a="cyc"]'],base:()=>Object.keys(S.att).length,done:b=>Object.keys(S.att).length>b,later:'Later'},
+ {k:'stock',go:()=>{if(S.materials.some(onM)){UI.sub.stock='ledger'}else UI.sub.stock='items';go('stock')},t:()=>S.materials.some(onM)?'Record a material arrival. Tap + Arrival.':'First choose your material. Tap the glowing button.',form:'Choose the material, type the quantity and save.',sel:['#main [data-a="quickTx"][data-p="in"]','#main [data-a="matPick"]'],base:()=>S.stock.length+S.deliveries.length,done:b=>S.stock.length+S.deliveries.length>b,later:'Later'},
+ {k:'activity',go:()=>go('site'),t:'Write today\'s work. Tap + Add activity.',form:'Type the activity and progress, add a photo if you like, then Save.',sel:['#main [data-a="addAct"]'],base:()=>S.activities.length,done:b=>S.activities.length>b,later:'Later'},
+ {k:'share',go:()=>{UI.sub.labour='wk';go('labour')},t:'Share reports. Tap Register to export or share the labour list.',form:'Pick a format to share, or close this box to go on.',sel:['#main [data-a="xsheet"][data-p="labour|"]'],click:'[data-a="xsheet"]',later:'Later'},
+ {k:'backup',go:()=>go('acct'),t:'Keep your data safe. Tap Save to make a backup.',sel:['#main [data-a="bkAll"][data-p="save"]'],click:'[data-a="bkAll"]',later:'Later'}
+];
+function tutOff(){clearInterval(tutT);tutT=null;document.body.classList.remove('tut');['#tut_ring','#tut_box','#tut_hand'].forEach(q=>{const e=$(q);if(e)e.remove()})}
+function tutEnd(finished){tutOff();delete PREF.tut;keep();closeM();go('home');
+ if(finished)board('<div style="text-align:center"><div style="font-size:56px">✅</div><h2>You are ready</h2><div>You can run this tutorial again from How to use.</div></div><button class="btn full" style="margin-top:12px" data-a="obDone">Start using the app</button>')}
+function tutWelcome(){tutOff();board('<div style="text-align:center"><div style="font-size:56px">👷</div><h2>Learn by doing</h2><div>A short practice: you press the buttons yourself and the app shows you where.</div><div class="xs mute" style="margin-top:8px">What you add during the tutorial is saved as your real data.</div></div><button class="btn full" style="margin-top:12px" data-a="tutGo">Start</button><button class="btn ghost full" style="margin-top:8px" data-a="tutSkip">Skip</button>')}
+function tutStep(i,dir){dir=dir||1;while(tutSteps[i]&&tutSteps[i].skip&&tutSteps[i].skip())i+=dir;
+ if(i<0){tutWelcome();return}if(i>=tutSteps.length){tutEnd(true);return}
+ tutOff();boardOff();closeM();document.body.classList.add('tut');PREF.tut=i;keep();const st=tutSteps[i];tutHit=false;st.go();tutBase=st.base?st.base():null;tutSeen=-1;
+ tutT=setInterval(tutDraw,250);tutDraw()}
+function tutDraw(){const i=PREF.tut,st=tutSteps[i];if(!st){tutOff();return}
+ if($('#board')||$('#lock'))return;
+ const open=modalOpen();
+ if(!open&&((st.done&&st.done(tutBase))||(st.click&&tutHit))){tutStep(i+1);return}
+ let el=null;if(!open)for(const q of st.sel){el=$(q);if(el)break}
+ if(el&&tutSeen!==i){el.scrollIntoView({block:'center',inline:'center'});tutSeen=i}
+ let box=$('#tut_box'),ring=$('#tut_ring'),hand=$('#tut_hand');
+ if(!box){ring=document.createElement('div');ring.id='tut_ring';hand=document.createElement('div');hand.id='tut_hand';hand.textContent='👆';box=document.createElement('div');box.id='tut_box';document.body.append(ring,hand,box)}
+ const r=el&&el.getBoundingClientRect();
+ ring.style.display=hand.style.display=r?'block':'none';
+ if(r){Object.assign(ring.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px'});Object.assign(hand.style,{left:r.left+r.width/2-16+'px',top:r.bottom+2+'px'})}
+ const ok=(st.done&&st.done(tutBase))||(st.click&&tutHit),txt=open&&ok?'Done! Close this box to go on.':open&&st.form?st.form:(typeof st.t==='function'?st.t():st.t),shown=tutSteps.filter(x=>x.k!=='signin'||!(PREF.guest&&!AU)),n=shown.indexOf(st)+1;
+ const h='<div class="xs" style="opacity:.75">Step <bdi dir="ltr">'+n+' / '+shown.length+'</bdi></div><div style="font-weight:700;margin:2px 0 6px">'+esc(txt)+'</div><div class="row" style="gap:6px"><button class="btn sm ghost" data-a="tutBack">Back</button>'+(!el&&!open?'<button class="btn sm" data-a="tutShow">Show me</button>':'')+'<span class="sp"></span>'+(st.next?'<button class="btn sm" data-a="tutNext">'+st.next+'</button>':st.later?'<button class="btn sm ghost" data-a="tutNext">'+st.later+'</button>':'')+'<button class="btn sm ghost" data-a="tutSkip">Skip all</button></div>';
+ if(box._h!==h){box.innerHTML=h;box._h=h}
+ const top=open||(r&&r.top>innerHeight/2);box.style.top=top?'8px':'auto';box.style.bottom=top?'auto':'84px'}
+document.addEventListener('click',e=>{if(PREF.tut==null||!tutT)return;const st=tutSteps[PREF.tut];if(st&&st.click&&e.target.closest(st.click))tutHit=true},true);
+Object.assign(A,{tour:()=>tutWelcome(),tutGo:()=>tutStep(0),tutNext:()=>tutStep(PREF.tut+1),tutBack:()=>tutStep(PREF.tut-1,-1),tutShow:()=>{closeM();tutSeen=-1;tutSteps[PREF.tut].go()},tutSkip:()=>{boardOff();tutEnd(false)},
+ obGuest:()=>{PREF.guest=1;PREF.onb=1;PREF.seenVer=APP_VER;keep();tutWelcome()},
+ obSign:p=>{boardOff();PREF.onb=1;PREF.guest=0;PREF.seenVer=APP_VER;UI.am=p==='up'?'up':'in';keep();tutStep(0)}});
+
 autoArchive();render();eye();firstRun();lockShow();
+if(PREF.terms&&PREF.onb&&PREF.tut!=null&&!$('#board'))tutStep(PREF.tut);
 })();
 </script>
 

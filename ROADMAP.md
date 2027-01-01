@@ -136,3 +136,7 @@ Developer ordered the v3.0.5 release. The version after this comes after Play St
 
 ## 30 Dec: P1R hotfix points merged into v3.0.5 (browser-tested only, release on hold)
 Restore is safe from old cloud deletions and wrong names; drive file kept after sign out; smaller data goes to a "check" file; failed cloud backup retried; sign-out copy always has photos; left-over cloud parts removed; Projects/Profile/Contact kept after restart. After comparing with the v3.0.3 zip: old or undated backups need "Force restore"; each project is guarded on its own.
+
+## v3.0.6 (started 31 Dec 2026, not released)
+- ✅ Arabic/Urdu: reversed ratio, logo over project name, header name cut (browser-tested only)
+- ✅ First-run tutorial: user presses the buttons, step by step (browser-tested only)

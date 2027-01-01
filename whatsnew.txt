@@ -1,6 +1,4 @@
-v3.0.5
-- Labour: weekly, monthly, lumpsum and sub-contractor lists with signed receipts
-- Safer data: projects no longer mix during sync, a backup is saved before sign out, and an automatic backup every 30 minutes with a daily photo copy
-- Short worker ID (type only the number), QR on ID cards, camera scanner
-- Delivery challan, HD pictures, guest mode, video lessons, calculator and app lock
+v3.0.6
+- New step-by-step tutorial: you press the buttons and the app guides you
+- Arabic and Urdu: numbers in the correct order, logo no longer covers the project name
 - Minor / major bug fixes
